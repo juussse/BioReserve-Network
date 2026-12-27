@@ -49,7 +49,7 @@ export default function Grabar() {
           <>
             <Boton icono="checkmark" tipo="donar" texto="Terminar y guardar" onPress={guardar} />
             <Boton icono="play" texto="Continuar" onPress={comenzar} />
-            <BotonBorrar texto="Descartar recorrido" confirmar="Sí, descartar" onPress={async () => { await descartar(); router.back(); }} />
+            <BotonBorrar texto="Descartar recorrido" confirmar="Sí, descartar" onPress={async () => { if (await descartar()) router.back(); }} />
           </>
         )}
       </View>

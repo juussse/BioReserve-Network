@@ -1,18 +1,7 @@
-import { crearContrasena, entrar, hayContrasena, olvidarContrasena } from '../admin/acceso';
 import { agregar, type Lectura, TRAZO_VACIO } from '../admin/grabador';
 import { distancia, largo, proyectar, type Punto, simplificar, UNIDADES_POR_METRO } from '../mapa/geo';
 import { PUBLICADOS } from '../mapa/publicados';
 import { aGeoJson, deGeoJson, type Recorridos } from '../mapa/recorridos';
-
-jest.mock('../admin/secreto', () => {
-  const m = new Map<string, string>();
-  return { leer: async (k: string) => m.get(k) ?? null, guardar: async (k: string, v: string) => void m.set(k, v), borrar: async (k: string) => void m.delete(k) };
-});
-jest.mock('expo-crypto', () => ({
-  CryptoDigestAlgorithm: { SHA256: 'sha256' },
-  getRandomBytes: (n: number) => new Uint8Array(n).fill(7),
-  digestStringAsync: async (a: string, s: string) => jest.requireActual('crypto').createHash(a).update(s).digest('hex'),
-}));
 
 const BASE: Punto = [-97.51, 15.967];
 /** Punto a tantos metros al este y al norte de BASE. */
@@ -59,6 +48,11 @@ describe('exportación', () => {
   it('lo exportado se vuelve a leer igual', () => {
     expect(deGeoJson(JSON.parse(aGeoJson(datos)))).toEqual(datos);
   });
+  it('no publica quién lo grabó', () => {
+    const autor = { id: 'x', nombre: 'Persona Ejemplo' };
+    const r = { rutas: datos.rutas.map((x) => ({ ...x, autor })), lugares: datos.lugares.map((x) => ({ ...x, autor })) };
+    expect(aGeoJson(r)).toBe(aGeoJson(datos));
+  });
   it('descarta geometrías dañadas', () => {
     expect(deGeoJson({ features: [{ geometry: { type: 'MultiLineString', coordinates: [[[1]]] } }, { geometry: null }, {}] })).toEqual({ rutas: [], lugares: [] });
     expect(deGeoJson(null)).toEqual({ rutas: [], lugares: [] });
@@ -67,23 +61,5 @@ describe('exportación', () => {
     const p = [...PUBLICADOS.rutas.flatMap((r) => r.tramos.flat()), ...PUBLICADOS.lugares.map((l) => l.punto)];
     expect(p.length).toBeGreaterThan(0);
     for (const x of p) expect(distancia(x, BASE)).toBeLessThan(5000);
-  });
-});
-
-describe('acceso', () => {
-  beforeEach(olvidarContrasena);
-  it('acepta solo la contraseña correcta', async () => {
-    expect(await hayContrasena()).toBe(false);
-    await expect(crearContrasena('corta')).rejects.toThrow();
-    await crearContrasena('de-prueba-1');
-    await expect(crearContrasena('otra-distinta')).rejects.toThrow();
-    expect(await entrar('de-prueba-1')).toEqual({ ok: true });
-    expect(await entrar('de-prueba-2')).toEqual({ ok: false, espera: 0 });
-  });
-  it('bloquea tras cinco fallos y luego vuelve a permitir', async () => {
-    await crearContrasena('de-prueba-1');
-    for (let i = 0; i < 5; i++) await entrar('mal', 1000);
-    expect(await entrar('de-prueba-1', 2000)).toEqual({ ok: false, espera: 29 });
-    expect(await entrar('de-prueba-1', 40000)).toEqual({ ok: true });
   });
 });

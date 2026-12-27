@@ -12,7 +12,9 @@ import { DIFICULTADES, type Ruta } from '../../../mapa/recorridos';
 
 export default function PantallaRuta() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const ruta = useAdmin().datos.rutas.find((r) => r.id === id);
+  const { datos, puede } = useAdmin();
+  const ruta = datos.rutas.find((r) => r.id === id);
+  if (ruta && !puede(ruta)) return <Text style={[e.texto, { padding: 24 }]}>Se guardó a nombre de {ruta.autor?.nombre ?? 'otra persona'}. Solo esa persona o el administrador puede cambiarla.</Text>;
   return ruta ? <Editor key={ruta.id} ruta={ruta} /> : null;
 }
 

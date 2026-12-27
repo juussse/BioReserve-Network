@@ -1,12 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { Recorridos } from '../mapa/recorridos';
+import type { Autor, Recorridos } from '../mapa/recorridos';
 import type { Trazo } from './grabador';
 
 const DATOS = 'admin:recorridos:v1';
 const CURSO = 'admin:enCurso:v1';
 
-export type EnCurso = { trazo: Trazo; segundos: number; fecha: string };
+export type EnCurso = { trazo: Trazo; segundos: number; fecha: string; autor?: Autor };
 
 async function leer<T>(clave: string, otro: T): Promise<T> {
   try {
@@ -21,4 +21,3 @@ export const guardarRecorridos = (r: Recorridos) => AsyncStorage.setItem(DATOS, 
 export const cargarCurso = () => leer<EnCurso | null>(CURSO, null);
 export const guardarCurso = (c: EnCurso) => AsyncStorage.setItem(CURSO, JSON.stringify(c));
 export const borrarCurso = () => AsyncStorage.removeItem(CURSO);
-export const borrarTodo = async () => { await AsyncStorage.multiRemove([DATOS, CURSO]); };

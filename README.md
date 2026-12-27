@@ -21,14 +21,29 @@ La copia conserva hasta 60 entradas. Necesita haberse abierto con internet al me
 
 ## Registrar senderos
 
-1. En **La reserva**, abre **Personal de la reserva** y crea la contraseña de ese teléfono.
+1. En **La reserva**, abre **Personal de la reserva** y entra con tu usuario.
 2. Toca **Grabar ruta** y camina con la app abierta y la pantalla encendida.
 3. Pausa, termina y pon nombre, dificultad y notas.
 4. Marca la entrada, los baños y otros puntos con **Marcar lugar**.
 5. Toca **Exportar para la app** y guarda el archivo `.geojson`.
 6. Reemplaza `src/contenido/recorridos.json` con ese archivo, ejecuta `npm test` y publica una versión.
 
-El archivo también se abre en Google Earth. La contraseña solo protege los datos de ese teléfono; no es una cuenta compartida ni permite publicar directamente.
+El archivo también se abre en Google Earth. No incluye quién grabó cada ruta.
+
+## Administrador y empleados
+
+La primera persona que abre **Personal de la reserva** en un teléfono crea la cuenta de administrador. Solo hay una por teléfono.
+
+| Acción | Administrador | Empleado |
+| --- | --- | --- |
+| Grabar rutas y marcar lugares | Sí | Sí |
+| Editar o borrar | Todo | Solo lo suyo |
+| Exportar | Todo, listo para publicar | Solo lo suyo |
+| Registrar, restablecer o quitar empleados | Sí | No |
+
+- El empleado recibe una contraseña temporal y la cambia al entrar.
+- El administrador recibe un código de recuperación que se muestra una sola vez.
+- Las cuentas funcionan sin internet y **no se comparten entre teléfonos**: hay que registrar al empleado en cada teléfono que use. Desinstalar la app borra las cuentas y las rutas sin exportar.
 
 ## Mapa base
 
