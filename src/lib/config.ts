@@ -3,5 +3,11 @@ export const SITIO = 'https://www.bioreservesnetwork.org';
 export const BLOG_RSS = `${SITIO}/blog-feed.xml`;
 export const DONAR = 'https://www.paypal.com/donate/?hosted_button_id=3PFGBN2Z2H3DU';
 
+/**
+ * Grabar rutas, marcar lugares y exportarlos. Es una herramienta interna: la versión para las tiendas
+ * la apaga con EXPO_PUBLIC_REGISTRO=no (perfil "production" de eas.json).
+ */
+export const REGISTRO_ACTIVO = process.env.EXPO_PUBLIC_REGISTRO !== 'no';
+
 export const MAX_ENTRADAS = 60;
 export const REFRESCO_MS = 30 * 60 * 1000;

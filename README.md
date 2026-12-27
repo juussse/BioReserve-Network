@@ -8,7 +8,7 @@ App de la Reserva Biológica Cerro Hermoso (Oaxaca, México) para iOS y Android.
 - **Mapa:** muestra caminos, senderos y la posición con GPS. Funciona sin internet.
 - **La reserva:** información y seguridad, incluidas en la app.
 - **Donar:** abre PayPal en el navegador.
-- **Personal de la reserva:** graba senderos y marca lugares para publicarlos en el mapa.
+- **Registrar rutas:** herramienta interna para grabar senderos y marcar lugares. No aparece en la versión para las tiendas.
 
 ## Cómo funciona el blog sin conexión
 
@@ -21,30 +21,16 @@ La copia conserva hasta 60 entradas. Necesita haberse abierto con internet al me
 
 ## Registrar senderos
 
-1. En **La reserva**, abre **Personal de la reserva** y entra con tu usuario.
+1. En **La reserva**, abre **Registrar rutas**.
 2. Toca **Grabar ruta** y camina con la app abierta y la pantalla encendida.
 3. Pausa, termina y pon nombre, dificultad y notas.
 4. Marca la entrada, los baños y otros puntos con **Marcar lugar**.
-5. Toca **Exportar para la app** y guarda el archivo `.geojson`.
+5. Toca **Exportar** y guarda el archivo `.geojson`.
 6. Reemplaza `src/contenido/recorridos.json` con ese archivo, ejecuta `npm test` y publica una versión.
 
-El archivo también se abre en Google Earth. No incluye quién grabó cada ruta.
+El archivo también se abre en Google Earth. 
 
-## Administrador y empleados
-
-La app trae una sola cuenta de administrador, con usuario `admin`. Los visitantes no pueden crear cuentas. La primera vez en cada teléfono, el administrador entra con la clave inicial y elige su contraseña.
-
-| Acción | Administrador | Empleado |
-| --- | --- | --- |
-| Grabar rutas y marcar lugares | Sí | Sí |
-| Editar o borrar | Todo | Solo lo suyo |
-| Exportar | Todo, listo para publicar | Solo lo suyo |
-| Registrar, restablecer o quitar empleados | Sí | No |
-
-- El empleado recibe una contraseña temporal y la cambia al entrar.
-- La clave inicial también recupera la cuenta de administrador. El código solo guarda su huella (`src/admin/claveInicial.ts`).
-- Si la clave se pierde o se filtra, ejecuta `node scripts/nueva-clave.mjs`, guarda la nueva y publica otra versión. Los teléfonos ya activados conservan su contraseña.
-- Las cuentas funcionan sin internet y **no se comparten entre teléfonos**: hay que registrar al empleado en cada teléfono que use. Desinstalar la app borra las cuentas y las rutas sin exportar.
+El perfil `production` de `eas.json` apaga esta herramienta con `EXPO_PUBLIC_REGISTRO=no`. El perfil `prueba` la conserva. Quien compile de otra forma debe definir esa variable.
 
 ## Mapa base
 

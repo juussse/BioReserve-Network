@@ -1,4 +1,4 @@
-import { agregar, type Lectura, TRAZO_VACIO } from '../admin/grabador';
+import { agregar, type Lectura, TRAZO_VACIO } from '../registro/grabador';
 import { distancia, largo, proyectar, type Punto, simplificar, UNIDADES_POR_METRO } from '../mapa/geo';
 import { PUBLICADOS } from '../mapa/publicados';
 import { aGeoJson, deGeoJson, type Recorridos } from '../mapa/recorridos';
@@ -47,11 +47,6 @@ describe('exportación', () => {
   };
   it('lo exportado se vuelve a leer igual', () => {
     expect(deGeoJson(JSON.parse(aGeoJson(datos)))).toEqual(datos);
-  });
-  it('no publica quién lo grabó', () => {
-    const autor = { id: 'x', nombre: 'Persona Ejemplo' };
-    const r = { rutas: datos.rutas.map((x) => ({ ...x, autor })), lugares: datos.lugares.map((x) => ({ ...x, autor })) };
-    expect(aGeoJson(r)).toBe(aGeoJson(datos));
   });
   it('descarta geometrías dañadas', () => {
     expect(deGeoJson({ features: [{ geometry: { type: 'MultiLineString', coordinates: [[[1]]] } }, { geometry: null }, {}] })).toEqual({ rutas: [], lugares: [] });

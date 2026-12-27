@@ -2,7 +2,8 @@ import { openBrowserAsync } from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { useAdmin } from '../../admin/AdminContexto';
+import { useRegistro } from '../../registro/RegistroContexto';
+import { REGISTRO_ACTIVO } from '../../lib/config';
 import { color, radio } from '../../lib/tema';
 import { distancia, textoDistancia } from '../../mapa/geo';
 import { BotonMapa, type MandoMapa, MapaReserva } from '../../mapa/MapaReserva';
@@ -11,11 +12,11 @@ import { DIFICULTADES, type Ruta } from '../../mapa/recorridos';
 import { useUbicacion } from '../../mapa/useUbicacion';
 
 export default function Mapa() {
-  const { sesion, datos } = useAdmin();
+  const { datos } = useRegistro();
   const { ubicacion, estado, activar } = useUbicacion();
   const [elegida, setElegida] = useState<string | null>(null);
   const mapa = useRef<MandoMapa>(null);
-  const rutas = sesion ? [...PUBLICADOS.rutas, ...datos.rutas] : PUBLICADOS.rutas;
+  const rutas = REGISTRO_ACTIVO ? [...PUBLICADOS.rutas, ...datos.rutas] : PUBLICADOS.rutas;
   const lejos = ubicacion ? distancia(ubicacion.punto, PUNTO_RESERVA) : 0;
   const dentro = lejos < 2500;
   const listo = estado === 'listo';
@@ -35,7 +36,7 @@ export default function Mapa() {
 
   return (
     <View style={{ flex: 1 }}>
-      <MapaReserva mando={mapa} rutas={PUBLICADOS.rutas} lugares={PUBLICADOS.lugares} borradores={sesion ? datos : undefined} ubicacion={dentro ? ubicacion : null} elegida={elegida} onElegir={elegir}>
+      <MapaReserva mando={mapa} rutas={PUBLICADOS.rutas} lugares={PUBLICADOS.lugares} borradores={REGISTRO_ACTIVO ? datos : undefined} ubicacion={dentro ? ubicacion : null} elegida={elegida} onElegir={elegir}>
         <BotonMapa icono={listo ? 'locate' : 'locate-outline'} etiqueta="Ver dónde estoy" activo={listo && dentro} onPress={() => (listo && ubicacion && dentro ? mapa.current?.centrar(ubicacion.punto) : activar())} />
       </MapaReserva>
       {mensaje ? <Text style={e.mensaje} accessibilityLiveRegion="polite">{mensaje}</Text> : null}

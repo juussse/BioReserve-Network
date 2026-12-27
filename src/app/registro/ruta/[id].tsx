@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { useAdmin } from '../../../admin/AdminContexto';
+import { useRegistro } from '../../../registro/RegistroContexto';
 import { BotonBorrar, Campo, Opciones } from '../../../componentes/formulario';
 import { Boton } from '../../../componentes/ui';
 import { color } from '../../../lib/tema';
@@ -12,14 +12,12 @@ import { DIFICULTADES, type Ruta } from '../../../mapa/recorridos';
 
 export default function PantallaRuta() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { datos, puede } = useAdmin();
-  const ruta = datos.rutas.find((r) => r.id === id);
-  if (ruta && !puede(ruta)) return <Text style={[e.texto, { padding: 24 }]}>Se guardó a nombre de {ruta.autor?.nombre ?? 'otra persona'}. Solo esa persona o el administrador puede cambiarla.</Text>;
+  const ruta = useRegistro().datos.rutas.find((r) => r.id === id);
   return ruta ? <Editor key={ruta.id} ruta={ruta} /> : null;
 }
 
 function Editor({ ruta }: { ruta: Ruta }) {
-  const { guardarRuta, quitar } = useAdmin();
+  const { guardarRuta, quitar } = useRegistro();
   const [nombre, setNombre] = useState(ruta.nombre);
   const [dificultad, setDificultad] = useState(ruta.dificultad);
   const [notas, setNotas] = useState(ruta.notas);

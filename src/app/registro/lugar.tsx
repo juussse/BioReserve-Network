@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { useAdmin } from '../../admin/AdminContexto';
+import { useRegistro } from '../../registro/RegistroContexto';
 import { Campo, Opciones } from '../../componentes/formulario';
 import { Aviso, Boton } from '../../componentes/ui';
 import { color } from '../../lib/tema';
@@ -11,7 +11,7 @@ import { type TipoLugar, TIPOS_LUGAR } from '../../mapa/recorridos';
 import { useUbicacion } from '../../mapa/useUbicacion';
 
 export default function MarcarLugar() {
-  const { guardarLugar } = useAdmin();
+  const { guardarLugar } = useRegistro();
   const { ubicacion, estado, activar } = useUbicacion();
   const mejor = ubicacion;
   const [tipo, setTipo] = useState<TipoLugar>('entrada');

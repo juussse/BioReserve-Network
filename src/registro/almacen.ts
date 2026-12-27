@@ -1,12 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { Autor, Recorridos } from '../mapa/recorridos';
+import type { Recorridos } from '../mapa/recorridos';
 import type { Trazo } from './grabador';
 
-const DATOS = 'admin:recorridos:v1';
-const CURSO = 'admin:enCurso:v1';
+const DATOS = 'registro:recorridos:v1';
+const CURSO = 'registro:enCurso:v1';
 
-export type EnCurso = { trazo: Trazo; segundos: number; fecha: string; autor?: Autor };
+export type EnCurso = { trazo: Trazo; segundos: number; fecha: string };
 
 async function leer<T>(clave: string, otro: T): Promise<T> {
   try {

@@ -2,14 +2,15 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { AdminProvider } from '../admin/AdminContexto';
+import { RegistroProvider } from '../registro/RegistroContexto';
 import { BlogProvider } from '../lib/BlogContexto';
+import { REGISTRO_ACTIVO } from '../lib/config';
 import { color } from '../lib/tema';
 
 export default function Raiz() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <AdminProvider>
+      <RegistroProvider>
       <BlogProvider>
         <StatusBar style="auto" />
         <Stack
@@ -22,11 +23,13 @@ export default function Raiz() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="entrada/[id]" options={{ title: 'Blog' }} />
           <Stack.Screen name="seccion/[id]" options={{ title: '' }} />
-          <Stack.Screen name="admin" options={{ headerShown: false }} />
+          <Stack.Protected guard={REGISTRO_ACTIVO}>
+            <Stack.Screen name="registro" options={{ headerShown: false }} />
+          </Stack.Protected>
           <Stack.Screen name="donar" options={{ title: 'Donar' }} />
         </Stack>
       </BlogProvider>
-      </AdminProvider>
+      </RegistroProvider>
     </GestureHandlerRootView>
   );
 }

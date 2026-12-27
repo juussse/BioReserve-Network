@@ -8,17 +8,13 @@ export const TIPOS_LUGAR = {
 export type Dificultad = keyof typeof DIFICULTADES;
 export type TipoLugar = keyof typeof TIPOS_LUGAR;
 
-/** Quién lo grabó. Se queda en el teléfono: no se exporta, porque el archivo se publica. */
-export type Autor = { id: string; nombre: string };
-
 export type Ruta = {
   id: string; nombre: string; dificultad: Dificultad; notas: string;
   /** Cada pausa abre un tramo nuevo, para no unir con una línea recta lo que no se caminó. */
   tramos: Punto[][];
   metros: number; segundos: number; fecha: string;
-  autor?: Autor;
 };
-export type Lugar = { id: string; nombre: string; tipo: TipoLugar; notas: string; punto: Punto; precision?: number; fecha?: string; autor?: Autor };
+export type Lugar = { id: string; nombre: string; tipo: TipoLugar; notas: string; punto: Punto; precision?: number; fecha?: string };
 export type Recorridos = { rutas: Ruta[]; lugares: Lugar[] };
 
 const r6 = ([lon, lat]: Punto): Punto => [Math.round(lon * 1e6) / 1e6, Math.round(lat * 1e6) / 1e6];
@@ -26,10 +22,10 @@ const r6 = ([lon, lat]: Punto): Punto => [Math.round(lon * 1e6) / 1e6, Math.roun
 /** GeoJSON: se abre también en Google Earth, QGIS y geojson.io. */
 export function aGeoJson({ rutas, lugares }: Recorridos): string {
   const features = [
-    ...rutas.map(({ tramos, autor: _, ...p }) => ({
+    ...rutas.map(({ tramos, ...p }) => ({
       type: 'Feature', geometry: { type: 'MultiLineString', coordinates: tramos.map((t) => t.map(r6)) }, properties: { clase: 'ruta', ...p },
     })),
-    ...lugares.map(({ punto, autor: _, ...p }) => ({
+    ...lugares.map(({ punto, ...p }) => ({
       type: 'Feature', geometry: { type: 'Point', coordinates: r6(punto) }, properties: { clase: 'lugar', ...p },
     })),
   ];

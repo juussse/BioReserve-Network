@@ -3,8 +3,8 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAdmin } from '../../admin/AdminContexto';
-import { PRECISION_MAXIMA } from '../../admin/grabador';
+import { useRegistro } from '../../registro/RegistroContexto';
+import { PRECISION_MAXIMA } from '../../registro/grabador';
 import { BotonBorrar } from '../../componentes/formulario';
 import { Aviso, Boton } from '../../componentes/ui';
 import { color } from '../../lib/tema';
@@ -13,7 +13,7 @@ import { type MandoMapa, MapaReserva } from '../../mapa/MapaReserva';
 import { PUBLICADOS } from '../../mapa/publicados';
 
 export default function Grabar() {
-  const { fase, trazo, segundos, lectura, problema, datos, comenzar, pausar, terminar, descartar } = useAdmin();
+  const { fase, trazo, segundos, lectura, problema, datos, comenzar, pausar, terminar, descartar } = useRegistro();
   const mapa = useRef<MandoMapa>(null);
   const { bottom } = useSafeAreaInsets();
   const hayLectura = lectura !== null;
@@ -24,7 +24,7 @@ export default function Grabar() {
 
   const guardar = async () => {
     const id = await terminar();
-    if (id) router.replace({ pathname: '/admin/ruta/[id]', params: { id } });
+    if (id) router.replace({ pathname: '/registro/ruta/[id]', params: { id } });
   };
 
   return (
@@ -49,7 +49,7 @@ export default function Grabar() {
           <>
             <Boton icono="checkmark" tipo="donar" texto="Terminar y guardar" onPress={guardar} />
             <Boton icono="play" texto="Continuar" onPress={comenzar} />
-            <BotonBorrar texto="Descartar recorrido" confirmar="Sí, descartar" onPress={async () => { if (await descartar()) router.back(); }} />
+            <BotonBorrar texto="Descartar recorrido" confirmar="Sí, descartar" onPress={async () => { await descartar(); router.back(); }} />
           </>
         )}
       </View>
