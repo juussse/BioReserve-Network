@@ -39,7 +39,24 @@
           "imageWidth": 180,
           "backgroundColor": "#FFFFFF"
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Muestra dónde estás en el mapa de la reserva y graba rutas cuando el personal lo pide.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      "expo-sharing"
     ]
   }
 }

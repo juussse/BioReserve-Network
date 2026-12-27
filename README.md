@@ -5,9 +5,10 @@ App de la Reserva Biológica Cerro Hermoso (Oaxaca, México) para iOS y Android.
 ## Qué hace
 
 - **Inicio y Blog:** lee las entradas de [bioreservesnetwork.org](https://www.bioreservesnetwork.org/blog) y las guarda en el teléfono.
-- **Mapa:** ilustración de la reserva con zoom. Aún no muestra la ubicación.
+- **Mapa:** muestra caminos, senderos y la posición con GPS. Funciona sin internet.
 - **La reserva:** información y seguridad, incluidas en la app.
 - **Donar:** abre PayPal en el navegador.
+- **Personal de la reserva:** graba senderos y marca lugares para publicarlos en el mapa.
 
 ## Cómo funciona el blog sin conexión
 
@@ -17,6 +18,26 @@ App de la Reserva Biológica Cerro Hermoso (Oaxaca, México) para iOS y Android.
 4. Se actualiza sola al volver la señal, o al regresar a la app después de 30 minutos.
 
 La copia conserva hasta 60 entradas. Necesita haberse abierto con internet al menos una vez.
+
+## Registrar senderos
+
+1. En **La reserva**, abre **Personal de la reserva** y crea la contraseña de ese teléfono.
+2. Toca **Grabar ruta** y camina con la app abierta y la pantalla encendida.
+3. Pausa, termina y pon nombre, dificultad y notas.
+4. Marca la entrada, los baños y otros puntos con **Marcar lugar**.
+5. Toca **Exportar para la app** y guarda el archivo `.geojson`.
+6. Reemplaza `src/contenido/recorridos.json` con ese archivo, ejecuta `npm test` y publica una versión.
+
+El archivo también se abre en Google Earth. La contraseña solo protege los datos de ese teléfono; no es una cuenta compartida ni permite publicar directamente.
+
+## Mapa base
+
+`src/contenido/mapaBase.json` tiene las líneas con latitud y longitud, y `docs/mapa-base.svg` es el mismo mapa como dibujo.
+
+- Caminos: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL.
+- Playa y vegetación: derivadas de [Sentinel-2 cloudless](https://s2maps.eu), de EOX IT Services GmbH (contiene datos Copernicus Sentinel modificados 2016 y 2017), licencia CC BY 4.0.
+
+La playa y la vegetación son aproximadas y de 2016 y 2017. Conserva los créditos que aparecen bajo el mapa.
 
 ## Probarla
 
@@ -35,6 +56,7 @@ Escanea el código QR con el teléfono. En la versión web, el blog no carga por
 | --- | --- |
 | Textos de la reserva | `src/contenido/secciones.ts` |
 | Dirección del blog y de PayPal | `src/lib/config.ts` |
+| Senderos y lugares | `src/contenido/recorridos.json` |
 | Colores | `src/lib/tema.ts` |
 
 Lo marcado con `pendiente` aparece en la app como "Por confirmar con la reserva". Complétalo antes de publicar.

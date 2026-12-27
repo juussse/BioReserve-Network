@@ -28,6 +28,10 @@ export default function Reserva() {
         </View>
       ))}
       <Boton tipo="donar" icono="heart" texto="Donar" onPress={() => router.push('/donar')} />
+      <Pressable accessibilityRole="button" onPress={() => router.push('/admin')} style={e.admin}>
+        <Ionicons name="lock-closed-outline" size={16} color={color.tenue} />
+        <Text style={e.adminTexto}>Personal de la reserva</Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -38,5 +42,7 @@ const e = StyleSheet.create({
   lista: { backgroundColor: color.papel, borderRadius: radio, borderWidth: 1, borderColor: color.linea, overflow: 'hidden' },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 54, paddingHorizontal: 16, paddingVertical: 12 },
   separador: { borderTopWidth: 1, borderTopColor: color.linea },
+  admin: { flexDirection: 'row', gap: 8, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  adminTexto: { fontSize: 15, color: color.tenue },
   titulo: { flex: 1, fontSize: 17, color: color.tinta },
 });
