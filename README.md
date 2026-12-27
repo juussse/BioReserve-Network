@@ -32,7 +32,7 @@ El archivo también se abre en Google Earth. No incluye quién grabó cada ruta.
 
 ## Administrador y empleados
 
-La primera persona que abre **Personal de la reserva** en un teléfono crea la cuenta de administrador. Solo hay una por teléfono.
+La app trae una sola cuenta de administrador, con usuario `admin`. Los visitantes no pueden crear cuentas. La primera vez en cada teléfono, el administrador entra con la clave inicial y elige su contraseña.
 
 | Acción | Administrador | Empleado |
 | --- | --- | --- |
@@ -42,7 +42,8 @@ La primera persona que abre **Personal de la reserva** en un teléfono crea la c
 | Registrar, restablecer o quitar empleados | Sí | No |
 
 - El empleado recibe una contraseña temporal y la cambia al entrar.
-- El administrador recibe un código de recuperación que se muestra una sola vez.
+- La clave inicial también recupera la cuenta de administrador. El código solo guarda su huella (`src/admin/claveInicial.ts`).
+- Si la clave se pierde o se filtra, ejecuta `node scripts/nueva-clave.mjs`, guarda la nueva y publica otra versión. Los teléfonos ya activados conservan su contraseña.
 - Las cuentas funcionan sin internet y **no se comparten entre teléfonos**: hay que registrar al empleado en cada teléfono que use. Desinstalar la app borra las cuentas y las rutas sin exportar.
 
 ## Mapa base

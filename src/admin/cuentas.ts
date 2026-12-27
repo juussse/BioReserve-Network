@@ -1,18 +1,22 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 
+import { CLAVE_INICIAL } from './claveInicial';
 import { borrar, guardar, leer } from './secreto';
 
 /**
- * Cuentas de este teléfono. La primera persona que configura el acceso es el administrador, solo hay uno,
- * y solo él registra empleados. Funciona sin internet; las cuentas no se comparten entre teléfonos.
+ * La app trae una sola cuenta de administrador, `admin`, y solo ella registra empleados. La primera vez en cada
+ * teléfono se entra con la clave inicial y se elige una contraseña. Funciona sin internet; las cuentas de
+ * empleados no se comparten entre teléfonos.
  */
 export type Rol = 'admin' | 'empleado';
 export type Persona = { id: string; nombre: string; usuario: string; rol: Rol };
-type Cuenta = Persona & { sal: string; huella: string; temporal: boolean; recuperacion?: string; fallos: number; bloqueo: number };
+type Cuenta = Persona & { sal: string; huella: string; temporal: boolean; fallos: number; bloqueo: number };
 export type Empleado = Persona & { temporal: boolean };
 
 export const LARGO_MINIMO = 8;
+export const USUARIO_ADMIN = 'admin';
+const ADMIN: Persona = { id: 'admin', nombre: 'Administrador', usuario: USUARIO_ADMIN, rol: 'admin' };
 const INDICE = 'cuentas.indice';
 const INSTALADA = 'cuentas:instalada';
 const clave = (id: string) => `cuenta.${id}`;
@@ -49,20 +53,16 @@ function validarContrasena(contrasena: string) {
   if (contrasena.length < LARGO_MINIMO) throw new ErrorCuenta(`La contraseña lleva al menos ${LARGO_MINIMO} caracteres.`);
 }
 
-async function agregar(rol: Rol, nombre: string, usuarioCrudo: string, contrasena: string): Promise<Cuenta> {
-  const usuario = normalizar(usuarioCrudo);
-  validar(nombre, usuario, contrasena);
-  if ((await todas()).some((c) => c.usuario === usuario)) throw new ErrorCuenta('Ese usuario ya existe.');
+async function agregar(p: Persona, contrasena: string, temporal: boolean): Promise<void> {
+  const ids = await indice(); // primero: en una instalación nueva limpia restos anteriores
   const sal = hex(16);
-  const c: Cuenta = { id: hex(5), nombre: nombre.trim(), usuario, rol, sal, huella: await cifrar(sal, contrasena), temporal: rol === 'empleado', fallos: 0, bloqueo: 0 };
-  await poner(c);
-  await guardar(INDICE, JSON.stringify([...(await indice()), c.id]));
-  return c;
+  await poner({ ...p, sal, huella: await cifrar(sal, contrasena), temporal, fallos: 0, bloqueo: 0 });
+  await guardar(INDICE, JSON.stringify([...new Set([...ids, p.id])]));
 }
 
 /** El rol se lee de lo guardado, no de lo que diga la pantalla. */
 async function exigirAdmin(actorId: string) {
-  if ((await cargar(actorId))?.rol !== 'admin') throw new ErrorCuenta('Solo el administrador puede hacer esto.');
+  if ((await todas()).find((c) => c.id === actorId)?.rol !== 'admin') throw new ErrorCuenta('Solo el administrador puede hacer esto.');
 }
 async function empleado(id: string): Promise<Cuenta> {
   const c = await cargar(id);
@@ -70,24 +70,24 @@ async function empleado(id: string): Promise<Cuenta> {
   return c;
 }
 
-export const hayAdministrador = async () => (await todas()).some((c) => c.rol === 'admin');
+const limpiar = (codigo: string) => codigo.toUpperCase().replace(/[^A-Z0-9]/g, '');
+// La clave tiene 100 bits al azar: no se puede adivinar probando, así que no necesita bloqueo por intentos.
+const esClaveInicial = async (codigo: string) => (await cifrar(CLAVE_INICIAL.sal, limpiar(codigo))) === CLAVE_INICIAL.huella;
 
-export async function crearAdministrador(nombre: string, usuario: string, contrasena: string): Promise<{ persona: Persona; codigo: string }> {
-  if (await hayAdministrador()) throw new ErrorCuenta('Este teléfono ya tiene administrador.');
-  const c = await agregar('admin', nombre, usuario, contrasena);
-  return { persona: persona(c), codigo: await nuevoCodigo(c) };
-}
-
-const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-async function nuevoCodigo(c: Cuenta): Promise<string> {
-  const codigo = [...Crypto.getRandomBytes(12)].map((b) => LETRAS[b % 32]).join('');
-  await poner({ ...c, recuperacion: await cifrar(c.sal, codigo) });
-  return codigo.replace(/(.{4})(?=.)/g, '$1-');
+/** Entra por primera vez en este teléfono o recupera la cuenta: define la contraseña con la clave inicial. */
+export async function activarAdministrador(codigo: string, nueva: string): Promise<void> {
+  validarContrasena(nueva);
+  if (!(await esClaveInicial(codigo))) throw new ErrorCuenta('La clave inicial no es correcta.');
+  if (await esClaveInicial(nueva)) throw new ErrorCuenta('Elige una contraseña distinta a la clave inicial.');
+  await agregar(ADMIN, nueva, false);
 }
 
 export async function registrarEmpleado(actorId: string, nombre: string, usuario: string, contrasena: string): Promise<void> {
   await exigirAdmin(actorId);
-  await agregar('empleado', nombre, usuario, contrasena);
+  const u = normalizar(usuario);
+  validar(nombre, u, contrasena);
+  if (u === USUARIO_ADMIN || (await todas()).some((c) => c.usuario === u)) throw new ErrorCuenta('Ese usuario ya existe.');
+  await agregar({ id: hex(5), nombre: nombre.trim(), usuario: u, rol: 'empleado' }, contrasena, true);
 }
 
 export async function listarEmpleados(actorId: string): Promise<Empleado[]> {
@@ -123,26 +123,18 @@ async function intentar(c: Cuenta | undefined, acierta: (c: Cuenta) => Promise<b
 }
 
 export async function entrar(usuario: string, contrasena: string, ahora = Date.now()): Promise<Intento> {
-  const c = (await todas()).find((x) => x.usuario === normalizar(usuario));
+  const u = normalizar(usuario);
+  const c = (await todas()).find((x) => x.usuario === u);
+  if (!c && u === USUARIO_ADMIN) return (await esClaveInicial(contrasena)) ? { ok: true, persona: ADMIN, temporal: true } : { ok: false, espera: 0 };
   return intentar(c, async (x) => (await cifrar(x.sal, contrasena)) === x.huella, ahora);
 }
 
-/** El empleado reemplaza la contraseña temporal que le dio el administrador. */
+/** Reemplaza la contraseña temporal del empleado o, en el administrador, la clave inicial. */
 export async function cambiarTemporal(id: string, temporal: string, nueva: string): Promise<void> {
   validarContrasena(nueva);
+  if (id === ADMIN.id) return activarAdministrador(temporal, nueva);
   const c = await empleado(id);
   if ((await cifrar(c.sal, temporal)) !== c.huella) throw new ErrorCuenta('La contraseña temporal cambió. Entra de nuevo.');
   if (temporal === nueva) throw new ErrorCuenta('Elige una contraseña distinta a la temporal.');
   await poner({ ...c, huella: await cifrar(c.sal, nueva), temporal: false });
-}
-
-/** Cambia la contraseña del administrador con su código. El código usado deja de servir y entrega otro. */
-export async function recuperarAdministrador(codigo: string, nueva: string, ahora = Date.now()): Promise<{ intento: Intento; codigo?: string }> {
-  validarContrasena(nueva);
-  const limpio = codigo.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const admin = (await todas()).find((c) => c.rol === 'admin');
-  const intento = await intentar(admin, async (c) => (await cifrar(c.sal, limpio)) === c.recuperacion, ahora);
-  if (!intento.ok) return { intento };
-  const c = (await cargar(intento.persona.id))!;
-  return { intento, codigo: await nuevoCodigo({ ...c, huella: await cifrar(c.sal, nueva) }) };
 }
