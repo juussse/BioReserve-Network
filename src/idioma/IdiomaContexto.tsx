@@ -5,20 +5,32 @@ import { createContext, type PropsWithChildren, useCallback, useContext, useEffe
 import { en } from './en';
 import { es, type Textos } from './es';
 import { fr } from './fr';
+import { it } from './it';
 import { pt } from './pt';
+import { yue } from './yue';
+import { zh } from './zh';
 
 /** Para agregar un idioma: copia en.ts, tradúcelo y añádelo aquí y en IDIOMAS. */
-export const TEXTOS = { es, en, fr, pt } satisfies Record<string, Textos>;
+export const TEXTOS = { es, en, fr, pt, it, zh, yue } satisfies Record<string, Textos>;
 export type Idioma = keyof typeof TEXTOS;
 export const IDIOMAS: { codigo: Idioma; nombre: string }[] = [
   { codigo: 'es', nombre: 'Español' }, { codigo: 'en', nombre: 'English' }, { codigo: 'fr', nombre: 'Français' }, { codigo: 'pt', nombre: 'Português' },
+  { codigo: 'it', nombre: 'Italiano' }, { codigo: 'zh', nombre: '普通话（简体中文）' }, { codigo: 'yue', nombre: '粵語（繁體中文）' },
 ];
 
 const CLAVE = 'idioma:v1';
 export const esIdioma = (x: unknown): x is Idioma => typeof x === 'string' && Object.hasOwn(TEXTOS, x);
 
+type Local = { languageCode: string | null; languageScriptCode?: string | null; regionCode?: string | null };
+
+/** En chino decide la escritura: quien lee tradicional recibe la versión en chino tradicional. */
+function codigo({ languageCode: l, languageScriptCode: escritura, regionCode: region }: Local) {
+  if (l !== 'zh') return l;
+  return escritura === 'Hant' || (!escritura && ['HK', 'MO', 'TW'].includes(region ?? '')) ? 'yue' : 'zh';
+}
+
 /** Primer idioma del teléfono que la app tenga; si no hay ninguno, inglés. */
-export const idiomaDelTelefono = (codigos: (string | null)[]): Idioma => codigos.find(esIdioma) ?? 'en';
+export const idiomaDelTelefono = (locales: Local[]): Idioma => locales.map(codigo).find(esIdioma) ?? 'en';
 
 type Valor = {
   idioma: Idioma; t: Textos;
@@ -29,7 +41,7 @@ type Valor = {
 const Contexto = createContext<Valor | null>(null);
 
 export function IdiomaProvider({ children }: PropsWithChildren) {
-  const [idioma, setIdioma] = useState<Idioma>(() => idiomaDelTelefono(getLocales().map((l) => l.languageCode)));
+  const [idioma, setIdioma] = useState<Idioma>(() => idiomaDelTelefono(getLocales()));
   const [elegido, setElegido] = useState(false);
   const [cargando, setCargando] = useState(true);
 

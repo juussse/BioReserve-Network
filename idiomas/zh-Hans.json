@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "扫描小屋的二维码，并拍摄植物和动物。",
+    "NSLocationWhenInUseUsageDescription": "在保护区地图上显示您的位置。"
+  }
+}

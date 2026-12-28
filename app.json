@@ -66,7 +66,10 @@
       "es": "./idiomas/es.json",
       "en": "./idiomas/en.json",
       "fr": "./idiomas/fr.json",
-      "pt": "./idiomas/pt.json"
+      "pt": "./idiomas/pt.json",
+      "it": "./idiomas/it.json",
+      "zh-Hans": "./idiomas/zh-Hans.json",
+      "zh-Hant": "./idiomas/zh-Hant.json"
     }
   }
 }
