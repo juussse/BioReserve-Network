@@ -25,7 +25,7 @@ export function MensajesProvider({ children }: PropsWithChildren) {
   return (
     <Contexto.Provider value={valor}>
       {children}
-      <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', paddingBottom: bottom + 76, paddingHorizontal: 16 }]}>
+      <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', paddingBottom: bottom + 92, paddingHorizontal: 16 }]}>
         {mensaje ? (
           <Animated.View key={mensaje.id} entering={FadeInDown.duration(220)} exiting={FadeOutDown.duration(180)} style={e.caja}>
             <Text style={e.texto}>{mensaje.texto}</Text>
@@ -48,7 +48,7 @@ export function useMensajes(): Valor {
 }
 
 const e = StyleSheet.create({
-  caja: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, backgroundColor: 'rgba(24,28,26,0.94)', boxShadow: '0px 6px 18px rgba(0,0,0,0.22)' },
+  caja: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, backgroundColor: '#0A3D2A', boxShadow: '0px 4px 14px rgba(0,0,0,0.18)' },
   texto: { flex: 1, fontSize: 15, lineHeight: 20, color: '#FFFFFF' },
   accion: { fontSize: 15, fontWeight: '700', color: '#8DD8F8' },
 });
