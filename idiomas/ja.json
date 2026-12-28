@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "コテージの QR コードの読み取りと、動植物の撮影に使います。",
+    "NSLocationWhenInUseUsageDescription": "保護区の地図に現在地を表示します。"
+  }
+}

@@ -69,7 +69,8 @@
       "pt": "./idiomas/pt.json",
       "it": "./idiomas/it.json",
       "zh-Hans": "./idiomas/zh-Hans.json",
-      "zh-Hant": "./idiomas/zh-Hant.json"
+      "zh-Hant": "./idiomas/zh-Hant.json",
+      "ja": "./idiomas/ja.json"
     }
   }
 }

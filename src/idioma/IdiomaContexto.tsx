@@ -6,16 +6,18 @@ import { en } from './en';
 import { es, type Textos } from './es';
 import { fr } from './fr';
 import { it } from './it';
+import { ja } from './ja';
 import { pt } from './pt';
 import { yue } from './yue';
 import { zh } from './zh';
 
 /** Para agregar un idioma: copia en.ts, tradúcelo y añádelo aquí y en IDIOMAS. */
-export const TEXTOS = { es, en, fr, pt, it, zh, yue } satisfies Record<string, Textos>;
+export const TEXTOS = { es, en, fr, pt, it, zh, yue, ja } satisfies Record<string, Textos>;
 export type Idioma = keyof typeof TEXTOS;
 export const IDIOMAS: { codigo: Idioma; nombre: string }[] = [
   { codigo: 'es', nombre: 'Español' }, { codigo: 'en', nombre: 'English' }, { codigo: 'fr', nombre: 'Français' }, { codigo: 'pt', nombre: 'Português' },
   { codigo: 'it', nombre: 'Italiano' }, { codigo: 'zh', nombre: '普通话（简体中文）' }, { codigo: 'yue', nombre: '粵語（繁體中文）' },
+  { codigo: 'ja', nombre: '日本語' },
 ];
 
 const CLAVE = 'idioma:v1';

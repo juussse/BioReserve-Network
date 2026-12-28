@@ -59,7 +59,7 @@ El enlace de Airbnb va en `AIRBNB`, en `src/lib/config.ts`. Mientras esté vací
 
 ## Idiomas
 
-Español, inglés, francés, portugués, italiano, mandarín (chino simplificado) y cantonés (chino tradicional). La app pregunta la primera vez, con el idioma del teléfono ya marcado, y se puede cambiar en Inicio o en La reserva. El blog se muestra como se publica.
+Español, inglés, francés, portugués, italiano, mandarín (chino simplificado), cantonés (chino tradicional) y japonés. La app pregunta la primera vez, con el idioma del teléfono ya marcado, y se puede cambiar en Inicio o en La reserva. El blog se muestra como se publica.
 
 Para agregar otro, copia `src/idioma/en.ts`, tradúcelo y regístralo en `IdiomaContexto.tsx` y en `idiomas/`. Si falta un texto, `npm run tipos` lo señala.
 

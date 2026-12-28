@@ -28,7 +28,8 @@ it('cada sección y apartado tiene su texto', () => {
 it('propone el idioma del teléfono, o inglés si no lo tiene', () => {
   const de = (...l: (string | null)[]) => idiomaDelTelefono(l.map((languageCode) => ({ languageCode })));
   expect(de('de', 'fr', 'es')).toBe('fr');
-  expect(de('ja', null)).toBe('en');
+  expect(de('ko', null)).toBe('en');
+  expect(de('ja')).toBe('ja');
   expect(de('it')).toBe('it');
   expect([esIdioma('pt'), esIdioma('toString'), esIdioma(null)]).toEqual([true, false, false]);
 });
@@ -42,6 +43,6 @@ it('distingue chino simplificado y tradicional', () => {
 
 it('escribe fechas y tiempos en cada idioma', () => {
   const f = '2026-12-24T18:00:00Z';
-  expect(IDIOMAS.map(({ codigo }) => fechaLarga(f, TEXTOS[codigo]))).toEqual(['24 de diciembre de 2026', 'December 24, 2026', '24 décembre 2026', '24 de dezembro de 2026', '24 dicembre 2026', '2026年12月24日', '2026年12月24日']);
+  expect(IDIOMAS.map(({ codigo }) => fechaLarga(f, TEXTOS[codigo]))).toEqual(['24 de diciembre de 2026', 'December 24, 2026', '24 décembre 2026', '24 de dezembro de 2026', '24 dicembre 2026', '2026年12月24日', '2026年12月24日', '2026年12月24日']);
   expect(haceCuanto(f, TEXTOS.pt, Date.parse(f) + 86400000)).toBe('há 1 dia');
 });
