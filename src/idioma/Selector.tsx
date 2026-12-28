@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Boton } from '../componentes/ui';
-import { color, radio } from '../lib/tema';
+import { color, letra, radio } from '../lib/tema';
 import { type Idioma, IDIOMAS, useIdioma } from './IdiomaContexto';
 
 export function ListaIdiomas({ onElegir }: { onElegir: (i: Idioma) => void }) {
@@ -39,7 +39,7 @@ export function PrimeraVez() {
 const e = StyleSheet.create({
   pagina: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 20 },
   logo: { width: 132, height: 132, alignSelf: 'center' },
-  titulo: { fontSize: 27, lineHeight: 33, fontWeight: '800', textAlign: 'center', color: color.bosque },
+  titulo: { fontSize: 27, lineHeight: 33, fontFamily: letra.titulo, textAlign: 'center', color: color.bosque },
   nota: { fontSize: 15, lineHeight: 21, textAlign: 'center', color: color.tenue },
   lista: { backgroundColor: color.papel, borderRadius: radio, borderWidth: 1, borderColor: color.linea, overflow: 'hidden' },
   fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 58, paddingHorizontal: 18 },

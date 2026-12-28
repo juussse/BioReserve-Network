@@ -6,7 +6,7 @@ import { Boton } from '../../componentes/ui';
 import { GRUPOS } from '../../contenido/secciones';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { REGISTRO_ACTIVO } from '../../lib/config';
-import { color, radio } from '../../lib/tema';
+import { color, letra, radio } from '../../lib/tema';
 
 export default function Reserva() {
   const t = useTextos();
@@ -42,7 +42,7 @@ export default function Reserva() {
           <Ionicons name="chevron-forward" size={18} color={color.tenue} />
         </Pressable>
       </View>
-      <Boton tipo="donar" icono="heart" texto={t.donar.boton} onPress={() => router.push('/donar')} />
+      <Boton tipo="contorno" texto={t.donar.boton} onPress={() => router.push('/donar')} />
       {REGISTRO_ACTIVO ? <Boton icono="walk" texto="Registrar rutas" onPress={() => router.push('/registro')} /> : null}
     </ScrollView>
   );
@@ -50,7 +50,7 @@ export default function Reserva() {
 
 const e = StyleSheet.create({
   pagina: { padding: 16, gap: 24, paddingBottom: 32 },
-  grupo: { fontSize: 19, fontWeight: '800', color: color.tinta },
+  grupo: { fontSize: 19, fontFamily: letra.titulo, color: color.tinta },
   lista: { backgroundColor: color.papel, borderRadius: radio, borderWidth: 1, borderColor: color.linea, overflow: 'hidden' },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 54, paddingHorizontal: 16, paddingVertical: 12 },
   separador: { borderTopWidth: 1, borderTopColor: color.linea },

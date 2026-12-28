@@ -7,7 +7,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-na
 import { Aviso, Boton } from '../../componentes/ui';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { leerCabana } from '../../lib/qr';
-import { color, radio } from '../../lib/tema';
+import { color, letra, radio } from '../../lib/tema';
 import { useVisita } from '../../visita/VisitaContexto';
 
 export default function Camara() {
@@ -107,11 +107,11 @@ function Despues({ texto, claro }: { texto: string; claro?: boolean }) {
 }
 
 const e = StyleSheet.create({
-  despues: { minHeight: 46, borderRadius: 23, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },
+  despues: { minHeight: 46, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },
   despuesTexto: { fontSize: 16, fontWeight: '700', color: color.bosque },
   negro: { flex: 1, backgroundColor: '#0B0F0D' },
   permiso: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 16 },
-  titulo: { fontSize: 24, lineHeight: 30, fontWeight: '800', color: color.bosque },
+  titulo: { fontSize: 24, lineHeight: 30, fontFamily: letra.titulo, color: color.bosque },
   texto: { fontSize: 17, lineHeight: 25, color: color.tinta },
   arriba: { position: 'absolute', top: 16, left: 16, right: 16 },
   ayuda: { padding: 14, borderRadius: radio, overflow: 'hidden', backgroundColor: 'rgba(12,30,22,0.82)', color: '#FFFFFF', fontSize: 16, lineHeight: 22, textAlign: 'center' },

@@ -25,8 +25,8 @@ export function TarjetaEntrada({ entrada }: { entrada: Entrada }) {
 }
 
 const e = StyleSheet.create({
-  tarjeta: { flexDirection: 'row', gap: 14, padding: 12, backgroundColor: color.papel, borderRadius: radio, borderWidth: 1, borderColor: color.linea },
-  foto: { width: 96, height: 112, borderRadius: 8, backgroundColor: color.salvia },
+  tarjeta: { flexDirection: 'row', gap: 14, padding: 12, backgroundColor: color.hielo, borderRadius: radio, borderWidth: 1, borderColor: color.linea },
+  foto: { width: 96, height: 112, backgroundColor: color.salvia },
   texto: { flex: 1, gap: 4 },
   fecha: { fontSize: 13, color: color.tenue },
   titulo: { fontSize: 17, lineHeight: 22, fontWeight: '700', color: color.tinta },

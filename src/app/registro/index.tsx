@@ -7,7 +7,7 @@ import { useRegistro } from '../../registro/RegistroContexto';
 import { exportar } from '../../registro/exportar';
 import { BotonBorrar } from '../../componentes/formulario';
 import { Aviso, Boton } from '../../componentes/ui';
-import { color, radio } from '../../lib/tema';
+import { color, letra, radio } from '../../lib/tema';
 import { textoDistancia } from '../../mapa/geo';
 import { PUBLICADOS } from '../../mapa/publicados';
 import { aGeoJson, DIFICULTADES, TIPOS_LUGAR } from '../../mapa/recorridos';
@@ -67,7 +67,7 @@ export default function Registro() {
       )}
       {vacio ? null : (
         <>
-          <Boton tipo="donar" icono="share-outline" texto="Exportar" onPress={enviar} />
+          <Boton icono="share-outline" texto="Exportar" onPress={enviar} />
           <Text style={e.detalle}>El archivo reúne todas las rutas y los lugares. Exporta antes de desinstalar la app: solo están en este teléfono.</Text>
         </>
       )}
@@ -78,7 +78,7 @@ export default function Registro() {
 
 const e = StyleSheet.create({
   pagina: { padding: 16, gap: 14, paddingBottom: 40 },
-  grupo: { fontSize: 19, fontWeight: '800', color: color.tinta, marginTop: 10 },
+  grupo: { fontSize: 19, fontFamily: letra.titulo, color: color.tinta, marginTop: 10 },
   texto: { fontSize: 16, lineHeight: 24, color: color.tinta },
   lista: { backgroundColor: color.papel, borderRadius: radio, borderWidth: 1, borderColor: color.linea, overflow: 'hidden' },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10, minHeight: 60 },

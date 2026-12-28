@@ -1,15 +1,28 @@
-/** Colores tomados del logotipo y de las fotos de la reserva. */
+/** Estilo de bioreservesnetwork.org: colores medidos de la página, esquinas rectas y títulos en Signika. */
 export const color = {
-  bosque: '#0C3B2C',
-  hoja: '#2F7A55',
-  salvia: '#DCE6D6',
-  cielo: '#D7EAF5',
-  flor: '#F4C430',
-  fondo: '#F6F8F4',
+  /** Verde oscuro del colibrí del logotipo: títulos e íconos importantes. */
+  bosque: '#0A3D2A',
+  /** Verde de la página, un tono más oscuro para que el texto se lea bien. */
+  hoja: '#2F7A5F',
+  /** Borde del botón DONATE. */
+  borde: '#5E9D83',
+  /** Celeste del selector de idioma: botones principales. */
+  cielo: '#8DD8F8',
+  /** Azul hielo de los paneles y tarjetas. */
+  hielo: '#F0FAFF',
+  /** Verde muy claro para lo presionado o elegido. */
+  salvia: '#D3F0E5',
+  /** Fondo menta del blog. */
+  fondo: '#EBFFF8',
   papel: '#FFFFFF',
-  tinta: '#17231D',
-  tenue: '#56655C',
-  linea: '#D5DED1',
-  aviso: '#FFF4CF',
+  tinta: '#2D3337',
+  tenue: '#56636A',
+  linea: '#BDC8CA',
+  aviso: '#CADDE6',
 };
-export const radio = 14;
+
+/** Todas las esquinas son rectas. */
+export const radio = 0;
+
+/** Signika lleva el grosor en el nombre: no se combina con fontWeight. */
+export const letra = { titulo: 'Signika_700Bold', medio: 'Signika_600SemiBold' };

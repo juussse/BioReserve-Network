@@ -3,7 +3,7 @@ import { Linking, StyleSheet, Text, View } from 'react-native';
 
 import { Aviso, Boton } from '../componentes/ui';
 import { useTextos } from '../idioma/IdiomaContexto';
-import { color, radio } from '../lib/tema';
+import { color, letra, radio } from '../lib/tema';
 
 /** Igual para huéspedes y visitantes. */
 export function Emergencia() {
@@ -24,6 +24,6 @@ export function Emergencia() {
 const e = StyleSheet.create({
   caja: { gap: 12, padding: 16, borderRadius: radio, borderWidth: 1, borderColor: '#D9917F', backgroundColor: color.papel },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  titulo: { fontSize: 19, fontWeight: '800', color: color.tinta },
+  titulo: { fontSize: 19, fontFamily: letra.titulo, color: color.tinta },
   texto: { fontSize: 16, lineHeight: 24, color: color.tinta },
 });

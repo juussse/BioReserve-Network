@@ -4,11 +4,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Icono } from '../../componentes/ui';
 import { useTextos } from '../../idioma/IdiomaContexto';
-import { color } from '../../lib/tema';
+import { color, letra } from '../../lib/tema';
 
 const icono = (activo: Icono, inactivo: Icono) =>
   function IconoPestana({ focused }: { focused: boolean }) {
-    return <Ionicons name={focused ? activo : inactivo} size={24} color={focused ? color.bosque : color.tenue} />;
+    return <Ionicons name={focused ? activo : inactivo} size={24} color={focused ? color.hoja : color.tenue} />;
   };
 
 export default function Pestanas() {
@@ -17,13 +17,13 @@ export default function Pestanas() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: color.bosque,
+        tabBarActiveTintColor: color.hoja,
         tabBarInactiveTintColor: color.tenue,
         tabBarStyle: { height: 60 + bottom, paddingTop: 4, backgroundColor: color.papel, borderTopColor: color.linea },
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
         headerStyle: { backgroundColor: color.papel },
         headerTintColor: color.bosque,
-        headerTitleStyle: { fontWeight: '800' },
+        headerTitleStyle: { fontFamily: letra.titulo },
         headerShadowVisible: false,
         sceneStyle: { backgroundColor: color.fondo },
       }}>

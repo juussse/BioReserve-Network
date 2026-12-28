@@ -6,7 +6,7 @@ import { FotoBlog } from '../../componentes/FotoBlog';
 import { Boton } from '../../componentes/ui';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { useBlog } from '../../lib/BlogContexto';
-import { color } from '../../lib/tema';
+import { color, letra } from '../../lib/tema';
 import { fechaLarga } from '../../lib/texto';
 
 export default function PantallaEntrada() {
@@ -46,7 +46,7 @@ const e = StyleSheet.create({
   foto: { width: '100%', aspectRatio: 1.15, backgroundColor: color.salvia },
   cuerpo: { padding: 20, gap: 14 },
   fecha: { fontSize: 14, color: color.tenue },
-  titulo: { fontSize: 27, lineHeight: 33, fontWeight: '800', color: color.bosque, letterSpacing: -0.3 },
+  titulo: { fontSize: 27, lineHeight: 33, fontFamily: letra.titulo, color: color.bosque },
   subtitulo: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: color.tinta, marginTop: 6 },
   texto: { fontSize: 17, lineHeight: 26, color: color.tinta },
 });

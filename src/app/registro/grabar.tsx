@@ -7,7 +7,7 @@ import { useRegistro } from '../../registro/RegistroContexto';
 import { PRECISION_MAXIMA } from '../../registro/grabador';
 import { BotonBorrar } from '../../componentes/formulario';
 import { Aviso, Boton } from '../../componentes/ui';
-import { color } from '../../lib/tema';
+import { color, letra } from '../../lib/tema';
 import { textoDistancia, textoTiempo } from '../../mapa/geo';
 import { type MandoMapa, MapaReserva } from '../../mapa/MapaReserva';
 import { PUBLICADOS } from '../../mapa/publicados';
@@ -47,8 +47,8 @@ export default function Grabar() {
           <Boton icono="pause" texto="Pausar" onPress={pausar} />
         ) : (
           <>
-            <Boton icono="checkmark" tipo="donar" texto="Terminar y guardar" onPress={guardar} />
-            <Boton icono="play" texto="Continuar" onPress={comenzar} />
+            <Boton icono="checkmark" texto="Terminar y guardar" onPress={guardar} />
+            <Boton tipo="contorno" icono="play" texto="Continuar" onPress={comenzar} />
             <BotonBorrar texto="Descartar recorrido" confirmar="Sí, descartar" onPress={async () => { await descartar(); router.back(); }} />
           </>
         )}
@@ -68,6 +68,6 @@ const e = StyleSheet.create({
   panel: { backgroundColor: color.papel, padding: 16, gap: 12, borderTopWidth: 1, borderTopColor: color.linea },
   cifras: { flexDirection: 'row', gap: 8 },
   nombre: { fontSize: 13, color: color.tenue },
-  valor: { fontSize: 21, fontWeight: '800', color: color.bosque, fontVariant: ['tabular-nums'] },
+  valor: { fontSize: 21, fontFamily: letra.titulo, color: color.bosque, fontVariant: ['tabular-nums'] },
   nota: { fontSize: 15, lineHeight: 21, color: color.tenue },
 });

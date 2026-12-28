@@ -10,7 +10,7 @@ import { APARTADOS } from '../../contenido/bienvenida';
 import { FOTOS } from '../../contenido/fotos';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { validarCabana } from '../../lib/qr';
-import { color, radio } from '../../lib/tema';
+import { color, letra, radio } from '../../lib/tema';
 import { Emergencia } from '../../visita/Emergencia';
 import { useVisita } from '../../visita/VisitaContexto';
 
@@ -73,7 +73,7 @@ export default function Bienvenida() {
         </View>
       </ScrollView>
       <View style={[e.pie, { paddingBottom: 12 + bottom }]}>
-        <Boton tipo="donar" texto={t.cabana.entendido} onPress={cerrar} />
+        <Boton texto={t.cabana.entendido} onPress={cerrar} />
       </View>
     </View>
   );
@@ -82,14 +82,14 @@ export default function Bienvenida() {
 const e = StyleSheet.create({
   cuerpo: { padding: 20, gap: 18 },
   saludo: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  titulo: { fontSize: 26, lineHeight: 32, fontWeight: '800', color: color.bosque },
+  titulo: { fontSize: 26, lineHeight: 32, fontFamily: letra.titulo, color: color.bosque },
   texto: { fontSize: 16, lineHeight: 24, color: color.tinta },
-  placa: { minWidth: 88, paddingVertical: 10, paddingHorizontal: 12, borderRadius: radio, alignItems: 'center', backgroundColor: color.bosque },
-  placaTexto: { fontSize: 14, color: color.salvia },
-  placaNumero: { fontSize: 34, lineHeight: 40, fontWeight: '800', color: color.flor },
+  placa: { minWidth: 88, paddingVertical: 10, paddingHorizontal: 12, borderRadius: radio, alignItems: 'center', backgroundColor: color.cielo },
+  placaTexto: { fontSize: 14, fontWeight: '600', color: color.bosque },
+  placaNumero: { fontSize: 34, lineHeight: 40, fontFamily: letra.titulo, color: color.bosque },
   apartado: { gap: 12, padding: 16, borderRadius: radio, borderWidth: 1, borderColor: color.linea, backgroundColor: color.papel },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  subtitulo: { fontSize: 19, fontWeight: '800', color: color.tinta },
+  subtitulo: { fontSize: 19, fontFamily: letra.titulo, color: color.tinta },
   punto: { flexDirection: 'row', gap: 12 },
   marca: { width: 8, height: 8, borderRadius: 4, marginTop: 8, backgroundColor: color.hoja },
   pie: { paddingHorizontal: 20, paddingTop: 12, backgroundColor: color.papel, borderTopWidth: 1, borderTopColor: color.linea },

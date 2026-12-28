@@ -6,7 +6,7 @@ import { FOTOS } from '../contenido/fotos';
 import { useTextos } from '../idioma/IdiomaContexto';
 import { useBlog } from '../lib/BlogContexto';
 import { DONAR } from '../lib/config';
-import { color } from '../lib/tema';
+import { color, letra } from '../lib/tema';
 
 export default function Donar() {
   const { conectado } = useBlog();
@@ -18,7 +18,7 @@ export default function Donar() {
         <Text style={e.titulo} accessibilityRole="header">{t.donar.titulo}</Text>
         <Text style={e.texto}>{t.donar.texto}</Text>
         {conectado ? null : <Aviso icono="cloud-offline-outline" texto={t.donar.sinRed} />}
-        <Boton tipo="donar" icono="heart" texto={t.donar.paypal} onPress={() => Linking.openURL(DONAR)} />
+        <Boton tipo="contorno" texto={t.donar.paypal} onPress={() => Linking.openURL(DONAR)} />
         <Text style={e.nota}>{t.donar.nota}</Text>
       </View>
     </ScrollView>
@@ -27,7 +27,7 @@ export default function Donar() {
 
 const e = StyleSheet.create({
   cuerpo: { padding: 20, gap: 16 },
-  titulo: { fontSize: 26, lineHeight: 32, fontWeight: '800', color: color.bosque },
+  titulo: { fontSize: 26, lineHeight: 32, fontFamily: letra.titulo, color: color.bosque },
   texto: { fontSize: 17, lineHeight: 26, color: color.tinta },
   nota: { fontSize: 14, lineHeight: 20, color: color.tenue },
 });

@@ -1,3 +1,6 @@
+import { Signika_600SemiBold } from '@expo-google-fonts/signika/600SemiBold';
+import { Signika_700Bold } from '@expo-google-fonts/signika/700Bold';
+import { useFonts } from 'expo-font';
 import { router, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -8,7 +11,7 @@ import { IdiomaProvider, useIdioma } from '../idioma/IdiomaContexto';
 import { PrimeraVez } from '../idioma/Selector';
 import { BlogProvider } from '../lib/BlogContexto';
 import { REGISTRO_ACTIVO } from '../lib/config';
-import { color } from '../lib/tema';
+import { color, letra } from '../lib/tema';
 import { PreguntaVisita } from '../visita/Pregunta';
 import { useVisita, VisitaProvider } from '../visita/VisitaContexto';
 
@@ -32,11 +35,13 @@ export default function Raiz() {
 function Navegacion() {
   const { t, elegido, cargando } = useIdioma();
   const visita = useVisita();
+  // Si la fuente no carga, la app sigue con la del teléfono.
+  const [fuenteLista, fallaFuente] = useFonts({ Signika_600SemiBold, Signika_700Bold });
   const ruta = usePathname();
   const [destino, setDestino] = useState<'/camara' | '/seguridad' | null>(null);
   // Quien abre la app con el QR de su cabaña ya dijo que se hospeda.
   const preguntar = visita.tipo === null && !ruta.startsWith('/cabana/');
-  const listo = !cargando && !visita.cargando && elegido && !preguntar;
+  const listo = (fuenteLista || !!fallaFuente) && !cargando && !visita.cargando && elegido && !preguntar;
 
   useEffect(() => {
     if (!listo || !destino) return;
@@ -45,7 +50,7 @@ function Navegacion() {
     return () => clearTimeout(reloj);
   }, [listo, destino]);
 
-  if (cargando || visita.cargando) return null;
+  if (cargando || visita.cargando || (!fuenteLista && !fallaFuente)) return null;
   if (!elegido) return <PrimeraVez />;
   if (preguntar) return <PreguntaVisita onElegir={(x) => { setDestino(x === 'huesped' ? '/camara' : '/seguridad'); visita.elegirTipo(x); }} />;
   return (
@@ -53,6 +58,7 @@ function Navegacion() {
       screenOptions={{
         headerTintColor: color.bosque,
         headerStyle: { backgroundColor: color.papel },
+        headerTitleStyle: { fontFamily: letra.medio },
         headerBackButtonDisplayMode: 'minimal',
         contentStyle: { backgroundColor: color.fondo },
       }}>

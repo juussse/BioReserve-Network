@@ -19,7 +19,7 @@ export function Opciones<T extends string>({ etiqueta, opciones, valor, onCambio
       <View style={e.opciones} accessibilityRole="radiogroup">
         {(Object.keys(opciones) as T[]).map((o) => (
           <Pressable key={o} accessibilityRole="radio" accessibilityState={{ checked: o === valor }} onPress={() => onCambio(o)} style={[e.opcion, o === valor && e.elegida]}>
-            <Text style={[e.opcionTexto, o === valor && { color: color.papel }]}>{opciones[o]}</Text>
+            <Text style={[e.opcionTexto, o === valor && { color: color.bosque, fontWeight: '700' }]}>{opciones[o]}</Text>
           </Pressable>
         ))}
       </View>
@@ -40,10 +40,10 @@ export function BotonBorrar({ texto, confirmar, onPress }: { texto: string; conf
 const ROJO = '#B3361F';
 const e = StyleSheet.create({
   etiqueta: { fontSize: 15, fontWeight: '700', color: color.tinta },
-  campo: { minHeight: 50, borderWidth: 1, borderColor: '#93A396', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 17, color: color.tinta, backgroundColor: color.papel },
+  campo: { minHeight: 50, borderWidth: 1, borderColor: color.borde, paddingHorizontal: 14, paddingVertical: 12, fontSize: 17, color: color.tinta, backgroundColor: color.papel },
   opciones: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  opcion: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: '#93A396', backgroundColor: color.papel },
-  elegida: { backgroundColor: color.bosque, borderColor: color.bosque },
+  opcion: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderWidth: 1, borderColor: color.borde, backgroundColor: color.papel },
+  elegida: { backgroundColor: color.cielo, borderColor: color.bosque },
   opcionTexto: { fontSize: 16, color: color.tinta },
   borrar: { minHeight: 48, borderRadius: radio, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   borrarTexto: { fontSize: 16, fontWeight: '700', color: ROJO },

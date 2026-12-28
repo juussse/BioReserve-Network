@@ -189,16 +189,16 @@ export function MapaReserva({ rutas = [], lugares = [], borradores, enCurso, ubi
 
 export function BotonMapa({ icono, etiqueta, onPress, activo }: { icono: 'add' | 'remove' | 'locate' | 'locate-outline'; etiqueta: string; onPress: () => void; activo?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} style={({ pressed }) => [e.control, activo && { backgroundColor: color.bosque }, pressed && { opacity: 0.8 }]}>
-      <Ionicons name={icono} size={24} color={activo ? color.papel : color.bosque} />
+    <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} style={({ pressed }) => [e.control, activo && { backgroundColor: color.cielo }, pressed && { opacity: 0.8 }]}>
+      <Ionicons name={icono} size={24} color={color.bosque} />
     </Pressable>
   );
 }
 
 const e = StyleSheet.create({
-  marco: { flex: 1, overflow: 'hidden', backgroundColor: '#E9EBD6' },
+  marco: { flex: 1, overflow: 'hidden', backgroundColor: '#EAF4E4' },
   controles: { position: 'absolute', right: 14, top: 14, gap: 10 },
-  control: { width: 48, height: 48, borderRadius: 24, backgroundColor: color.papel, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.linea },
+  control: { width: 48, height: 48, backgroundColor: color.papel, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.linea },
   margen: { position: 'absolute', backgroundColor: 'rgba(28,110,190,0.18)' },
   punto: { position: 'absolute', left: -10, top: -10, width: 20, height: 20, borderRadius: 10, backgroundColor: '#1C6EBE', borderWidth: 3, borderColor: '#FFFFFF' },
 });

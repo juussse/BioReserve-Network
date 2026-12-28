@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F6F8F4",
+    "backgroundColor": "#EBFFF8",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "org.bioreservesnetwork.cerrohermoso",

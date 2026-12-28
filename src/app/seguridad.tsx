@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Boton } from '../componentes/ui';
 import { FOTOS } from '../contenido/fotos';
 import { useTextos } from '../idioma/IdiomaContexto';
-import { color, radio } from '../lib/tema';
+import { color, letra, radio } from '../lib/tema';
 import { Emergencia } from '../visita/Emergencia';
 
 /** Consejos breves que ve el visitante antes de llegar a Inicio. */
@@ -32,7 +32,7 @@ export default function Seguridad() {
         </View>
       </ScrollView>
       <View style={[e.pie, { paddingBottom: 12 + bottom }]}>
-        <Boton tipo="donar" texto={t.cabana.entendido} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <Boton texto={t.cabana.entendido} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       </View>
     </View>
   );
@@ -40,7 +40,7 @@ export default function Seguridad() {
 
 const e = StyleSheet.create({
   cuerpo: { padding: 20, gap: 16 },
-  titulo: { fontSize: 26, lineHeight: 32, fontWeight: '800', color: color.bosque },
+  titulo: { fontSize: 26, lineHeight: 32, fontFamily: letra.titulo, color: color.bosque },
   texto: { fontSize: 16, lineHeight: 24, color: color.tinta },
   caja: { gap: 12, padding: 16, borderRadius: radio, borderWidth: 1, borderColor: color.linea, backgroundColor: color.papel },
   punto: { flexDirection: 'row', gap: 12 },
