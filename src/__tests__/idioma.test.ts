@@ -1,4 +1,4 @@
-import { GRUPOS } from '../contenido/secciones';
+import { CONSEJOS, PAGINAS } from '../contenido/secciones';
 import { esIdioma, IDIOMAS, idiomaDelTelefono, TEXTOS } from '../idioma/IdiomaContexto';
 import { fechaLarga, haceCuanto } from '../lib/texto';
 
@@ -19,9 +19,10 @@ it('ningún texto está vacío', () => {
 
 it('cada sección y apartado tiene su texto', () => {
   for (const { codigo } of IDIOMAS) {
-    for (const s of GRUPOS.flatMap((g) => g.secciones)) expect(TEXTOS[codigo].secciones[s.id].titulo).toBeTruthy();
+    for (const s of [...Object.values(PAGINAS).flatMap((p) => p.secciones), ...CONSEJOS]) expect(TEXTOS[codigo].secciones[s].titulo).toBeTruthy();
+    for (const s of CONSEJOS) expect(TEXTOS[codigo].secciones[s].puntos?.length).toBeGreaterThan(0);
     for (const a of Object.values(TEXTOS[codigo].apartados)) expect(a.puntos.length).toBeGreaterThan(0);
-    expect(TEXTOS[codigo].emergencia.texto).toMatch(/911.*Reserva Biológica Cerro Hermoso, Oaxaca/);
+    expect(TEXTOS[codigo].emergencia.texto).toMatch(/911.*BioReserva Cerro Hermoso, Oaxaca/);
   }
 });
 

@@ -6,10 +6,10 @@ export const en: Textos = {
   idioma: { titulo: 'Choose your language', cambiar: 'Language', nota: 'You can change it later under Reserve.', continuar: 'Continue' },
   porConfirmar: 'To be confirmed by the reserve:',
   volver: 'Go back',
-  inicio: { sobre: 'Biological Reserve' },
+  inicio: { sobre: 'BioReserva', noticias: 'News', todo: 'See all' },
   donar: {
     boton: 'Donate', titulo: 'Help care for the reserve', corto: 'Your donation supports habitat restoration, education and research.',
-    texto: 'Donations go to BioReserves Network, the nonprofit organization behind the Cerro Hermoso Biological Reserve. They support habitat restoration, education, research and spay and neuter campaigns.',
+    texto: 'Donations go to BioReserves Network, the nonprofit organization behind BioReserva Cerro Hermoso. They support habitat restoration, education, research and spay and neuter campaigns.',
     sinRed: 'You need internet to donate. Come back when you have a signal.', paypal: 'Donate with PayPal', nota: 'PayPal opens in your browser. The app never sees or stores your payment details.',
     apoyos: ['Habitats', 'Education', 'Research', 'Spay and neuter'],
   },
@@ -51,7 +51,7 @@ export const en: Textos = {
     vistazo: 'What you need to know at a glance',
     reglas: ['Close doors and windows', 'Store food safely', 'Turn off lights and fans', 'Save water', 'Keep noise down at night', 'Take your trash with you'],
   },
-  emergencia: { titulo: 'In an emergency', texto: 'Call 911. Say you are at Reserva Biológica Cerro Hermoso, Oaxaca, and describe where you are: what you see nearby and which path you took.', llamar: 'Call 911', pendiente: 'phone number for staff on duty and nearest clinic.' },
+  emergencia: { titulo: 'In an emergency', texto: 'Call 911. Say you are at BioReserva Cerro Hermoso, Oaxaca, and describe where you are: what you see nearby and which path you took.', llamar: 'Call 911', pendiente: 'phone number for staff on duty and nearest clinic.' },
   visita: {
     pregunta: 'Are you staying at the reserve or just visiting?',
     cambiar: 'My visit',
@@ -60,7 +60,6 @@ export const en: Textos = {
     hospedoNota: "Scan your cabin's QR code and see the instructions.",
     visito: "I'm visiting",
     visitoNota: 'See safety tips and explore the reserve.',
-    despues: "I'll do it later",
     leerQr: "Scan your cabin's QR code",
     consejos: [
       'Stay away from the edge of the lagoon: there are crocodiles in the area.',
@@ -169,16 +168,13 @@ export const en: Textos = {
         'The beach at Chacahua Bay has been part of a sanctuary protecting sea turtles since 1986.',
       ],
     },
-    emergencia: { titulo: 'Emergency contact', parrafos: ['In an emergency in Mexico, call 911. Say you are in Cerro Hermoso, Oaxaca, and describe the place.'], accion: 'Call 911', pendiente: "the reserve's phone number and nearest clinic." },
     'fauna-sensible': {
       titulo: 'Sensitive wildlife', parrafos: ['The animals you will see are wild. There are crocodiles in the area: obey the signs and stay away from the water\u2019s edge.'],
       puntos: ['Watch quietly from a distance.', 'Never feed or touch any animal.', "Don't use flash, especially at night.", "If you see a turtle or a nest on the beach, move away and don't shine a light on it."],
     },
     mar: { titulo: 'Sea and beach', parrafos: ['There can be strong currents in open water. Ask local people before going in.'], puntos: ["Don't swim alone or at night.", 'Bring water, a hat and sun protection.', 'Take all your trash with you.'], pendiente: 'safe swimming areas.' },
-    'no-fumar': { titulo: 'No smoking', parrafos: ["Don't smoke or light fires inside the reserve. A cigarette butt can start a wildfire and harm wildlife."] },
     senderos: { titulo: 'Trails and hikes', parrafos: ['Walk only on marked trails and tell someone before you leave.'], puntos: ['Wear closed shoes.', 'Bring water and insect repellent.', 'Save phone battery: the signal can fail.'] },
     aves: { titulo: 'Birdwatching', parrafos: ['The white-fronted parrot (Amazona albifrons) is one of the reserve\u2019s native birds. It eats fruit and seeds, and by spreading them it helps the forest regenerate.'], puntos: ['Go early, when birds are most active.', 'Bring binoculars and wear muted colors.'] },
-    banos: { titulo: 'Restrooms', pendiente: 'location and hours.' },
   },
   apartados: {
     estancia: {

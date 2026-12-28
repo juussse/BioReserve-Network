@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useMensajes } from '../../componentes/Mensajes';
 import { BotonVolver, FotoSuave } from '../../componentes/Portada';
 import { Aviso, Boton, type Icono, Tarjeta } from '../../componentes/ui';
 import { deEspecie } from '../../especies/avistamientos';
@@ -18,8 +18,7 @@ export default function Ficha() {
   const t = useTextos();
   const { bottom } = useSafeAreaInsets();
   const { lista, registrar, quitar } = useAvistamientos();
-  const [ultimo, setUltimo] = useState<string | null>(null);
-  const [falla, setFalla] = useState(false);
+  const { mostrar } = useMensajes();
   if (!especie) return <><Text style={[e.texto, { padding: 24, marginTop: 120 }]}>{t.ficha.noExiste}</Text><BotonVolver /></>;
 
   const x = t.especies[especie.id];
@@ -29,7 +28,10 @@ export default function Ficha() {
     [t.ficha.estado, especie.uicn && t.ficha.uicn[especie.uicn]],
   ];
   const conDato = datos.filter(([, valor]) => valor);
-  const loVi = () => registrar(especie.id).then((id) => { setUltimo(id); setFalla(false); }, () => setFalla(true));
+  const loVi = () => registrar(especie.id).then(
+    (id) => mostrar(t.fauna.guardado, { texto: t.fauna.deshacer, onPress: () => { quitar(id).catch(() => mostrar(t.fauna.falla)); } }),
+    () => mostrar(t.fauna.falla),
+  );
 
   return (
     <View style={{ flex: 1 }}>
@@ -62,19 +64,13 @@ export default function Ficha() {
       </ScrollView>
 
       <View style={[e.pie, { paddingBottom: 12 + bottom }]}>
-        {falla ? <Text style={e.falla} accessibilityLiveRegion="polite">{t.fauna.falla}</Text> : null}
-        {ultimo ? (
-          <View style={e.guardado} accessibilityLiveRegion="polite">
-            <Text style={[e.nota, { flex: 1, color: color.tinta }]}>{t.fauna.guardado}</Text>
-            <Pressable accessibilityRole="button" hitSlop={12} onPress={() => { quitar(ultimo).then(() => setUltimo(null), () => setFalla(true)); }}><Text style={e.enlace}>{t.fauna.deshacer}</Text></Pressable>
-          </View>
-        ) : veces ? (
+        {veces ? (
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push({ pathname: '/cuaderno/[id]', params: { id: especie.id } })}><Text style={e.enlace}>{t.fauna.veces(veces)}</Text></Pressable>
         ) : null}
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}><Boton icono="checkmark" texto={t.fauna.loVi} onPress={loVi} /></View>
           <Pressable accessibilityRole="button" accessibilityLabel={t.fauna.tomarFoto} onPress={() => router.navigate({ pathname: '/camara', params: { modo: 'especies', especie: especie.id } })} style={({ pressed }) => [e.camara, pressed && { backgroundColor: color.salvia }]}>
-            <Ionicons name="camera-outline" size={26} color={color.hoja} />
+            <Ionicons name="camera-outline" size={22} color={color.hoja} />
           </Pressable>
         </View>
       </View>
@@ -107,9 +103,7 @@ const e = StyleSheet.create({
   explica: { fontSize: 16, lineHeight: 23, color: color.tinta },
   fila: { flexDirection: 'row', gap: 12, paddingVertical: 11 },
   linea: { borderTopWidth: 1, borderTopColor: color.linea },
-  pie: { paddingHorizontal: 20, paddingTop: 12, gap: 10, backgroundColor: color.papel, boxShadow: '0px -4px 20px rgba(10,61,42,0.06)' },
-  guardado: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  pie: { paddingHorizontal: 20, paddingTop: 10, gap: 8, backgroundColor: color.papel, boxShadow: '0px -4px 20px rgba(10,61,42,0.06)' },
   enlace: { fontSize: 15, lineHeight: 22, fontWeight: '700', color: color.hoja, textDecorationLine: 'underline' },
-  falla: { fontSize: 15, lineHeight: 21, color: '#9A2F22' },
-  camara: { width: 56, minHeight: 52, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: color.borde, backgroundColor: color.hielo },
+  camara: { width: 48, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.borde, backgroundColor: color.hielo },
 });

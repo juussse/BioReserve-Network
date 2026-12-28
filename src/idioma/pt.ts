@@ -6,10 +6,10 @@ export const pt: Textos = {
   idioma: { titulo: 'Escolha seu idioma', cambiar: 'Idioma', nota: 'Você pode mudar depois em A reserva.', continuar: 'Continuar' },
   porConfirmar: 'A confirmar com a reserva:',
   volver: 'Voltar',
-  inicio: { sobre: 'Reserva Biológica' },
+  inicio: { sobre: 'BioReserva', noticias: 'Notícias', todo: 'Ver tudo' },
   donar: {
     boton: 'Doar', titulo: 'Ajude a cuidar da reserva', corto: 'Sua doação apoia a restauração de habitats, a educação e a pesquisa.',
-    texto: 'As doações vão para a BioReserves Network, a organização sem fins lucrativos da Reserva Biológica Cerro Hermoso. Elas apoiam a restauração de habitats, a educação, a pesquisa e as campanhas de castração.',
+    texto: 'As doações vão para a BioReserves Network, a organização sem fins lucrativos da BioReserva Cerro Hermoso. Elas apoiam a restauração de habitats, a educação, a pesquisa e as campanhas de castração.',
     sinRed: 'Você precisa de internet para doar. Volte quando tiver sinal.', paypal: 'Doar com PayPal', nota: 'O PayPal abre no seu navegador. O app não vê nem guarda seus dados de pagamento.',
     apoyos: ['Habitats', 'Educação', 'Pesquisa', 'Castração'],
   },
@@ -51,7 +51,7 @@ export const pt: Textos = {
     vistazo: 'O que você precisa saber num relance',
     reglas: ['Feche portas e janelas', 'Guarde bem a comida', 'Apague luzes e ventiladores', 'Economize água', 'Menos barulho à noite', 'Leve seu lixo'],
   },
-  emergencia: { titulo: 'Em uma emergência', texto: 'Ligue para 911. Diga que está na Reserva Biológica Cerro Hermoso, Oaxaca, e descreva onde está: o que vê por perto e por qual caminho chegou.', llamar: 'Ligar para 911', pendiente: 'telefone da equipe de plantão e clínica mais próxima.' },
+  emergencia: { titulo: 'Em uma emergência', texto: 'Ligue para 911. Diga que está na BioReserva Cerro Hermoso, Oaxaca, e descreva onde está: o que vê por perto e por qual caminho chegou.', llamar: 'Ligar para 911', pendiente: 'telefone da equipe de plantão e clínica mais próxima.' },
   visita: {
     pregunta: 'Você está hospedado na reserva ou veio visitar?',
     cambiar: 'Minha visita',
@@ -60,7 +60,6 @@ export const pt: Textos = {
     hospedoNota: 'Leia o QR da sua cabana e veja as instruções.',
     visito: 'Vim visitar',
     visitoNota: 'Veja dicas de segurança e conheça a reserva.',
-    despues: 'Farei isso depois',
     leerQr: 'Leia o QR da sua cabana',
     consejos: [
       'Não se aproxime da margem da lagoa: há crocodilos na região.',
@@ -169,16 +168,13 @@ export const pt: Textos = {
         'A praia da Baía de Chacahua faz parte de um santuário de proteção de tartarugas marinhas desde 1986.',
       ],
     },
-    emergencia: { titulo: 'Contato de emergência', parrafos: ['Em uma emergência no México, ligue para 911. Diga que está em Cerro Hermoso, Oaxaca, e descreva o lugar.'], accion: 'Ligar para 911', pendiente: 'telefone da reserva e clínica mais próxima.' },
     'fauna-sensible': {
       titulo: 'Fauna sensível', parrafos: ['Os animais que você verá são silvestres. Há crocodilos na região: respeite as placas e não se aproxime da margem.'],
       puntos: ['Observe à distância e em silêncio.', 'Não alimente nem toque em nenhum animal.', 'Não use flash, principalmente à noite.', 'Se vir uma tartaruga ou um ninho na praia, afaste-se e não o ilumine.'],
     },
     mar: { titulo: 'Mar e praia', parrafos: ['Pode haver correntes fortes em mar aberto. Pergunte às pessoas do lugar antes de entrar.'], puntos: ['Não nade sem companhia nem à noite.', 'Leve água, chapéu e proteção solar.', 'Leve todo o seu lixo de volta.'], pendiente: 'áreas seguras para nadar.' },
-    'no-fumar': { titulo: 'Não fumar', parrafos: ['Não fume nem acenda fogo dentro da reserva. Uma bituca pode causar um incêndio e prejudicar a fauna.'] },
     senderos: { titulo: 'Trilhas e caminhadas', parrafos: ['Caminhe apenas pelas trilhas sinalizadas e avise alguém antes de sair.'], puntos: ['Use calçado fechado.', 'Leve água e repelente.', 'Economize a bateria do telefone: o sinal pode falhar.'] },
     aves: { titulo: 'Observação de aves', parrafos: ['O papagaio-de-testa-branca (Amazona albifrons) é uma das aves nativas da reserva. Come frutos e sementes e, ao dispersá-las, ajuda a regenerar a floresta.'], puntos: ['Saia cedo, quando as aves estão mais ativas.', 'Leve binóculos e roupas de cores discretas.'] },
-    banos: { titulo: 'Banheiros', pendiente: 'localização e horário.' },
   },
   apartados: {
     estancia: {

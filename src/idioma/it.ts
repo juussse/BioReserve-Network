@@ -6,10 +6,10 @@ export const it: Textos = {
   idioma: { titulo: 'Scegli la lingua', cambiar: 'Lingua', nota: 'Potrai cambiarla in seguito in Riserva.', continuar: 'Continua' },
   porConfirmar: 'Da confermare con la riserva:',
   volver: 'Indietro',
-  inicio: { sobre: 'Riserva biologica' },
+  inicio: { sobre: 'BioReserva', noticias: 'Notizie', todo: 'Vedi tutto' },
   donar: {
     boton: 'Dona', titulo: 'Aiuta a proteggere la riserva', corto: 'La tua donazione sostiene il ripristino degli habitat, l’educazione e la ricerca.',
-    texto: 'Le donazioni vanno a BioReserves Network, l’organizzazione senza scopo di lucro della Riserva biologica Cerro Hermoso. Sostengono il ripristino degli habitat, l’educazione, la ricerca e le campagne di sterilizzazione.',
+    texto: 'Le donazioni vanno a BioReserves Network, l’organizzazione senza scopo di lucro della BioReserva Cerro Hermoso. Sostengono il ripristino degli habitat, l’educazione, la ricerca e le campagne di sterilizzazione.',
     sinRed: 'Serve una connessione a internet per donare. Torna qui quando avrai segnale.', paypal: 'Dona con PayPal', nota: 'PayPal si apre nel browser. L’app non vede né conserva i tuoi dati di pagamento.',
     apoyos: ['Habitat', 'Educazione', 'Ricerca', 'Sterilizzazione'],
   },
@@ -51,7 +51,7 @@ export const it: Textos = {
     vistazo: 'Tutto ciò che devi sapere in breve',
     reglas: ['Chiudi porte e finestre', 'Riponi bene il cibo', 'Spegni luci e ventilatori', 'Risparmia acqua', 'Meno rumore di notte', 'Porta via i tuoi rifiuti'],
   },
-  emergencia: { titulo: 'In caso di emergenza', texto: 'Chiama il 911. Di’ che sei alla Reserva Biológica Cerro Hermoso, Oaxaca, e descrivi dove ti trovi: cosa vedi vicino e quale sentiero hai preso.', llamar: 'Chiama il 911', pendiente: 'telefono del personale di turno e clinica più vicina.' },
+  emergencia: { titulo: 'In caso di emergenza', texto: 'Chiama il 911. Di’ che sei alla BioReserva Cerro Hermoso, Oaxaca, e descrivi dove ti trovi: cosa vedi vicino e quale sentiero hai preso.', llamar: 'Chiama il 911', pendiente: 'telefono del personale di turno e clinica più vicina.' },
   visita: {
     pregunta: 'Alloggi nella riserva o sei in visita?',
     cambiar: 'La mia visita',
@@ -60,7 +60,6 @@ export const it: Textos = {
     hospedoNota: 'Leggi il QR della tua capanna e guarda le istruzioni.',
     visito: 'Sono in visita',
     visitoNota: 'Guarda i consigli di sicurezza ed esplora la riserva.',
-    despues: 'Lo faccio dopo',
     leerQr: 'Leggi il QR della tua capanna',
     consejos: [
       'Non avvicinarti alla riva della laguna: nella zona ci sono coccodrilli.',
@@ -169,16 +168,13 @@ export const it: Textos = {
         'La spiaggia della baia di Chacahua fa parte dal 1986 di un santuario per la protezione delle tartarughe marine.',
       ],
     },
-    emergencia: { titulo: 'Contatto di emergenza', parrafos: ['In caso di emergenza in Messico, chiama il 911. Di’ che sei a Cerro Hermoso, Oaxaca, e descrivi il luogo.'], accion: 'Chiama il 911', pendiente: 'telefono della riserva e clinica più vicina.' },
     'fauna-sensible': {
       titulo: 'Fauna sensibile', parrafos: ['Gli animali che vedrai sono selvatici. Nella zona ci sono coccodrilli: rispetta i cartelli e non avvicinarti alla riva.'],
       puntos: ['Osserva a distanza e in silenzio.', 'Non dare cibo agli animali e non toccarli.', 'Non usare il flash, soprattutto di notte.', 'Se vedi una tartaruga o un nido sulla spiaggia, allontanati e non illuminarlo.'],
     },
     mar: { titulo: 'Mare e spiaggia', parrafos: ['In mare aperto possono esserci forti correnti. Chiedi alla gente del posto prima di entrare in acqua.'], puntos: ['Non nuotare da solo né di notte.', 'Porta acqua, cappello e protezione solare.', 'Porta via tutti i tuoi rifiuti.'], pendiente: 'zone sicure per nuotare.' },
-    'no-fumar': { titulo: 'Vietato fumare', parrafos: ['Non fumare e non accendere fuochi nella riserva. Un mozzicone può causare un incendio e danneggiare la fauna.'] },
     senderos: { titulo: 'Sentieri ed escursioni', parrafos: ['Cammina solo sui sentieri segnalati e avvisa qualcuno prima di partire.'], puntos: ['Indossa scarpe chiuse.', 'Porta acqua e repellente.', 'Risparmia la batteria del telefono: il segnale può mancare.'] },
     aves: { titulo: 'Osservazione degli uccelli', parrafos: ['L’amazzone frontebianca (Amazona albifrons) è uno degli uccelli nativi della riserva. Mangia frutti e semi e, disperdendoli, aiuta la foresta a rigenerarsi.'], puntos: ['Esci presto, quando gli uccelli sono più attivi.', 'Porta un binocolo e indossa colori discreti.'] },
-    banos: { titulo: 'Bagni', pendiente: 'posizione e orari.' },
   },
   apartados: {
     estancia: {

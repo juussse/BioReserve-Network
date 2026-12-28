@@ -1,16 +1,19 @@
-# Reserva Cerro Hermoso
+# BioReserve Network
 
-App de la Reserva Biológica Cerro Hermoso (Oaxaca, México) para iOS y Android. Hecha con Expo y React Native.
+App de la BioReserva Cerro Hermoso (Oaxaca, México) para iOS y Android. Hecha con Expo y React Native.
 
 ## Qué hace
 
 - **Primera vez:** pregunta el idioma, la reserva y si la persona se hospeda o viene de visita, y muestra consejos para la visita.
-- **Inicio:** accesos a fauna, blog, mapa y seguridad. También a la cabaña o a reservar en Airbnb.
+- **Al abrir:** el logo de la reserva al centro, que se desvanece cuando la app está lista.
+- **Pestañas:** Inicio, Fauna, Cámara, Mapa y La reserva, con transición suave al cambiar.
+- **Inicio:** la cabaña o el enlace a Airbnb, las últimas noticias del blog y donar.
 - **Blog:** lee las entradas de [bioreservesnetwork.org](https://www.bioreservesnetwork.org/blog) y las guarda en el teléfono.
 - **Fauna:** fichas de las especies, incluidas en la app, y un cuaderno con los avistamientos y fotos de cada persona.
 - **Cámara:** toma fotos para el cuaderno y lee el QR de cada cabaña. El reconocimiento automático aún no está incluido.
-- **Mapa:** muestra dónde está cada cosa y la posición con GPS. No da rutas. Funciona sin internet.
-- **La reserva:** información y seguridad, incluidas en la app.
+- **Mapa:** muestra dónde está cada cosa. Al abrirlo pide permiso de ubicación y muestra el punto azul con un haz hacia donde mira el teléfono (brújula). No da rutas. Funciona sin internet.
+- **La reserva:** una sola lista con la cabaña, antes de tu visita, seguridad, quiénes somos, comunidad, donar, reservar, mi visita e idioma.
+- **Avisos:** los mensajes breves aparecen abajo en un recuadro oscuro y se van solos.
 - **Donar:** abre PayPal en el navegador.
 - **Marcar puntos del mapa:** herramienta interna. No aparece en la versión para las tiendas.
 
@@ -71,6 +74,14 @@ Para agregar otro, copia `src/idioma/en.ts`, tradúcelo y regístralo en `Idioma
 - Playa y vegetación: derivadas de [Sentinel-2 cloudless](https://s2maps.eu), de EOX IT Services GmbH (contiene datos Copernicus Sentinel modificados 2016 y 2017), licencia CC BY 4.0.
 
 La playa y la vegetación son aproximadas y de 2016 y 2017. Conserva los créditos que aparecen bajo el mapa.
+
+### Imagen del mapa
+
+`scripts/mapa-realista.py` genera las teselas de `assets/mapa/` y `src/mapa/teselas.ts`: toma los colores reales de Sentinel-2 (10 m por píxel) y les agrega textura de árboles, arena y oleaje. **La textura es generada, no es foto**: los árboles no están donde están los reales. Para una vista fiel se puede reemplazar por una foto aérea de dron o por ortofotos de INEGI, cortadas en las mismas teselas.
+
+```
+python3 scripts/mapa-realista.py sat.png <origen x> <origen y>
+```
 
 ## Probarla
 

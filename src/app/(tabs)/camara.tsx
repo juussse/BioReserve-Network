@@ -4,8 +4,10 @@ import { Image } from 'expo-image';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useMensajes } from '../../componentes/Mensajes';
 import { Boton, Filtros } from '../../componentes/ui';
 import { useAvistamientos } from '../../especies/AvistamientosContexto';
 import { buscarEspecie, ESPECIES, type IdEspecie } from '../../especies/catalogo';
@@ -13,14 +15,12 @@ import { FotoEspecie } from '../../especies/FotoEspecie';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { leerCabana } from '../../lib/qr';
 import { color, letra, sombra } from '../../lib/tema';
-import { useVisita } from '../../visita/VisitaContexto';
 
 type Modo = 'especies' | 'qr';
 
 export default function Camara() {
   const t = useTextos();
   const { top } = useSafeAreaInsets();
-  const { tipo, cabana: miCabana } = useVisita();
   const pedido = useLocalSearchParams<{ modo?: string; especie?: string }>();
   const [permiso, pedirPermiso] = useCameraPermissions();
   const [visible, setVisible] = useState(false);
@@ -29,9 +29,9 @@ export default function Camara() {
   const [foto, setFoto] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState('');
   const [ocupada, setOcupada] = useState(false);
+  const { mostrar: avisar } = useMensajes();
   const camara = useRef<CameraView>(null);
   const leido = useRef(false);
-  const sinCabana = modo === 'qr' && tipo === 'huesped' && miCabana === null;
 
   // La cámara solo se enciende con la pestaña abierta.
   useFocusEffect(useCallback(() => {
@@ -58,7 +58,6 @@ export default function Camara() {
         {permiso.canAskAgain
           ? <Boton icono="camera" texto={t.camara.permitir} onPress={pedirPermiso} />
           : <Boton icono="settings-outline" texto={t.camara.ajustes} onPress={() => Linking.openSettings()} />}
-        {sinCabana ? <Despues texto={t.visita.despues} /> : null}
       </ScrollView>
     );
   }
@@ -80,7 +79,7 @@ export default function Camara() {
       const r = await camara.current?.takePictureAsync({ quality: 0.7 });
       if (r) setFoto(r.uri);
     } catch {
-      setMensaje(t.camara.fallaFoto);
+      avisar(t.camara.fallaFoto);
     } finally {
       setOcupada(false);
     }
@@ -107,7 +106,7 @@ export default function Camara() {
           <Pressable accessibilityRole="button" accessibilityLabel={t.camara.tomar} disabled={ocupada} onPress={tomar} style={({ pressed }) => [e.disparador, (pressed || ocupada) && { opacity: 0.6 }]}>
             <View style={e.centro} />
           </Pressable>
-        ) : sinCabana ? <Despues texto={t.visita.despues} /> : null}
+        ) : <View style={{ height: 74 }} />}
         <View style={{ alignSelf: 'stretch' }}>
           <Filtros partes opciones={[['especies', t.fauna.especies], ['qr', t.camara.qr]]} valor={modo} onCambio={(m) => { setMensaje(''); setModo(m); }} />
         </View>
@@ -121,7 +120,8 @@ function Resultado({ foto, sugerida, onOtra }: { foto: string; sugerida: IdEspec
   const t = useTextos();
   const { registrar } = useAvistamientos();
   const [elegida, setElegida] = useState<IdEspecie | null>(sugerida);
-  const [estado, setEstado] = useState<'eligiendo' | 'guardando' | 'guardado' | 'falla'>('eligiendo');
+  const [estado, setEstado] = useState<'eligiendo' | 'guardando' | 'guardado'>('eligiendo');
+  const { mostrar } = useMensajes();
 
   const guardar = async () => {
     if (estado === 'guardando') return;
@@ -130,7 +130,8 @@ function Resultado({ foto, sugerida, onOtra }: { foto: string; sugerida: IdEspec
       await registrar(elegida, foto);
       setEstado('guardado');
     } catch {
-      setEstado('falla');
+      setEstado('eligiendo');
+      mostrar(t.fauna.falla);
     }
   };
 
@@ -139,11 +140,11 @@ function Resultado({ foto, sugerida, onOtra }: { foto: string; sugerida: IdEspec
       <Image source={{ uri: foto }} accessibilityLabel={t.camara.foto} style={e.foto} contentFit="cover" />
       <View style={e.resultado}>
         {estado === 'guardado' ? (
-          <>
+          <Animated.View entering={FadeIn.duration(220)} style={{ gap: 14 }}>
             <Text style={e.titulo} accessibilityLiveRegion="polite">{t.fauna.guardado}</Text>
             <Boton icono="book-outline" texto={t.camara.verCuaderno} onPress={() => { onOtra(); router.navigate({ pathname: '/fauna', params: { vista: 'cuaderno' } }); }} />
             <Boton tipo="contorno" texto={t.camara.otra} onPress={onOtra} />
-          </>
+          </Animated.View>
         ) : (
           <>
             <Text style={e.titulo} accessibilityRole="header">{t.camara.queViste}</Text>
@@ -160,7 +161,6 @@ function Resultado({ foto, sugerida, onOtra }: { foto: string; sugerida: IdEspec
                 );
               })}
             </View>
-            {estado === 'falla' ? <Text style={e.falla} accessibilityLiveRegion="polite">{t.fauna.falla}</Text> : null}
             <Boton icono="checkmark" texto={t.camara.guardar} onPress={guardar} />
             <Boton tipo="contorno" texto={t.camara.otra} onPress={onOtra} />
             <Text style={e.nota}>{t.camara.cuidado}</Text>
@@ -171,33 +171,22 @@ function Resultado({ foto, sugerida, onOtra }: { foto: string; sugerida: IdEspec
   );
 }
 
-function Despues({ texto }: { texto: string }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={() => router.navigate('/')} style={e.despues}>
-      <Text style={e.despuesTexto}>{texto}</Text>
-    </Pressable>
-  );
-}
-
 const e = StyleSheet.create({
   pagina: { flex: 1, backgroundColor: color.fondo },
   visor: { flex: 1, overflow: 'hidden', backgroundColor: '#0B0F0D' },
   marco: { position: 'absolute', left: 28, right: 28, bottom: 28 },
   esquina: { position: 'absolute', width: 36, height: 36, borderColor: '#FFFFFF' },
   panel: { padding: 20, gap: 16, alignItems: 'center' },
-  despues: { minHeight: 46, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },
-  despuesTexto: { fontSize: 16, fontWeight: '700', color: color.hoja },
   permiso: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 16 },
   titulo: { fontSize: 27, lineHeight: 33, fontFamily: letra.medio, color: color.bosque },
   texto: { fontSize: 17, lineHeight: 25, color: color.tinta },
   nota: { fontSize: 15, lineHeight: 22, color: color.tenue },
-  disparador: { width: 74, height: 74, borderRadius: 37, borderWidth: 5, borderColor: color.cielo, alignItems: 'center', justifyContent: 'center', backgroundColor: color.papel },
-  centro: { width: 54, height: 54, borderRadius: 27, backgroundColor: color.bosque },
+  disparador: { width: 70, height: 70, borderRadius: 35, borderWidth: 4, borderColor: color.cielo, alignItems: 'center', justifyContent: 'center', backgroundColor: color.papel },
+  centro: { width: 52, height: 52, borderRadius: 26, backgroundColor: color.bosque },
   foto: { width: '100%', aspectRatio: 1 },
   resultado: { padding: 20, gap: 14 },
   lista: { backgroundColor: color.papel, ...sombra },
   opcion: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 68, paddingHorizontal: 12, paddingVertical: 8 },
   linea: { borderTopWidth: 1, borderTopColor: color.linea },
   opcionTexto: { flex: 1, fontSize: 17, lineHeight: 23, color: color.tinta },
-  falla: { fontSize: 15, lineHeight: 21, color: '#9A2F22' },
 });

@@ -2,7 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BotonVolver, FotoSuave } from '../componentes/Portada';
-import { Aviso, Boton, type Icono, Tarjeta } from '../componentes/ui';
+import { useMensajes } from '../componentes/Mensajes';
+import { Boton, type Icono, Tarjeta } from '../componentes/ui';
 import { useTextos } from '../idioma/IdiomaContexto';
 import { useBlog } from '../lib/BlogContexto';
 import { DONAR } from '../lib/config';
@@ -13,6 +14,7 @@ const ICONOS: Icono[] = ['leaf-outline', 'book-outline', 'search-outline', 'hear
 export default function Donar() {
   const { conectado } = useBlog();
   const t = useTextos();
+  const { mostrar } = useMensajes();
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
@@ -28,8 +30,7 @@ export default function Donar() {
               </Tarjeta>
             ))}
           </View>
-          {conectado ? null : <Aviso icono="cloud-offline-outline" texto={t.donar.sinRed} />}
-          <Boton texto={t.donar.paypal} onPress={() => Linking.openURL(DONAR)} />
+          <Boton texto={t.donar.paypal} onPress={() => (conectado ? Linking.openURL(DONAR) : mostrar(t.donar.sinRed))} />
           <Text style={e.nota}>{t.donar.nota}</Text>
         </View>
       </ScrollView>

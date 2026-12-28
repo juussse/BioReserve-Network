@@ -22,10 +22,6 @@ const secciones = {
       'La playa de la Bahía de Chacahua forma parte de un santuario para la protección de tortugas marinas desde 1986.',
     ],
   },
-  emergencia: {
-    titulo: 'Contacto de emergencia', parrafos: ['En una emergencia en México, marca 911. Di que estás en Cerro Hermoso, Oaxaca, y describe el lugar.'],
-    accion: 'Llamar al 911', pendiente: 'teléfono de la reserva y clínica más cercana.',
-  },
   'fauna-sensible': {
     titulo: 'Fauna sensible', parrafos: ['Los animales que verás son silvestres. En la zona hay cocodrilos: respeta los letreros y no te acerques a la orilla.'],
     puntos: ['Observa a distancia y en silencio.', 'No alimentes ni toques a ningún animal.', 'No uses flash, sobre todo de noche.', 'Si ves una tortuga o un nido en la playa, aléjate y no lo alumbres.'],
@@ -34,7 +30,6 @@ const secciones = {
     titulo: 'Mar y playa', parrafos: ['En mar abierto puede haber corrientes fuertes. Pregunta a la gente del lugar antes de meterte.'],
     puntos: ['No nades sin compañía ni de noche.', 'Lleva agua, sombrero y protección para el sol.', 'Llévate toda tu basura.'], pendiente: 'zonas seguras para nadar.',
   },
-  'no-fumar': { titulo: 'No fumar', parrafos: ['No fumes ni enciendas fuego dentro de la reserva. Una colilla puede causar un incendio y dañar a la fauna.'] },
   senderos: {
     titulo: 'Senderos y caminatas', parrafos: ['Camina solo por los senderos marcados y avisa a alguien antes de salir.'],
     puntos: ['Usa calzado cerrado.', 'Lleva agua y repelente.', 'Guarda batería en el teléfono: la señal puede fallar.'],
@@ -43,7 +38,6 @@ const secciones = {
     titulo: 'Observación de aves', parrafos: ['El loro frente blanca (Amazona albifrons) es una de las aves nativas de la reserva. Come frutos y semillas, y al dispersarlas ayuda a regenerar el bosque.'],
     puntos: ['Sal temprano, cuando las aves están más activas.', 'Lleva binoculares y ropa de colores discretos.'],
   },
-  banos: { titulo: 'Baños', pendiente: 'ubicación y horario.' },
 };
 
 const apartados = {
@@ -80,10 +74,10 @@ export const es = {
   idioma: { titulo: 'Elige tu idioma', cambiar: 'Idioma', nota: 'Puedes cambiarlo después en La reserva.', continuar: 'Continuar' },
   porConfirmar: 'Por confirmar con la reserva:',
   volver: 'Volver',
-  inicio: { sobre: 'Reserva Biológica' },
+  inicio: { sobre: 'BioReserva', noticias: 'Noticias', todo: 'Ver todo' },
   donar: {
     boton: 'Donar', titulo: 'Ayuda a cuidar la reserva', corto: 'Tu donativo apoya la restauración de hábitats, la educación y la investigación.',
-    texto: 'El donativo llega a BioReserves Network, la organización sin fines de lucro de la Reserva Biológica Cerro Hermoso. Apoya la restauración de hábitats, la educación, la investigación y las campañas de esterilización.',
+    texto: 'El donativo llega a BioReserves Network, la organización sin fines de lucro de la BioReserva Cerro Hermoso. Apoya la restauración de hábitats, la educación, la investigación y las campañas de esterilización.',
     sinRed: 'Necesitas internet para donar. Vuelve aquí cuando tengas señal.', paypal: 'Donar con PayPal', nota: 'PayPal se abre en tu navegador. La app no ve ni guarda tus datos de pago.',
     apoyos: ['Hábitats', 'Educación', 'Investigación', 'Esterilización'],
   },
@@ -127,7 +121,7 @@ export const es = {
     vistazo: 'Lo que debes saber en un vistazo',
     reglas: ['Cierra puertas y ventanas', 'Guarda bien la comida', 'Apaga luces y ventiladores', 'Cuida el agua', 'Baja el volumen de noche', 'Llévate tu basura'],
   },
-  emergencia: { titulo: 'En una emergencia', texto: 'Marca 911. Di que estás en la Reserva Biológica Cerro Hermoso, Oaxaca, y describe dónde estás: qué ves cerca y por qué camino llegaste.', llamar: 'Llamar al 911', pendiente: 'teléfono del personal de guardia y clínica más cercana.' },
+  emergencia: { titulo: 'En una emergencia', texto: 'Marca 911. Di que estás en la BioReserva Cerro Hermoso, Oaxaca, y describe dónde estás: qué ves cerca y por qué camino llegaste.', llamar: 'Llamar al 911', pendiente: 'teléfono del personal de guardia y clínica más cercana.' },
   visita: {
     pregunta: '¿Te hospedas en la reserva o vienes de visita?',
     cambiar: 'Mi visita',
@@ -136,7 +130,6 @@ export const es = {
     hospedoNota: 'Lee el QR de tu cabaña y ve las instrucciones.',
     visito: 'Vengo de visita',
     visitoNota: 'Ve consejos de seguridad y recorre la reserva.',
-    despues: 'Lo hago después',
     leerQr: 'Lee el QR de tu cabaña',
     consejos: [
       'No te acerques a la orilla de la laguna: en la zona hay cocodrilos.',

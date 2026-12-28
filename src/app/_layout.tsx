@@ -4,18 +4,22 @@ import { useFonts } from 'expo-font';
 import { router, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { FadeIn, FadeInRight } from 'react-native-reanimated';
 
 import { BienvenidaProvider, useBienvenida } from '../bienvenida/BienvenidaContexto';
 import { ElegirReserva } from '../bienvenida/ElegirReserva';
 import { Recomendaciones } from '../bienvenida/Recomendaciones';
+import { MensajesProvider } from '../componentes/Mensajes';
+import { Presentacion } from '../componentes/Presentacion';
 import { AvistamientosProvider } from '../especies/AvistamientosContexto';
-import { RegistroProvider } from '../registro/RegistroContexto';
 import { IdiomaProvider, useIdioma } from '../idioma/IdiomaContexto';
 import { PrimeraVez } from '../idioma/Selector';
 import { BlogProvider } from '../lib/BlogContexto';
 import { REGISTRO_ACTIVO } from '../lib/config';
 import { color, letra } from '../lib/tema';
+import { RegistroProvider } from '../registro/RegistroContexto';
 import { PreguntaVisita } from '../visita/Pregunta';
 import { useVisita, VisitaProvider } from '../visita/VisitaContexto';
 
@@ -28,8 +32,10 @@ export default function Raiz() {
             <AvistamientosProvider>
               <RegistroProvider>
                 <BlogProvider>
-                  <StatusBar style="dark" />
-                  <Navegacion />
+                  <MensajesProvider>
+                    <StatusBar style="dark" />
+                    <Navegacion />
+                  </MensajesProvider>
                 </BlogProvider>
               </RegistroProvider>
             </AvistamientosProvider>
@@ -38,6 +44,11 @@ export default function Raiz() {
       </IdiomaProvider>
     </GestureHandlerRootView>
   );
+}
+
+/** Cada paso de la primera vez entra deslizándose desde la derecha, como una pantalla nueva. */
+function Paso({ id, children }: { id: string; children: React.ReactNode }) {
+  return <Animated.View key={id} entering={FadeInRight.duration(280)} style={{ flex: 1 }}>{children}</Animated.View>;
 }
 
 function Navegacion() {
@@ -65,36 +76,55 @@ function Navegacion() {
     return () => clearTimeout(reloj);
   }, [dentro, escanear]);
 
-  if (!listo) return null;
-  if (!elegido) return <PrimeraVez />;
-  if (preguntar) {
-    if (inicio.reserva === null) return <ElegirReserva onElegir={inicio.elegirReserva} />;
-    if (visita.tipo === null) return <PreguntaVisita onElegir={visita.elegirTipo} />;
-    return <Recomendaciones boton={t.consejos.empezar} onListo={() => { setEscanear(visita.tipo === 'huesped' && visita.cabana === null); inicio.verConsejos(); }} />;
+  let contenido: React.ReactNode = null;
+  if (!listo) contenido = null;
+  else if (!elegido) contenido = <Paso id="idioma"><PrimeraVez /></Paso>;
+  else if (preguntar && inicio.reserva === null) contenido = <Paso id="reserva"><ElegirReserva onElegir={inicio.elegirReserva} /></Paso>;
+  else if (preguntar && visita.tipo === null) contenido = <Paso id="visita"><PreguntaVisita onElegir={visita.elegirTipo} /></Paso>;
+  else if (preguntar) {
+    contenido = (
+      <Paso id="consejos">
+        <Recomendaciones boton={t.consejos.empezar} onListo={() => { setEscanear(visita.tipo === 'huesped' && visita.cabana === null); inicio.verConsejos(); }} />
+      </Paso>
+    );
+  } else {
+    contenido = (
+      <Animated.View entering={FadeIn.duration(260)} style={{ flex: 1 }}>
+        <Stack
+          screenOptions={{
+            headerTintColor: color.bosque,
+            headerStyle: { backgroundColor: color.fondo },
+            headerShadowVisible: false,
+            headerTitleStyle: { fontFamily: letra.medio },
+            headerLargeTitleStyle: { fontFamily: letra.medio, color: color.bosque },
+            headerBackButtonDisplayMode: 'minimal',
+            contentStyle: { backgroundColor: color.fondo },
+            animation: Platform.OS === 'android' ? 'ios_from_right' : 'default',
+          }}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="entrada/[id]" options={{ title: t.pestanas.blog }} />
+          <Stack.Screen name="blog" options={{ headerShown: false }} />
+          <Stack.Screen name="info/[id]" options={{ headerShown: false }} />
+          <Stack.Protected guard={REGISTRO_ACTIVO}>
+            <Stack.Screen name="registro" options={{ headerShown: false }} />
+          </Stack.Protected>
+          <Stack.Screen name="cabana/[numero]" options={{ headerShown: false }} />
+          <Stack.Screen name="donar" options={{ headerShown: false }} />
+          <Stack.Screen name="especie/[id]" options={{ headerShown: false }} />
+          <Stack.Screen name="cuaderno/[id]" options={{ title: t.fauna.historial }} />
+          <Stack.Screen name="consejos" options={{ headerShown: false }} />
+          <Stack.Screen name="idioma" options={{ title: t.idioma.cambiar }} />
+          <Stack.Screen name="visita" options={{ title: t.visita.cambiar }} />
+          <Stack.Screen name="seguridad" options={{ title: t.grupos.seguridad, headerLargeTitle: true }} />
+        </Stack>
+      </Animated.View>
+    );
   }
+
   return (
-    <Stack
-      screenOptions={{
-        headerTintColor: color.bosque,
-        headerStyle: { backgroundColor: color.papel },
-        headerTitleStyle: { fontFamily: letra.medio },
-        headerBackButtonDisplayMode: 'minimal',
-        contentStyle: { backgroundColor: color.fondo },
-      }}>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="entrada/[id]" options={{ title: t.pestanas.blog }} />
-      <Stack.Screen name="seccion/[id]" options={{ title: '' }} />
-      <Stack.Protected guard={REGISTRO_ACTIVO}>
-        <Stack.Screen name="registro" options={{ headerShown: false }} />
-      </Stack.Protected>
-      <Stack.Screen name="cabana/[numero]" options={{ headerShown: false }} />
-      <Stack.Screen name="donar" options={{ headerShown: false }} />
-      <Stack.Screen name="especie/[id]" options={{ headerShown: false }} />
-      <Stack.Screen name="cuaderno/[id]" options={{ title: t.fauna.historial }} />
-      <Stack.Screen name="consejos" options={{ headerShown: false }} />
-      <Stack.Screen name="idioma" options={{ title: t.idioma.cambiar }} />
-      <Stack.Screen name="visita" options={{ title: t.visita.cambiar }} />
-      <Stack.Screen name="seguridad" options={{ title: '' }} />
-    </Stack>
+    <View style={{ flex: 1, backgroundColor: color.fondo }}>
+      {contenido}
+      <Presentacion listo={listo} />
+    </View>
   );
 }

@@ -28,14 +28,20 @@ export function Degradado({ tono, fuerza = 1, desde = 0 }: { tono: string; fuerz
 
 export const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
-export function BotonVolver() {
-  const t = useTextos();
+/** Ícono blanco con sombra suave, sin recuadro: se lee sobre fotos claras y oscuras. */
+export function BotonFlotante({ icono, etiqueta, onPress, lado = 'izquierda' }: { icono: 'chevron-back' | 'globe-outline' | 'close'; etiqueta: string; onPress: () => void; lado?: 'izquierda' | 'derecha' }) {
   const { top } = useSafeAreaInsets();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={t.volver} onPress={volver} style={({ pressed }) => [e.volver, { top: top + 10 }, pressed && { opacity: 0.8 }]}>
-      <Ionicons name="chevron-back" size={24} color={color.bosque} />
+    <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} hitSlop={8}
+      style={({ pressed }) => [e.flotante, { top: top + 6 }, lado === 'izquierda' ? { left: 8 } : { right: 8 }, pressed && { opacity: 0.6 }]}>
+      <Ionicons name={icono} size={icono === 'chevron-back' ? 30 : 26} color="#FFFFFF" style={e.sombra} />
     </Pressable>
   );
+}
+
+export function BotonVolver() {
+  const t = useTextos();
+  return <BotonFlotante icono="chevron-back" etiqueta={t.volver} onPress={volver} />;
 }
 
 /** Foto que se desvanece en el fondo de la pantalla. El título va justo debajo, un poco encimado. */
@@ -50,5 +56,6 @@ export function FotoSuave({ foto, alto, encuadre }: { foto: keyof typeof FOTOS; 
 }
 
 const e = StyleSheet.create({
-  volver: { position: 'absolute', left: 16, width: 48, height: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.94)' },
+  flotante: { position: 'absolute', width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  sombra: { textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } },
 });

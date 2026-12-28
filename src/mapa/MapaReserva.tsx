@@ -1,58 +1,54 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
-import { memo, type ReactNode, type Ref, useEffect, useImperativeHandle, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { memo, type ReactNode, type Ref, useImperativeHandle, useEffect, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
-import Animated, { type SharedValue, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Path, Text as TextoSvg } from 'react-native-svg';
+import Animated, { FadeIn, type SharedValue, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import Svg, { Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
-import base from '../contenido/mapaBase.json';
-import { useTextos } from '../idioma/IdiomaContexto';
 import { FOTOS } from '../contenido/fotos';
 import { buscarEspecie } from '../especies/catalogo';
+import { useTextos } from '../idioma/IdiomaContexto';
 import { color, sombra } from '../lib/tema';
-import { camino, proyectar, type Punto, UNIDADES_POR_METRO } from './geo';
+import { proyectar, type Punto, UNIDADES_POR_METRO } from './geo';
 import { ICONOS_LUGAR, type Lugar } from './lugares';
+import { ALTO, ANCHO, GENERAL, TESELA, TESELAS } from './teselas';
 
-export type Ubicacion = { punto: Punto; precision: number };
+/** rumbo: hacia dónde mira el teléfono, en grados desde el norte (null si no hay brújula). */
+export type Ubicacion = { punto: Punto; precision: number; rumbo?: number | null };
 export type MandoMapa = { centrar: (p: Punto) => void };
 type Vista = { x: number; y: number; k: number };
 
-const CENTRO = proyectar([-97.51, 15.9671]);
-const ESQUINA = proyectar([base.limites.este, base.limites.sur]);
-const LETRA = Platform.select({ web: 'system-ui, sans-serif', default: undefined });
-const K_MIN = 0.28;
-const K_MAX = 6;
-/** El dibujo excede la pantalla para que arrastrar no muestre huecos. */
-const EXCESO = 1.6;
+/** Las cabañas y los baños, al abrir el mapa. */
+const CENTRO = proyectar([-97.51006, 15.96715]);
+const K_INICIAL = 2.4;
+const OCEANO = proyectar([-97.5128, 15.9636]);
+const K_MAX = 3.5;
+/** Por debajo de este acercamiento basta la imagen general. */
+const K_DETALLE = 0.6;
 
-const puntos = (l: number[][]) => l as Punto[];
-const costa = puntos(base.costa);
-const dunas = puntos(base.dunas);
-const FONDO = {
-  vegetacion: base.vegetacion.map((v) => v.map((a) => camino(puntos(a), true)).join('')).join(''),
-  playa: camino([...dunas, ...[...costa].reverse()], true),
-  mar: camino([...costa, [costa.at(-1)![0] + 0.05, costa.at(-1)![1]], [costa.at(-1)![0] + 0.05, 15.93], [costa[0][0] - 0.05, 15.93], [costa[0][0] - 0.05, costa[0][1]]], true),
-  carretera: base.caminos.filter((c) => c.tipo === 'carretera').map((c) => camino(puntos(c.puntos))).join(''),
-  caminos: base.caminos.filter((c) => c.tipo !== 'carretera').map((c) => camino(puntos(c.puntos))).join(''),
-};
-const OCEANO = proyectar([-97.5128, 15.9634]);
-const ROTULO_CARRETERA = proyectar([-97.5071, 15.96705]);
-
-const Fondo = memo(function Fondo({ k }: { k: number }) {
-  const { mapa } = useTextos();
+/**
+ * El mapa es una imagen fija dividida en teselas que solo se mueve y escala en la capa gráfica:
+ * nada se vuelve a dibujar al arrastrar, así que no parpadea. Las teselas nítidas aparecen
+ * sobre la imagen general cuando se acerca la vista.
+ */
+const Imagen = memo(function Imagen({ vista, marco }: { vista: Vista; marco: { ancho: number; alto: number } }) {
+  const visibles = useMemo(() => {
+    if (vista.k < K_DETALLE || !marco.ancho) return [];
+    const mx = marco.ancho / 2 / vista.k + TESELA / 2, my = marco.alto / 2 / vista.k + TESELA / 2;
+    return TESELAS.filter(({ fila, col }) => {
+      const x = col * TESELA, y = fila * TESELA;
+      return x + TESELA > vista.x - mx && x < vista.x + mx && y + TESELA > vista.y - my && y < vista.y + my;
+    });
+  }, [vista, marco]);
   return (
     <>
-      <Path d={FONDO.vegetacion} fill="#C4DFBD" fillRule="evenodd" />
-      <Path d={FONDO.playa} fill="#F8EDCF" />
-      <Path d={FONDO.mar} fill="#BFE4F4" />
-      <Path d={FONDO.caminos} stroke="#D3CCB6" strokeWidth={5.5 / k} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <Path d={FONDO.carretera} stroke="#D3CCB6" strokeWidth={9 / k} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <Path d={FONDO.caminos} stroke="#FFFFFF" strokeWidth={3.5 / k} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <Path d={FONDO.carretera} stroke="#FFFFFF" strokeWidth={6.5 / k} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <TextoSvg fontFamily={LETRA} x={OCEANO.x} y={OCEANO.y} fontSize={15 / k} fill="#24566B" textAnchor="middle" letterSpacing={2 / k}>{mapa.oceano}</TextoSvg>
-      {k > 0.55 ? <TextoSvg fontFamily={LETRA} x={ROTULO_CARRETERA.x} y={ROTULO_CARRETERA.y} fontSize={12 / k} fill={color.tenue} textAnchor="middle" rotation={17.5} originX={ROTULO_CARRETERA.x} originY={ROTULO_CARRETERA.y - 12 / k}>{mapa.carretera}</TextoSvg> : null}
+      <Image source={GENERAL} style={{ position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO }} contentFit="fill" allowDownscaling={false} accessible={false} />
+      {visibles.map((t) => (
+        <Image key={`${t.fila}-${t.col}`} source={t.fuente} transition={180} allowDownscaling={false} contentFit="fill" accessible={false}
+          style={{ position: 'absolute', left: t.col * TESELA, top: t.fila * TESELA, width: TESELA, height: TESELA }} />
+      ))}
     </>
   );
 });
@@ -67,82 +63,93 @@ type Props = {
 export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando, children, arriba = 14 }: Props) {
   const t = useTextos();
   const [marco, setMarco] = useState({ ancho: 0, alto: 0 });
-  const [dibujo, setDibujo] = useState<Vista>({ ...CENTRO, k: 1.3 });
-  const x = useSharedValue(dibujo.x);
-  const y = useSharedValue(dibujo.y);
-  const k = useSharedValue(dibujo.k);
+  const [vista, setVista] = useState<Vista>({ ...CENTRO, k: K_INICIAL });
+  const x = useSharedValue(CENTRO.x);
+  const y = useSharedValue(CENTRO.y);
+  const k = useSharedValue(K_INICIAL);
+  const mw = useSharedValue(0);
+  const mh = useSharedValue(0);
 
-  const mover = (v: Vista) => {
-    const n = { x: Math.min(ESQUINA.x, Math.max(0, v.x)), y: Math.min(ESQUINA.y, Math.max(0, v.y)), k: Math.min(K_MAX, Math.max(K_MIN, v.k)) };
-    x.set(withTiming(n.x)); y.set(withTiming(n.y));
-    k.set(withTiming(n.k, undefined, (fin) => { 'worklet'; if (fin) scheduleOnRN(setDibujo, n); }));
+  /** Mantiene el mapa llenando la pantalla: no se ve nada fuera de sus bordes. */
+  const ajustar = (v: Vista): Vista => {
+    'worklet';
+    const kk = Math.min(K_MAX, Math.max(Math.max(mw.get() / ANCHO, mh.get() / ALTO), v.k));
+    const hx = mw.get() / 2 / kk, hy = mh.get() / 2 / kk;
+    return { k: kk, x: Math.min(ANCHO - hx, Math.max(hx, v.x)), y: Math.min(ALTO - hy, Math.max(hy, v.y)) };
   };
-
-  useImperativeHandle(mando, () => ({
-    centrar: (p) => mover({ ...proyectar(p), k: Math.max(1.2, k.get()) }),
-  }));
-
   const asentar = () => {
     'worklet';
-    scheduleOnRN(setDibujo, { x: x.get(), y: y.get(), k: k.get() });
+    scheduleOnRN(setVista, { x: x.get(), y: y.get(), k: k.get() });
   };
-  const limitar = (nx: number, ny: number) => {
-    'worklet';
-    x.set(Math.min(ESQUINA.x, Math.max(0, nx)));
-    y.set(Math.min(ESQUINA.y, Math.max(0, ny)));
+  const mover = (v: Vista) => {
+    const n = ajustar(v);
+    x.set(withTiming(n.x, { duration: 320 }));
+    y.set(withTiming(n.y, { duration: 320 }));
+    k.set(withTiming(n.k, { duration: 320 }, (fin) => { 'worklet'; if (fin) asentar(); }));
   };
+
+  useImperativeHandle(mando, () => ({ centrar: (p) => mover({ ...proyectar(p), k: Math.max(1.6, k.get()) }) }));
+
   const arrastre = usePanGesture({
-    onUpdate: (e) => { 'worklet'; limitar(x.get() - e.changeX / k.get(), y.get() - e.changeY / k.get()); },
+    onUpdate: (e) => {
+      'worklet';
+      const n = ajustar({ x: x.get() - e.changeX / k.get(), y: y.get() - e.changeY / k.get(), k: k.get() });
+      x.set(n.x); y.set(n.y);
+    },
     onDeactivate: asentar,
   });
   const pellizco = usePinchGesture({
     onUpdate: (e) => {
       'worklet';
       const antes = k.get();
-      const n = Math.min(K_MAX, Math.max(K_MIN, antes * e.scaleChange));
-      const r = 1 / antes - 1 / n;
-      k.set(n);
-      limitar(x.get() + (e.focalX - marco.ancho / 2) * r, y.get() + (e.focalY - marco.alto / 2) * r);
+      const kk = ajustar({ x: x.get(), y: y.get(), k: antes * e.scaleChange }).k;
+      const r = 1 / antes - 1 / kk;
+      const n = ajustar({ x: x.get() + (e.focalX - mw.get() / 2) * r, y: y.get() + (e.focalY - mh.get() / 2) * r, k: kk });
+      k.set(n.k); x.set(n.x); y.set(n.y);
     },
     onDeactivate: asentar,
   });
   const gesto = useSimultaneousGestures(arrastre, pellizco);
 
+  // La vista gira alrededor de su centro: el punto (px, py) del mapa queda en pantalla en
+  // centro + traslado + k · (p − mitad). Se despeja el traslado para que (x, y) quede al centro.
   const estiloMapa = useAnimatedStyle(() => ({
-    transform: [{ translateX: (dibujo.x - x.get()) * k.get() }, { translateY: (dibujo.y - y.get()) * k.get() }, { scale: k.get() / dibujo.k }],
-  }), [dibujo]);
+    transform: [
+      { translateX: mw.get() / 2 - ANCHO / 2 - (x.get() - ANCHO / 2) * k.get() },
+      { translateY: mh.get() / 2 - ALTO / 2 - (y.get() - ALTO / 2) * k.get() },
+      { scale: k.get() },
+    ],
+  }));
 
   const aqui = ubicacion ? proyectar(ubicacion.punto) : null;
-  const ux = useSharedValue(0);
-  const uy = useSharedValue(0);
-  useEffect(() => { if (aqui) { ux.set(aqui.x); uy.set(aqui.y); } }, [aqui?.x, aqui?.y]); // eslint-disable-line react-hooks/exhaustive-deps
   const margen = Math.min(ubicacion?.precision ?? 0, 500) * UNIDADES_POR_METRO;
-  const estiloPunto = useAnimatedStyle(() => ({
-    transform: [{ translateX: (ux.get() - x.get()) * k.get() }, { translateY: (uy.get() - y.get()) * k.get() }],
-  }));
-  const estiloMargen = useAnimatedStyle(() => {
-    const d = Math.max(24, margen * k.get() * 2);
-    return { width: d, height: d, borderRadius: d / 2, left: -d / 2, top: -d / 2 };
-  }, [margen]);
+  const centro = { left: marco.ancho / 2, top: marco.alto / 2 };
 
-  const w = marco.ancho * EXCESO, h = marco.alto * EXCESO, z = dibujo.k;
   return (
-    <View style={e.marco} onLayout={(ev) => { const { width, height } = ev.nativeEvent.layout; setMarco({ ancho: width, alto: height }); }}>
+    <View style={e.marco} onLayout={(ev) => {
+      const { width, height } = ev.nativeEvent.layout;
+      mw.set(width); mh.set(height);
+      setMarco({ ancho: width, alto: height });
+      const n = ajustar({ x: x.get(), y: y.get(), k: k.get() });
+      x.set(n.x); y.set(n.y); k.set(n.k); setVista(n);
+    }}>
       <GestureDetector gesture={gesto}>
-        <View style={StyleSheet.absoluteFill} collapsable={false}>
+        <View style={StyleSheet.absoluteFill} collapsable={false} accessibilityLabel={t.mapa.descripcion}>
+          <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO }, estiloMapa]}>
+            <Imagen vista={vista} marco={marco} />
+          </Animated.View>
           {marco.ancho ? (
-            <Animated.View style={[{ position: 'absolute', left: (marco.ancho - w) / 2, top: (marco.alto - h) / 2, width: w, height: h }, estiloMapa]}>
-              <Svg width={w} height={h} viewBox={`${dibujo.x - w / 2 / z} ${dibujo.y - h / 2 / z} ${w / z} ${h / z}`} accessibilityLabel={t.mapa.descripcion}>
-                <Fondo k={z} />
-              </Svg>
-            </Animated.View>
-          ) : null}
-          {marco.ancho ? lugares.map((l) => <Marcador key={l.id} lugar={l} x={x} y={y} k={k} centro={{ left: marco.ancho / 2, top: marco.alto / 2 }} elegido={l.id === elegido} onPress={onElegir ? () => onElegir(l.id) : undefined} />) : null}
-          {aqui ? (
-            <Animated.View pointerEvents="none" accessibilityLabel={t.mapa.aqui} style={[{ position: 'absolute', left: marco.ancho / 2, top: marco.alto / 2 }, estiloPunto]}>
-              <Animated.View style={[e.margen, estiloMargen]} />
-              <View style={e.punto} />
-            </Animated.View>
+            <>
+              <Fijo p={OCEANO} x={x} y={y} k={k} centro={centro}><Text style={e.oceano}>{t.mapa.oceano}</Text></Fijo>
+              {aqui ? (
+                <Fijo p={aqui} x={x} y={y} k={k} centro={centro} etiqueta={t.mapa.aqui}>
+                  <Margen radio={margen} k={k} />
+                  {ubicacion?.rumbo != null ? <Haz rumbo={ubicacion.rumbo} /> : null}
+                  <View style={e.punto} />
+                </Fijo>
+              ) : null}
+              {lugares.map((l) => <Marcador key={l.id} lugar={l} x={x} y={y} k={k} centro={centro} elegido={l.id === elegido} onPress={onElegir ? () => onElegir(l.id) : undefined} />)}
+            </>
           ) : null}
         </View>
       </GestureDetector>
@@ -155,26 +162,68 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
   );
 }
 
+type Posicion = { x: SharedValue<number>; y: SharedValue<number>; k: SharedValue<number>; centro: { left: number; top: number } };
+
+/** Algo que sigue a un punto del mapa sin cambiar de tamaño al acercar. */
+function Fijo({ p, x, y, k, centro, etiqueta, children }: Posicion & { p: { x: number; y: number }; etiqueta?: string; children: ReactNode }) {
+  const estilo = useAnimatedStyle(() => ({ transform: [{ translateX: (p.x - x.get()) * k.get() }, { translateY: (p.y - y.get()) * k.get() }] }), [p.x, p.y]);
+  return (
+    <Animated.View pointerEvents="none" accessible={!!etiqueta} accessibilityLabel={etiqueta} style={[{ position: 'absolute', ...centro, alignItems: 'center' }, estilo]}>
+      <View style={{ position: 'absolute', alignItems: 'center', transform: [{ translateY: -10 }] }}>{children}</View>
+    </Animated.View>
+  );
+}
+
+function Margen({ radio, k }: { radio: number; k: SharedValue<number> }) {
+  const estilo = useAnimatedStyle(() => {
+    const d = Math.max(24, radio * k.get() * 2);
+    return { width: d, height: d, borderRadius: d / 2, top: 10 - d / 2 };
+  }, [radio]);
+  return <Animated.View style={[e.margen, estilo]} />;
+}
+
+/** El haz que sale del punto azul hacia donde mira el teléfono. Gira por el camino más corto. */
+function Haz({ rumbo }: { rumbo: number }) {
+  const giro = useSharedValue(rumbo);
+  useEffect(() => {
+    const actual = giro.get();
+    const paso = ((rumbo - actual + 540) % 360) - 180;
+    giro.set(withTiming(actual + paso, { duration: 200 }));
+  }, [rumbo, giro]);
+  const estilo = useAnimatedStyle(() => ({ transform: [{ rotate: `${giro.get()}deg` }] }));
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: 120, height: 120, top: 10 - 60 }, estilo]}>
+      <Svg width={120} height={120}>
+        <Defs>
+          <RadialGradient id="haz" cx="60" cy="60" r="58" gradientUnits="userSpaceOnUse">
+            <Stop offset="0.1" stopColor="#1C6EBE" stopOpacity="0.55" />
+            <Stop offset="1" stopColor="#1C6EBE" stopOpacity="0" />
+          </RadialGradient>
+        </Defs>
+        <Path d="M60 60 L37.8 6.4 A58 58 0 0 1 82.2 6.4 Z" fill="url(#haz)" />
+      </Svg>
+    </Animated.View>
+  );
+}
+
 /** Un punto del mapa. Conserva su tamaño al acercar o alejar. */
-function Marcador({ lugar, x, y, k, centro, elegido, onPress }: {
-  lugar: Lugar; x: SharedValue<number>; y: SharedValue<number>; k: SharedValue<number>; centro: { left: number; top: number }; elegido: boolean; onPress?: () => void;
-}) {
+function Marcador({ lugar, x, y, k, centro, elegido, onPress }: Posicion & { lugar: Lugar; elegido: boolean; onPress?: () => void }) {
   const p = proyectar(lugar.punto);
   const estilo = useAnimatedStyle(() => ({ transform: [{ translateX: (p.x - x.get()) * k.get() }, { translateY: (p.y - y.get()) * k.get() }] }), [p.x, p.y]);
   const especie = buscarEspecie(lugar.especie);
   const foto = especie?.foto ? FOTOS[especie.foto] : null;
-  const medio = foto ? 31 : 21;
+  const medio = foto ? 26 : 18;
   return (
     <Animated.View style={[{ position: 'absolute', ...centro, zIndex: elegido ? 1 : 0 }, estilo]} pointerEvents="box-none">
-      <Pressable accessibilityRole="button" accessibilityLabel={lugar.nombre} accessibilityState={{ selected: elegido }} disabled={!onPress} onPress={onPress} style={[e.marcador, { top: -medio }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={lugar.nombre} accessibilityState={{ selected: elegido }} disabled={!onPress} onPress={onPress} hitSlop={8} style={[e.marcador, { top: -medio }]}>
         {foto
-          ? <Image source={foto} contentPosition={especie?.encuadre} contentFit="cover" style={[e.pinFoto, elegido && { borderColor: color.cielo, borderWidth: 4 }]} />
+          ? <Image source={foto} contentPosition={especie?.encuadre} contentFit="cover" style={[e.pinFoto, elegido && e.elegido]} />
           : (
-            <View style={[e.pin, { backgroundColor: lugar.tipo === 'peligro' ? '#9A2F22' : color.bosque }, elegido && { borderColor: color.cielo, borderWidth: 4 }]}>
-              <Ionicons name={ICONOS_LUGAR[lugar.tipo]} size={22} color={color.papel} />
+            <View style={[e.pin, { backgroundColor: lugar.tipo === 'peligro' ? '#9A2F22' : color.bosque }, elegido && e.elegido]}>
+              <Ionicons name={ICONOS_LUGAR[lugar.tipo]} size={19} color={color.papel} />
             </View>
           )}
-        <Text style={e.rotulo} numberOfLines={2}>{lugar.nombre}</Text>
+        {elegido ? <Animated.Text entering={FadeIn.duration(160)} style={e.rotulo} numberOfLines={2}>{lugar.nombre}</Animated.Text> : null}
       </Pressable>
     </Animated.View>
   );
@@ -182,20 +231,23 @@ function Marcador({ lugar, x, y, k, centro, elegido, onPress }: {
 
 export function BotonMapa({ icono, etiqueta, onPress, activo }: { icono: 'add' | 'remove' | 'locate' | 'locate-outline'; etiqueta: string; onPress: () => void; activo?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} style={({ pressed }) => [e.control, activo && { backgroundColor: color.cielo }, pressed && { opacity: 0.8 }]}>
-      <Ionicons name={icono} size={24} color={color.bosque} />
+    <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} hitSlop={4} style={({ pressed }) => [e.control, activo && { backgroundColor: color.cielo }, pressed && { opacity: 0.75 }]}>
+      <Ionicons name={icono} size={21} color={color.bosque} />
     </Pressable>
   );
 }
 
+
 const e = StyleSheet.create({
-  marco: { flex: 1, overflow: 'hidden', backgroundColor: '#F0F7E8' },
-  controles: { position: 'absolute', right: 16, gap: 10 },
-  control: { width: 48, height: 48, backgroundColor: color.papel, alignItems: 'center', justifyContent: 'center', ...sombra },
+  marco: { flex: 1, overflow: 'hidden', backgroundColor: '#5B6B57' },
+  controles: { position: 'absolute', right: 16, gap: 8 },
+  control: { width: 40, height: 40, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center', ...sombra },
+  margen: { position: 'absolute', backgroundColor: 'rgba(28,110,190,0.2)' },
+  punto: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#1C6EBE', borderWidth: 3, borderColor: '#FFFFFF', boxShadow: '0px 1px 4px rgba(0,0,0,0.35)' },
   marcador: { position: 'absolute', left: -60, width: 120, alignItems: 'center', gap: 3 },
-  pin: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.papel },
-  pinFoto: { width: 62, height: 62, borderWidth: 3, borderColor: color.papel },
-  rotulo: { paddingHorizontal: 5, paddingVertical: 1, fontSize: 13, lineHeight: 17, fontWeight: '700', textAlign: 'center', color: color.bosque, backgroundColor: 'rgba(255,255,255,0.82)' },
-  margen: { position: 'absolute', backgroundColor: 'rgba(28,110,190,0.18)' },
-  punto: { position: 'absolute', left: -10, top: -10, width: 20, height: 20, borderRadius: 10, backgroundColor: '#1C6EBE', borderWidth: 3, borderColor: '#FFFFFF' },
+  pin: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.papel, boxShadow: '0px 2px 6px rgba(0,0,0,0.3)' },
+  pinFoto: { width: 52, height: 52, borderWidth: 2.5, borderColor: color.papel, boxShadow: '0px 2px 6px rgba(0,0,0,0.3)' },
+  elegido: { borderColor: color.cielo, borderWidth: 3.5 },
+  rotulo: { paddingHorizontal: 4, fontSize: 13, lineHeight: 17, fontWeight: '700', textAlign: 'center', color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } },
+  oceano: { fontSize: 14, letterSpacing: 3, fontWeight: '500', color: 'rgba(255,255,255,0.85)', textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 3 },
 });

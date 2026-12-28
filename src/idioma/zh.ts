@@ -7,10 +7,10 @@ export const zh: Textos = {
   idioma: { titulo: '请选择语言', cambiar: '语言', nota: '以后可以在“保护区”中更改。', continuar: '继续' },
   porConfirmar: '待保护区确认：',
   volver: '返回',
-  inicio: { sobre: '生物保护区' },
+  inicio: { sobre: 'BioReserva', noticias: '最新动态', todo: '查看全部' },
   donar: {
     boton: '捐款', titulo: '帮助守护保护区', corto: '您的捐款将支持栖息地恢复、教育和研究。',
-    texto: '捐款将交给 BioReserves Network，即 Cerro Hermoso 生物保护区所属的非营利组织，用于支持栖息地恢复、教育、研究以及犬猫绝育活动。',
+    texto: '捐款将交给 BioReserves Network，即 BioReserva Cerro Hermoso 所属的非营利组织，用于支持栖息地恢复、教育、研究以及犬猫绝育活动。',
     sinRed: '捐款需要联网。有信号时请再回到这里。', paypal: '通过 PayPal 捐款', nota: 'PayPal 会在浏览器中打开。本应用不会查看或保存您的付款信息。',
     apoyos: ['栖息地', '教育', '科研', '动物绝育'],
   },
@@ -52,7 +52,7 @@ export const zh: Textos = {
     vistazo: '一目了然的须知',
     reglas: ['关好门窗', '妥善存放食物', '关灯关风扇', '节约用水', '夜间保持安静', '带走垃圾'],
   },
-  emergencia: { titulo: '紧急情况', texto: '请拨打 911。用西班牙语说明您在“Reserva Biológica Cerro Hermoso, Oaxaca”，并描述您所在的位置：附近有什么，以及您是从哪条路来的。', llamar: '拨打 911', pendiente: '值班人员电话和最近的诊所。' },
+  emergencia: { titulo: '紧急情况', texto: '请拨打 911。用西班牙语说明您在“BioReserva Cerro Hermoso, Oaxaca”，并描述您所在的位置：附近有什么，以及您是从哪条路来的。', llamar: '拨打 911', pendiente: '值班人员电话和最近的诊所。' },
   visita: {
     pregunta: '您是在保护区住宿，还是来参观？',
     cambiar: '我的行程',
@@ -61,7 +61,6 @@ export const zh: Textos = {
     hospedoNota: '扫描小屋的二维码，查看住宿说明。',
     visito: '我来参观',
     visitoNota: '查看安全提示，游览保护区。',
-    despues: '稍后再说',
     leerQr: '扫描小屋的二维码',
     consejos: [
       '不要靠近潟湖岸边：这一带有鳄鱼。',
@@ -138,16 +137,13 @@ export const zh: Textos = {
       titulo: 'Chacahua 潟湖',
       parrafos: ['Lagunas de Chacahua 国家公园自 1937 年起成为自然保护区。', '自 2008 年起，它也是国际重要湿地，有 17,424 公顷列入《拉姆萨尔公约》。', 'Chacahua 湾的海滩自 1986 年起属于海龟保护区。'],
     },
-    emergencia: { titulo: '紧急联系方式', parrafos: ['在墨西哥遇到紧急情况，请拨打 911。说明您在 Cerro Hermoso, Oaxaca，并描述所在地点。'], accion: '拨打 911', pendiente: '保护区电话和最近的诊所。' },
     'fauna-sensible': {
       titulo: '敏感野生动物', parrafos: ['您看到的都是野生动物。这一带有鳄鱼：请遵守警示牌，不要靠近水边。'],
       puntos: ['保持距离，安静观察。', '不要喂食或触摸任何动物。', '不要使用闪光灯，尤其是在夜间。', '如果在沙滩上看到海龟或巢穴，请离开，不要用灯照射。'],
     },
     mar: { titulo: '海洋和沙滩', parrafos: ['开阔海域可能有强流。下水前请先询问当地人。'], puntos: ['不要独自游泳，也不要在夜间游泳。', '带上水、帽子和防晒用品。', '带走您的所有垃圾。'], pendiente: '安全的游泳区域。' },
-    'no-fumar': { titulo: '禁止吸烟', parrafos: ['请勿在保护区内吸烟或生火。一个烟头就可能引发火灾，伤害野生动物。'] },
     senderos: { titulo: '步道和徒步', parrafos: ['只在有标记的步道上行走，出发前请告诉他人。'], puntos: ['穿包脚的鞋。', '带上水和驱虫剂。', '节省手机电量：信号可能中断。'] },
     aves: { titulo: '观鸟', parrafos: ['白额鹦哥（Amazona albifrons）是保护区的本地鸟类之一。它吃果实和种子，并通过传播种子帮助森林再生。'], puntos: ['清晨出发，这时鸟类最活跃。', '带上望远镜，穿颜色低调的衣服。'] },
-    banos: { titulo: '洗手间', pendiente: '位置和开放时间。' },
   },
   apartados: {
     estancia: {

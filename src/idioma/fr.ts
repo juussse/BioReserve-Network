@@ -6,10 +6,10 @@ export const fr: Textos = {
   idioma: { titulo: 'Choisissez votre langue', cambiar: 'Langue', nota: 'Vous pourrez la changer plus tard dans Réserve.', continuar: 'Continuer' },
   porConfirmar: 'À confirmer par la réserve :',
   volver: 'Retour',
-  inicio: { sobre: 'Réserve biologique' },
+  inicio: { sobre: 'BioReserva', noticias: 'Actualités', todo: 'Tout voir' },
   donar: {
     boton: 'Faire un don', titulo: 'Aidez à protéger la réserve', corto: 'Votre don soutient la restauration des habitats, l’éducation et la recherche.',
-    texto: 'Les dons sont versés à BioReserves Network, l’organisation à but non lucratif de la Réserve biologique Cerro Hermoso. Ils soutiennent la restauration des habitats, l’éducation, la recherche et les campagnes de stérilisation.',
+    texto: 'Les dons sont versés à BioReserves Network, l’organisation à but non lucratif de la BioReserva Cerro Hermoso. Ils soutiennent la restauration des habitats, l’éducation, la recherche et les campagnes de stérilisation.',
     sinRed: 'Il faut une connexion internet pour faire un don. Revenez quand vous aurez du réseau.', paypal: 'Donner avec PayPal', nota: 'PayPal s’ouvre dans votre navigateur. L’application ne voit ni ne conserve vos données de paiement.',
     apoyos: ['Habitats', 'Éducation', 'Recherche', 'Stérilisation'],
   },
@@ -51,7 +51,7 @@ export const fr: Textos = {
     vistazo: 'L’essentiel en un coup d’œil',
     reglas: ['Fermez portes et fenêtres', 'Rangez bien la nourriture', 'Éteignez lumières et ventilateurs', 'Économisez l’eau', 'Moins de bruit la nuit', 'Remportez vos déchets'],
   },
-  emergencia: { titulo: 'En cas d’urgence', texto: 'Appelez le 911. Dites que vous êtes à la Reserva Biológica Cerro Hermoso, Oaxaca, et décrivez où vous êtes : ce que vous voyez autour de vous et le chemin que vous avez pris.', llamar: 'Appeler le 911', pendiente: 'téléphone du personnel de garde et clinique la plus proche.' },
+  emergencia: { titulo: 'En cas d’urgence', texto: 'Appelez le 911. Dites que vous êtes à la BioReserva Cerro Hermoso, Oaxaca, et décrivez où vous êtes : ce que vous voyez autour de vous et le chemin que vous avez pris.', llamar: 'Appeler le 911', pendiente: 'téléphone du personnel de garde et clinique la plus proche.' },
   visita: {
     pregunta: 'Logez-vous à la réserve ou êtes-vous en visite ?',
     cambiar: 'Ma visite',
@@ -60,7 +60,6 @@ export const fr: Textos = {
     hospedoNota: 'Lisez le code QR de votre cabane et consultez les instructions.',
     visito: 'Je suis en visite',
     visitoNota: 'Consultez les conseils de sécurité et explorez la réserve.',
-    despues: 'Je le ferai plus tard',
     leerQr: 'Lisez le code QR de votre cabane',
     consejos: [
       'Ne vous approchez pas du bord de la lagune : il y a des crocodiles dans la zone.',
@@ -169,16 +168,13 @@ export const fr: Textos = {
         'La plage de la baie de Chacahua fait partie d’un sanctuaire de protection des tortues marines depuis 1986.',
       ],
     },
-    emergencia: { titulo: 'Contact d’urgence', parrafos: ['En cas d’urgence au Mexique, appelez le 911. Dites que vous êtes à Cerro Hermoso, Oaxaca, et décrivez l’endroit.'], accion: 'Appeler le 911', pendiente: 'téléphone de la réserve et clinique la plus proche.' },
     'fauna-sensible': {
       titulo: 'Faune sensible', parrafos: ['Les animaux que vous verrez sont sauvages. Il y a des crocodiles dans la zone : respectez les panneaux et ne vous approchez pas de la rive.'],
       puntos: ['Observez à distance et en silence.', 'Ne nourrissez et ne touchez aucun animal.', 'N’utilisez pas de flash, surtout la nuit.', 'Si vous voyez une tortue ou un nid sur la plage, éloignez-vous et ne l’éclairez pas.'],
     },
     mar: { titulo: 'Mer et plage', parrafos: ['Il peut y avoir de forts courants en pleine mer. Demandez conseil aux habitants avant d’entrer dans l’eau.'], puntos: ['Ne nagez ni seul ni la nuit.', 'Emportez de l’eau, un chapeau et une protection solaire.', 'Remportez tous vos déchets.'], pendiente: 'zones de baignade sûres.' },
-    'no-fumar': { titulo: 'Interdiction de fumer', parrafos: ['Ne fumez pas et n’allumez pas de feu dans la réserve. Un mégot peut provoquer un incendie et nuire à la faune.'] },
     senderos: { titulo: 'Sentiers et randonnées', parrafos: ['Marchez uniquement sur les sentiers balisés et prévenez quelqu’un avant de partir.'], puntos: ['Portez des chaussures fermées.', 'Emportez de l’eau et un répulsif.', 'Économisez la batterie du téléphone : le réseau peut être coupé.'] },
     aves: { titulo: 'Observation des oiseaux', parrafos: ['L’amazone à front blanc (Amazona albifrons) est l’un des oiseaux natifs de la réserve. Elle mange des fruits et des graines et, en les dispersant, aide la forêt à se régénérer.'], puntos: ['Partez tôt, quand les oiseaux sont les plus actifs.', 'Emportez des jumelles et portez des couleurs discrètes.'] },
-    banos: { titulo: 'Toilettes', pendiente: 'emplacement et horaires.' },
   },
   apartados: {
     estancia: {

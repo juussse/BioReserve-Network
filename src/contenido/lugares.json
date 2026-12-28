@@ -1,10 +1,37 @@
 {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [-97.50994, 15.9676] },
-      "properties": { "id": "reserva", "nombre": "Reserva (aprox.)", "tipo": "entrada", "notas": "" }
-    }
-  ]
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510066,
+     15.967065
+    ]
+   },
+   "properties": {
+    "id": "cabanas",
+    "nombre": "Cabañas",
+    "tipo": "cabanas",
+    "notas": "Tres cabañas con techo de teja."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510012,
+     15.967228
+    ]
+   },
+   "properties": {
+    "id": "banos",
+    "nombre": "Baños y regaderas",
+    "tipo": "banos",
+    "notas": "Dos bloques con baños y regaderas, junto a las cabañas."
+   }
+  }
+ ]
 }

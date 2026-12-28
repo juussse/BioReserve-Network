@@ -6,10 +6,10 @@ export const ja: Textos = {
   idioma: { titulo: '言語を選択してください', cambiar: '言語', nota: '後から「保護区」で変更できます。', continuar: '続ける' },
   porConfirmar: '保護区に確認中：',
   volver: '戻る',
-  inicio: { sobre: '生物保護区' },
+  inicio: { sobre: 'BioReserva', noticias: 'ニュース', todo: 'すべて見る' },
   donar: {
     boton: '寄付する', titulo: '保護区を守るためにご協力ください', corto: 'ご寄付は、生息地の回復、教育、研究に役立てられます。',
-    texto: 'ご寄付は、セロ・エルモソ生物保護区を運営する非営利団体 BioReserves Network に届けられ、生息地の回復、教育、研究、犬と猫の不妊去勢活動に役立てられます。',
+    texto: 'ご寄付は、BioReserva Cerro Hermoso を運営する非営利団体 BioReserves Network に届けられ、生息地の回復、教育、研究、犬と猫の不妊去勢活動に役立てられます。',
     sinRed: '寄付にはインターネット接続が必要です。電波が届くときにもう一度お試しください。', paypal: 'PayPal で寄付する', nota: 'PayPal はブラウザで開きます。このアプリがお支払い情報を見たり保存したりすることはありません。',
     apoyos: ['生息地', '教育', '研究', '不妊去勢'],
   },
@@ -51,7 +51,7 @@ export const ja: Textos = {
     vistazo: 'ひと目でわかる大切なこと',
     reglas: ['ドアと窓を閉める', '食べ物をきちんと保管', '照明と扇風機を消す', '水を大切に', '夜は静かに', 'ごみは持ち帰る'],
   },
-  emergencia: { titulo: '緊急のとき', texto: '911 に電話してください。スペイン語で「Reserva Biológica Cerro Hermoso, Oaxaca」にいると伝え、近くに見えるものや通ってきた道など、今いる場所を説明してください。', llamar: '911 に電話する', pendiente: '当番スタッフの電話番号と最寄りの診療所。' },
+  emergencia: { titulo: '緊急のとき', texto: '911 に電話してください。スペイン語で「BioReserva Cerro Hermoso, Oaxaca」にいると伝え、近くに見えるものや通ってきた道など、今いる場所を説明してください。', llamar: '911 に電話する', pendiente: '当番スタッフの電話番号と最寄りの診療所。' },
   visita: {
     pregunta: '保護区に宿泊しますか？それとも見学ですか？',
     cambiar: '訪問の種類',
@@ -60,7 +60,6 @@ export const ja: Textos = {
     hospedoNota: 'コテージの QR コードを読み取って、案内を見ましょう。',
     visito: '見学します',
     visitoNota: '安全のヒントを見て、保護区を楽しみましょう。',
-    despues: '後でする',
     leerQr: 'コテージの QR を読み取る',
     consejos: [
       'ラグーンの水辺に近づかないでください。この地域にはワニがいます。',
@@ -172,16 +171,13 @@ export const ja: Textos = {
         'チャカウア湾の砂浜は、1986年からウミガメ保護区の一部です。',
       ],
     },
-    emergencia: { titulo: '緊急連絡先', parrafos: ['メキシコでの緊急時は 911 に電話してください。「Cerro Hermoso, Oaxaca」にいると伝え、場所を説明してください。'], accion: '911 に電話する', pendiente: '保護区の電話番号と最寄りの診療所。' },
     'fauna-sensible': {
       titulo: '野生動物への配慮', parrafos: ['ここで出会う動物はすべて野生です。この地域にはワニがいます。標識に従い、水辺に近づかないでください。'],
       puntos: ['離れて静かに観察してください。', '動物に餌を与えたり、触れたりしないでください。', 'フラッシュは使わないでください。特に夜は控えてください。', '砂浜でカメや巣を見つけたら、離れて、光を当てないでください。'],
     },
     mar: { titulo: '海と砂浜', parrafos: ['外海では流れが強いことがあります。入る前に地元の人に尋ねてください。'], puntos: ['一人や夜間には泳がないでください。', '水、帽子、日焼け対策を用意してください。', 'ごみはすべて持ち帰ってください。'], pendiente: '安全に泳げる場所。' },
-    'no-fumar': { titulo: '禁煙', parrafos: ['保護区内では喫煙や火の使用をしないでください。吸い殻が火災を起こし、野生生物を傷つけることがあります。'] },
     senderos: { titulo: '道と散策', parrafos: ['決められた道だけを歩き、出かける前に誰かに知らせてください。'], puntos: ['つま先の隠れる靴を履いてください。', '水と虫よけを持ってください。', 'スマートフォンの電池を節約してください。電波が届かないことがあります。'] },
     aves: { titulo: '野鳥観察', parrafos: ['コボウシインコ（Amazona albifrons）は、保護区に古くからすむ鳥の一つです。果実や種子を食べ、種子を運ぶことで森の再生を助けています。'], puntos: ['鳥が最も活発な早朝に出かけましょう。', '双眼鏡を持ち、目立たない色の服を着ましょう。'] },
-    banos: { titulo: 'トイレ', pendiente: '場所と利用時間。' },
   },
   apartados: {
     estancia: {

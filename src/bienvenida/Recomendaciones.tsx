@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FotoSuave } from '../componentes/Portada';
 import { Boton, type Icono, Punto, Tarjeta } from '../componentes/ui';
+import { CONSEJOS } from '../contenido/secciones';
 import { useTextos } from '../idioma/IdiomaContexto';
 import { color, letra } from '../lib/tema';
 
@@ -30,8 +31,14 @@ export function Recomendaciones({ boton, onListo }: { boton: string; onListo: ()
           </View>
           <Text style={e.subtitulo} accessibilityRole="header">{t.consejos.aqui}</Text>
           <Tarjeta>
-            {[...t.visita.consejos, ...(t.secciones['fauna-sensible'].puntos ?? []).slice(0, 2)].map((c) => <Punto key={c} texto={c} />)}
+            {t.visita.consejos.map((c) => <Punto key={c} texto={c} />)}
           </Tarjeta>
+          {CONSEJOS.map((id) => (
+            <Tarjeta key={id}>
+              <Text style={e.tema} accessibilityRole="header">{t.secciones[id].titulo}</Text>
+              {t.secciones[id].puntos?.map((c) => <Punto key={c} texto={c} />)}
+            </Tarjeta>
+          ))}
         </View>
       </ScrollView>
       <View style={[e.pie, { paddingBottom: 12 + bottom }]}><Boton texto={boton} onPress={onListo} /></View>
@@ -44,7 +51,8 @@ const e = StyleSheet.create({
   titulo: { fontSize: 33, lineHeight: 39, fontFamily: letra.medio, color: color.bosque },
   subtitulo: { fontSize: 21, lineHeight: 26, marginTop: 6, fontFamily: letra.medio, color: color.bosque },
   cuadricula: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tema: { fontSize: 18, lineHeight: 23, fontFamily: letra.medio, color: color.bosque },
   cosa: { flexBasis: '30%', flexGrow: 1, minHeight: 104, padding: 10, gap: 8, alignItems: 'center', justifyContent: 'center' },
   cosaTexto: { fontSize: 14, lineHeight: 18, fontWeight: '600', textAlign: 'center', color: color.bosque },
-  pie: { paddingHorizontal: 20, paddingTop: 12, backgroundColor: color.papel },
+  pie: { paddingHorizontal: 20, paddingTop: 10, backgroundColor: color.papel, boxShadow: '0px -4px 20px rgba(10,61,42,0.06)' },
 });

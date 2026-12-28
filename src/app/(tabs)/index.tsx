@@ -1,14 +1,16 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { Image, type ImageContentPosition, type ImageSource } from 'expo-image';
-import { type Href, router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BotonAirbnb } from '../../componentes/BotonAirbnb';
-import { Degradado } from '../../componentes/Portada';
+import { CuadroEntrada } from '../../componentes/CuadroEntrada';
+import { EstadoBlog } from '../../componentes/EstadoBlog';
+import { BotonFlotante } from '../../componentes/Portada';
 import { Boton, Tarjeta } from '../../componentes/ui';
-import { FOTO_MAPA, FOTOS } from '../../contenido/fotos';
+import { FOTOS } from '../../contenido/fotos';
 import { useTextos } from '../../idioma/IdiomaContexto';
+import { useBlog } from '../../lib/BlogContexto';
 import { color, letra } from '../../lib/tema';
 import { useVisita } from '../../visita/VisitaContexto';
 
@@ -16,21 +18,13 @@ export default function Inicio() {
   const margen = useSafeAreaInsets();
   const t = useTextos();
   const { tipo, cabana } = useVisita();
-  const cuadros: { texto: string; foto: ImageSource | number; destino: Href; encuadre?: ImageContentPosition }[] = [
-    { texto: t.fauna.corto, foto: FOTOS.jacana, destino: { pathname: '/fauna', params: { vista: 'especies' } }, encuadre: { left: '31%', top: '30%' } },
-    { texto: t.pestanas.blog, foto: FOTOS.flor, destino: '/blog', encuadre: { left: '45%', top: '50%' } },
-    { texto: t.pestanas.mapa, foto: FOTO_MAPA, destino: '/mapa' },
-    { texto: t.grupos.seguridad, foto: FOTOS.aguila, destino: '/seguridad', encuadre: { left: '75%', top: '30%' } },
-  ];
+  const { entradas, actualizando, actualizar } = useBlog();
 
   return (
-    <ScrollView>
-      <View style={[e.portada, { paddingTop: margen.top + 68 }]}>
+    <ScrollView refreshControl={<RefreshControl refreshing={actualizando} onRefresh={actualizar} tintColor={color.papel} progressViewOffset={margen.top} />}>
+      <View style={[e.portada, { paddingTop: margen.top + 56 }]}>
         <Image source={FOTOS.laguna} accessibilityLabel={t.fotos.laguna} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: '38%', top: '50%' }} />
         <View style={[StyleSheet.absoluteFill, e.velo]} />
-        <Pressable accessibilityRole="button" accessibilityLabel={t.idioma.cambiar} onPress={() => router.push('/idioma')} style={[e.idioma, { top: margen.top + 10 }]}>
-          <Ionicons name="globe-outline" size={22} color={color.bosque} />
-        </Pressable>
         <View style={e.sello}><Image source={require('../../../assets/logo.png')} style={e.logo} contentFit="contain" /></View>
         <View style={{ alignItems: 'center' }}>
           <Text style={e.sobre}>{t.inicio.sobre}</Text>
@@ -40,16 +34,16 @@ export default function Inicio() {
           ? <Boton icono={cabana ? 'bed-outline' : 'qr-code-outline'} texto={cabana ? `${t.cabana.nombre} ${cabana}` : t.visita.leerQr}
               onPress={() => (cabana ? router.push({ pathname: '/cabana/[numero]', params: { numero: String(cabana) } }) : router.navigate({ pathname: '/camara', params: { modo: 'qr' } }))} />
           : <BotonAirbnb />}
+        <BotonFlotante icono="globe-outline" etiqueta={t.idioma.cambiar} onPress={() => router.push('/idioma')} lado="derecha" />
       </View>
 
-      <View style={e.cuadros}>
-        {cuadros.map((c) => (
-          <Pressable key={c.texto} accessibilityRole="button" onPress={() => router.navigate(c.destino)} style={({ pressed }) => [e.cuadro, pressed && { opacity: 0.85 }]}>
-            <Image source={c.foto} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={c.encuadre} />
-            <Degradado tono="#04261C" fuerza={0.86} desde={0.35} />
-            <Text style={e.cuadroTexto}>{c.texto}</Text>
-          </Pressable>
-        ))}
+      <View style={e.seccion}>
+        <Text style={e.titulo} accessibilityRole="header">{t.inicio.noticias}</Text>
+        <Pressable accessibilityRole="link" hitSlop={12} onPress={() => router.push('/blog')}><Text style={e.enlace}>{t.inicio.todo}</Text></Pressable>
+      </View>
+      <View style={{ paddingHorizontal: 16 }}><EstadoBlog /></View>
+      <View style={{ gap: 4, paddingHorizontal: 16 }}>
+        {entradas.slice(0, 3).map((x, i) => <CuadroEntrada key={x.id} entrada={x} grande={i === 0} alto={i === 0 ? 260 : 150} />)}
       </View>
 
       <View style={e.cuerpo}>
@@ -71,17 +65,15 @@ export default function Inicio() {
 }
 
 const e = StyleSheet.create({
-  idioma: { position: 'absolute', right: 16, width: 48, height: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.94)' },
-  portada: { alignItems: 'center', gap: 14, paddingBottom: 34, paddingHorizontal: 20 },
+  portada: { alignItems: 'center', gap: 14, paddingBottom: 30, paddingHorizontal: 20 },
   velo: { backgroundColor: 'rgba(4,38,28,0.44)' },
-  sello: { width: 108, height: 108, borderRadius: 54, alignItems: 'center', justifyContent: 'center', backgroundColor: color.papel },
-  logo: { width: 98, height: 98 },
-  sobre: { fontSize: 17, lineHeight: 24, color: color.papel },
-  nombre: { fontSize: 44, lineHeight: 51, fontFamily: letra.medio, textAlign: 'center', color: color.papel },
-  cuadros: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, paddingTop: 4, backgroundColor: color.papel },
-  cuadro: { flexBasis: '49%', flexGrow: 1, height: 158, justifyContent: 'flex-end', overflow: 'hidden' },
-  cuadroTexto: { padding: 14, fontSize: 21, lineHeight: 26, fontFamily: letra.medio, color: color.papel },
+  sello: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: color.papel },
+  logo: { width: 88, height: 88 },
+  sobre: { fontSize: 16, lineHeight: 22, letterSpacing: 0.5, color: color.papel },
+  nombre: { fontSize: 42, lineHeight: 48, fontFamily: letra.medio, textAlign: 'center', color: color.papel },
+  seccion: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 22, paddingBottom: 10 },
+  titulo: { fontSize: 22, lineHeight: 28, fontFamily: letra.medio, color: color.bosque },
+  enlace: { fontSize: 15, fontWeight: '600', color: color.hoja },
   cuerpo: { padding: 16, paddingVertical: 20, gap: 16 },
-  titulo: { fontSize: 23, lineHeight: 28, fontFamily: letra.medio, color: color.bosque },
   texto: { fontSize: 16, lineHeight: 23, color: color.tinta },
 });
