@@ -3,11 +3,15 @@ import { useBlog } from '../lib/BlogContexto';
 import { haceCuanto } from '../lib/texto';
 import { Aviso } from './ui';
 
+type Blog = ReturnType<typeof useBlog>;
+export const hayAviso = ({ cargando, actualizando, conectado, fallo }: Blog) => !cargando && !actualizando && (!conectado || fallo);
+
 /** Explica por qué el blog puede no estar al día. No muestra nada si todo está bien. */
 export function EstadoBlog() {
-  const { entradas, actualizado, conectado, fallo, actualizando, cargando, actualizar } = useBlog();
+  const blog = useBlog();
+  const { entradas, actualizado, conectado, actualizar } = blog;
   const t = useTextos();
-  if (cargando || actualizando) return null;
+  if (!hayAviso(blog)) return null;
 
   if (!conectado) {
     return (
@@ -19,7 +23,6 @@ export function EstadoBlog() {
       />
     );
   }
-  if (!fallo) return null;
   return (
     <Aviso
       icono="refresh"

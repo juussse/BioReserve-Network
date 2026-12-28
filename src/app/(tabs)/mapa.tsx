@@ -1,35 +1,41 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useRegistro } from '../../registro/RegistroContexto';
+import { Filtros, type Icono } from '../../componentes/ui';
+import { buscarEspecie } from '../../especies/catalogo';
+import { FotoEspecie } from '../../especies/FotoEspecie';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { REGISTRO_ACTIVO } from '../../lib/config';
-import { color, radio } from '../../lib/tema';
-import { distancia, textoDistancia } from '../../mapa/geo';
+import { color, letra, sombra } from '../../lib/tema';
+import { distancia, type Punto, textoDistancia } from '../../mapa/geo';
+import { ICONOS_LUGAR, type Lugar } from '../../mapa/lugares';
 import { BotonMapa, type MandoMapa, MapaReserva } from '../../mapa/MapaReserva';
 import { PUBLICADOS } from '../../mapa/publicados';
-import type { Ruta } from '../../mapa/recorridos';
 import { useUbicacion } from '../../mapa/useUbicacion';
+import { useRegistro } from '../../registro/RegistroContexto';
+
+const PUNTO_RESERVA: Punto = [-97.51, 15.967];
 
 export default function Mapa() {
-  const { datos } = useRegistro();
+  const { lugares: propios } = useRegistro();
   const t = useTextos();
+  const { top } = useSafeAreaInsets();
   const { ubicacion, estado, activar } = useUbicacion();
-  const [elegida, setElegida] = useState<string | null>(null);
+  const [filtro, setFiltro] = useState<'todo' | 'fauna' | 'servicios'>('todo');
+  const [elegido, setElegido] = useState<string | null>(null);
   const mapa = useRef<MandoMapa>(null);
-  const rutas = REGISTRO_ACTIVO ? [...PUBLICADOS.rutas, ...datos.rutas] : PUBLICADOS.rutas;
+  const todos = REGISTRO_ACTIVO ? [...PUBLICADOS, ...propios] : PUBLICADOS;
+  const lugares = todos.filter((l) => filtro === 'todo' || (l.tipo === 'fauna') === (filtro === 'fauna'));
+  const lugar = lugares.find((l) => l.id === elegido);
   const lejos = ubicacion ? distancia(ubicacion.punto, PUNTO_RESERVA) : 0;
   const dentro = lejos < 2500;
   const listo = estado === 'listo';
 
   useEffect(() => { if (listo && ubicacion && dentro) mapa.current?.centrar(ubicacion.punto); }, [listo]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const elegir = (id: string) => {
-    const r = rutas.find((x) => x.id === id);
-    setElegida(id === elegida ? null : id);
-    if (r && id !== elegida) mapa.current?.encuadrar(r.tramos);
-  };
 
   const mensaje = estado === 'negado' ? t.mapa.negado
     : estado === 'error' ? t.mapa.error
@@ -38,16 +44,15 @@ export default function Mapa() {
 
   return (
     <View style={{ flex: 1 }}>
-      <MapaReserva mando={mapa} rutas={PUBLICADOS.rutas} lugares={PUBLICADOS.lugares} borradores={REGISTRO_ACTIVO ? datos : undefined} ubicacion={dentro ? ubicacion : null} elegida={elegida} onElegir={elegir}>
+      <MapaReserva mando={mapa} lugares={lugares} ubicacion={dentro ? ubicacion : null} elegido={elegido} onElegir={(id) => setElegido(id === elegido ? null : id)} arriba={top + 70}>
         <BotonMapa icono={listo ? 'locate' : 'locate-outline'} etiqueta={t.mapa.ver} activo={listo && dentro} onPress={() => (listo && ubicacion && dentro ? mapa.current?.centrar(ubicacion.punto) : activar())} />
       </MapaReserva>
-      {mensaje ? <Text style={e.mensaje} accessibilityLiveRegion="polite">{mensaje}</Text> : null}
+      <View style={[e.arriba, { top: top + 12 }]} pointerEvents="box-none">
+        <Filtros opciones={[['todo', t.fauna.todo], ['fauna', t.fauna.corto], ['servicios', t.mapa.servicios]]} valor={filtro} onCambio={setFiltro} />
+        {mensaje ? <Text style={e.mensaje} accessibilityLiveRegion="polite">{mensaje}</Text> : null}
+      </View>
       <View style={e.pie}>
-        {rutas.length ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={e.rutas}>
-            {rutas.map((r) => <Tarjeta key={r.id} ruta={r} activa={r.id === elegida} borrador={!PUBLICADOS.rutas.includes(r)} onPress={() => elegir(r.id)} />)}
-          </ScrollView>
-        ) : <Text style={e.vacio}>{t.mapa.sinRutas}</Text>}
+        {lugar ? <Detalle lugar={lugar} /> : <Text style={e.vacio}>{lugares.length ? t.mapa.toca : t.mapa.sinLugares}</Text>}
         <View style={e.fuentes}>
           <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openBrowserAsync('https://www.openstreetmap.org/copyright')}><Text style={e.fuente}>© OpenStreetMap</Text></Pressable>
           <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openBrowserAsync('https://s2maps.eu')}><Text style={e.fuente}>Sentinel-2 cloudless by EOX (Copernicus 2016, 2017)</Text></Pressable>
@@ -57,27 +62,36 @@ export default function Mapa() {
   );
 }
 
-const PUNTO_RESERVA: [number, number] = [-97.51, 15.967];
-
-function Tarjeta({ ruta, activa, borrador, onPress }: { ruta: Ruta; activa: boolean; borrador: boolean; onPress: () => void }) {
+function Detalle({ lugar }: { lugar: Lugar }) {
   const t = useTextos();
-  return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: activa }} onPress={onPress} style={[e.tarjeta, activa && { borderColor: '#D9480F', borderWidth: 2, padding: 11 }]}>
-      <Text style={e.nombre} numberOfLines={1}>{ruta.nombre}</Text>
-      <Text style={e.detalle}>{textoDistancia(ruta.metros)}, {t.mapa.dificultad[ruta.dificultad]}{borrador ? ', sin publicar' : ''}</Text>
-      {activa && ruta.notas ? <Text style={e.detalle}>{ruta.notas}</Text> : null}
-    </Pressable>
+  const especie = buscarEspecie(lugar.especie);
+  const nota = lugar.notas || (lugar.tipo === 'fauna' ? t.ficha.cuidarTexto : '');
+  const icono: Icono = ICONOS_LUGAR[lugar.tipo];
+  const cuerpo = (
+    <>
+      {especie ? <FotoEspecie especie={especie} style={{ width: 104, minHeight: 104 }} /> : <View style={e.icono}><Ionicons name={icono} size={30} color={color.hoja} /></View>}
+      <View style={e.datos}>
+        <Text style={e.nombre}>{lugar.nombre}</Text>
+        {nota ? <Text style={e.nota}>{nota}</Text> : null}
+      </View>
+      {especie ? <Ionicons name="chevron-forward" size={20} color={color.hoja} style={{ alignSelf: 'center', marginRight: 12 }} /> : null}
+    </>
   );
+  return especie
+    ? <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/especie/[id]', params: { id: especie.id } })} style={({ pressed }) => [e.tarjeta, pressed && { opacity: 0.85 }]}>{cuerpo}</Pressable>
+    : <View style={e.tarjeta}>{cuerpo}</View>;
 }
 
 const e = StyleSheet.create({
-  mensaje: { position: 'absolute', left: 14, right: 76, top: 14, padding: 12, borderRadius: radio, overflow: 'hidden', backgroundColor: color.papel, fontSize: 15, lineHeight: 21, color: color.tinta },
-  pie: { backgroundColor: color.papel, borderTopWidth: 1, borderTopColor: color.linea, paddingVertical: 12, gap: 8 },
-  rutas: { paddingHorizontal: 14, gap: 10 },
-  tarjeta: { width: 210, padding: 12, gap: 2, borderRadius: radio, borderWidth: 1, borderColor: color.linea, backgroundColor: color.fondo },
-  nombre: { fontSize: 16, fontWeight: '700', color: color.tinta },
-  detalle: { fontSize: 14, lineHeight: 20, color: color.tenue },
-  vacio: { paddingHorizontal: 16, fontSize: 15, lineHeight: 21, color: color.tinta },
-  fuentes: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: 16 },
+  arriba: { position: 'absolute', left: 16, right: 16, gap: 10 },
+  mensaje: { marginRight: 60, padding: 12, backgroundColor: color.papel, fontSize: 15, lineHeight: 21, color: color.tinta, ...sombra },
+  pie: { padding: 16, paddingBottom: 12, gap: 10, backgroundColor: color.fondo },
+  tarjeta: { flexDirection: 'row', backgroundColor: color.papel, ...sombra },
+  icono: { width: 72, minHeight: 72, alignItems: 'center', justifyContent: 'center', backgroundColor: color.salvia },
+  datos: { flex: 1, padding: 14, gap: 3, justifyContent: 'center' },
+  nombre: { fontSize: 20, lineHeight: 25, fontFamily: letra.medio, color: color.bosque },
+  nota: { fontSize: 15, lineHeight: 21, color: color.tinta },
+  vacio: { fontSize: 16, lineHeight: 23, color: color.tinta },
+  fuentes: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   fuente: { fontSize: 11, color: color.tenue, textDecorationLine: 'underline' },
 });

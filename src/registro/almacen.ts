@@ -1,23 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { Recorridos } from '../mapa/recorridos';
-import type { Trazo } from './grabador';
+import type { Lugar } from '../mapa/lugares';
 
-const DATOS = 'registro:recorridos:v1';
-const CURSO = 'registro:enCurso:v1';
+const CLAVE = 'registro:lugares:v1';
 
-export type EnCurso = { trazo: Trazo; segundos: number; fecha: string };
-
-async function leer<T>(clave: string, otro: T): Promise<T> {
+export async function cargarLugares(): Promise<Lugar[]> {
   try {
-    return JSON.parse((await AsyncStorage.getItem(clave)) ?? 'null') ?? otro;
+    const x = JSON.parse((await AsyncStorage.getItem(CLAVE)) ?? '[]');
+    return Array.isArray(x) ? x : [];
   } catch {
-    return otro;
+    return [];
   }
 }
-
-export const cargarRecorridos = () => leer<Recorridos>(DATOS, { rutas: [], lugares: [] });
-export const guardarRecorridos = (r: Recorridos) => AsyncStorage.setItem(DATOS, JSON.stringify(r));
-export const cargarCurso = () => leer<EnCurso | null>(CURSO, null);
-export const guardarCurso = (c: EnCurso) => AsyncStorage.setItem(CURSO, JSON.stringify(c));
-export const borrarCurso = () => AsyncStorage.removeItem(CURSO);
+export const guardarLugares = (l: Lugar[]) => AsyncStorage.setItem(CLAVE, JSON.stringify(l));

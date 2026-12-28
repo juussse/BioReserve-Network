@@ -28,10 +28,12 @@ export default function Pestanas() {
         sceneStyle: { backgroundColor: color.fondo },
       }}>
       <Tabs.Screen name="index" options={{ title: pestanas.inicio, headerShown: false, tabBarIcon: icono('home', 'home-outline') }} />
-      <Tabs.Screen name="blog" options={{ title: pestanas.blog, tabBarIcon: icono('newspaper', 'newspaper-outline') }} />
-      <Tabs.Screen name="camara" options={{ title: pestanas.camara, tabBarIcon: icono('camera', 'camera-outline') }} />
-      <Tabs.Screen name="mapa" options={{ title: pestanas.mapa, tabBarIcon: icono('map', 'map-outline') }} />
+      <Tabs.Screen name="blog" options={{ title: pestanas.blog, headerShown: false, tabBarIcon: icono('newspaper', 'newspaper-outline') }} />
+      <Tabs.Screen name="camara" options={{ title: pestanas.camara, headerShown: false, tabBarIcon: icono('camera', 'camera-outline') }} />
+      <Tabs.Screen name="mapa" options={{ title: pestanas.mapa, headerShown: false, tabBarIcon: icono('map', 'map-outline') }} />
       <Tabs.Screen name="reserva" options={{ title: pestanas.reserva, tabBarIcon: icono('leaf', 'leaf-outline') }} />
+      {/* Se abre desde Inicio, el mapa o La reserva; no ocupa lugar en la barra. */}
+      <Tabs.Screen name="fauna" options={{ href: null, headerShown: false }} />
     </Tabs>
   );
 }

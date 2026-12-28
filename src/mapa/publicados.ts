@@ -1,5 +1,5 @@
-import datos from '../contenido/recorridos.json';
-import { deGeoJson } from './recorridos';
+import datos from '../contenido/lugares.json';
+import { deGeoJson } from './lugares';
 
-/** Rutas y lugares que ve todo el público. Se cambian reemplazando recorridos.json. */
+/** Puntos que ve todo el público. Se cambian reemplazando lugares.json. */
 export const PUBLICADOS = deGeoJson(datos);

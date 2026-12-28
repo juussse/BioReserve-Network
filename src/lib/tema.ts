@@ -24,5 +24,8 @@ export const color = {
 /** Todas las esquinas son rectas. */
 export const radio = 0;
 
+/** Sombra ligera de las tarjetas blancas. */
+export const sombra = { boxShadow: '0px 6px 24px rgba(10,61,42,0.08)' } as const;
+
 /** Signika lleva el grosor en el nombre: no se combina con fontWeight. */
 export const letra = { titulo: 'Signika_700Bold', medio: 'Signika_600SemiBold' };

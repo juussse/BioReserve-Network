@@ -1,49 +1,42 @@
-import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { type Href, router } from 'expo-router';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Boton } from '../componentes/ui';
-import { FOTOS } from '../contenido/fotos';
+import { Aviso, type Icono, Renglon } from '../componentes/ui';
 import { useTextos } from '../idioma/IdiomaContexto';
-import { color, letra, radio } from '../lib/tema';
-import { Emergencia } from '../visita/Emergencia';
+import { color, letra } from '../lib/tema';
 
-/** Consejos breves que ve el visitante antes de llegar a Inicio. */
+/** Mismo orden que `consejosSeguridad` en los textos. */
+const FILAS: { icono: Icono; destino?: Href }[] = [
+  { icono: 'paw-outline', destino: '/seccion/fauna-sensible' }, { icono: 'water-outline', destino: '/seccion/fauna-sensible' }, { icono: 'boat-outline', destino: '/seccion/mar' },
+  { icono: 'flame-outline', destino: '/seccion/no-fumar' }, { icono: 'flashlight-outline' },
+];
+
 export default function Seguridad() {
   const t = useTextos();
-  const { bottom } = useSafeAreaInsets();
   return (
-    <View style={{ flex: 1 }}>
-      <ScrollView>
-        <Image source={FOTOS.laguna} accessibilityLabel={t.fotos.laguna} style={{ height: 180 }} contentFit="cover" />
-        <View style={e.cuerpo}>
-          <Text style={e.titulo} accessibilityRole="header">{t.cabana.bienvenido}</Text>
-          <Text style={e.texto}>{t.visita.antes}</Text>
-          <View style={e.caja}>
-            {t.visita.consejos.map((c) => (
-              <View key={c} style={e.punto}>
-                <View style={e.marca} />
-                <Text style={[e.texto, { flex: 1 }]}>{c}</Text>
-              </View>
-            ))}
-          </View>
-          <Emergencia />
-        </View>
-      </ScrollView>
-      <View style={[e.pie, { paddingBottom: 12 + bottom }]}>
-        <Boton texto={t.cabana.entendido} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+    <ScrollView style={{ backgroundColor: color.papel }} contentContainerStyle={e.pagina}>
+      <Text style={e.titulo} accessibilityRole="header">{t.grupos.seguridad}</Text>
+      <Pressable accessibilityRole="button" onPress={() => Linking.openURL('tel:911')} style={({ pressed }) => [e.llamar, pressed && { opacity: 0.8 }]}>
+        <Ionicons name="call-outline" size={32} color={color.bosque} />
+        <Text style={e.llamarTexto}>{t.emergencia.llamar}</Text>
+      </Pressable>
+      <Text style={e.texto}>{t.emergencia.texto}</Text>
+      <View>
+        {t.consejosSeguridad.map((c, i) => {
+          const { icono, destino } = FILAS[i];
+          return <Renglon key={c.titulo} icono={icono} titulo={c.titulo} nota={c.nota} onPress={destino ? () => router.push(destino) : undefined} />;
+        })}
       </View>
-    </View>
+      <Aviso icono="time-outline" texto={`${t.porConfirmar} ${t.emergencia.pendiente}`} />
+    </ScrollView>
   );
 }
 
 const e = StyleSheet.create({
-  cuerpo: { padding: 20, gap: 16 },
-  titulo: { fontSize: 26, lineHeight: 32, fontFamily: letra.titulo, color: color.bosque },
+  pagina: { padding: 20, paddingTop: 4, paddingBottom: 40, gap: 16 },
+  titulo: { fontSize: 34, lineHeight: 40, fontFamily: letra.medio, color: color.bosque },
+  llamar: { minHeight: 88, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: color.cielo },
+  llamarTexto: { flex: 1, fontSize: 27, lineHeight: 33, fontFamily: letra.medio, color: color.bosque },
   texto: { fontSize: 16, lineHeight: 24, color: color.tinta },
-  caja: { gap: 12, padding: 16, borderRadius: radio, borderWidth: 1, borderColor: color.linea, backgroundColor: color.papel },
-  punto: { flexDirection: 'row', gap: 12 },
-  marca: { width: 8, height: 8, borderRadius: 4, marginTop: 8, backgroundColor: color.hoja },
-  pie: { paddingHorizontal: 20, paddingTop: 12, backgroundColor: color.papel, borderTopWidth: 1, borderTopColor: color.linea },
 });

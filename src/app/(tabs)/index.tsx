@@ -1,75 +1,87 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, type ImageContentPosition, type ImageSource } from 'expo-image';
+import { type Href, router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EstadoBlog } from '../../componentes/EstadoBlog';
-import { TarjetaEntrada } from '../../componentes/TarjetaEntrada';
-import { Boton } from '../../componentes/ui';
-import { FOTOS } from '../../contenido/fotos';
+import { BotonAirbnb } from '../../componentes/BotonAirbnb';
+import { Degradado } from '../../componentes/Portada';
+import { Boton, Tarjeta } from '../../componentes/ui';
+import { FOTO_MAPA, FOTOS } from '../../contenido/fotos';
 import { useTextos } from '../../idioma/IdiomaContexto';
-import { useBlog } from '../../lib/BlogContexto';
 import { color, letra } from '../../lib/tema';
-import { TarjetasInicio } from '../../visita/TarjetasInicio';
+import { useVisita } from '../../visita/VisitaContexto';
 
 export default function Inicio() {
-  const { entradas, cargando, actualizando, actualizar } = useBlog();
   const margen = useSafeAreaInsets();
   const t = useTextos();
+  const { tipo, cabana } = useVisita();
+  const cuadros: { texto: string; foto: ImageSource | number; destino: Href; encuadre?: ImageContentPosition }[] = [
+    { texto: t.fauna.corto, foto: FOTOS.jacana, destino: { pathname: '/fauna', params: { vista: 'especies' } }, encuadre: { left: '31%', top: '30%' } },
+    { texto: t.pestanas.blog, foto: FOTOS.flor, destino: '/blog', encuadre: { left: '45%', top: '50%' } },
+    { texto: t.pestanas.mapa, foto: FOTO_MAPA, destino: '/mapa' },
+    { texto: t.grupos.seguridad, foto: FOTOS.aguila, destino: '/seguridad', encuadre: { left: '75%', top: '30%' } },
+  ];
 
   return (
-    <ScrollView refreshControl={<RefreshControl refreshing={actualizando} onRefresh={actualizar} tintColor={color.hoja} />}>
-      <View style={[e.portada, { paddingTop: margen.top + 64 }]}>
-        <Image source={FOTOS.laguna} accessibilityLabel={t.fotos.laguna} style={StyleSheet.absoluteFill} contentFit="cover" />
+    <ScrollView>
+      <View style={[e.portada, { paddingTop: margen.top + 68 }]}>
+        <Image source={FOTOS.laguna} accessibilityLabel={t.fotos.laguna} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: '38%', top: '50%' }} />
         <View style={[StyleSheet.absoluteFill, e.velo]} />
-        <Pressable accessibilityRole="button" onPress={() => router.push('/idioma')} style={[e.idioma, { top: margen.top + 12 }]}>
-          <Ionicons name="globe-outline" size={20} color={color.bosque} />
-          <Text style={e.idiomaTexto}>{t.idioma.cambiar}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={t.idioma.cambiar} onPress={() => router.push('/idioma')} style={[e.idioma, { top: margen.top + 10 }]}>
+          <Ionicons name="globe-outline" size={22} color={color.bosque} />
         </Pressable>
         <View style={e.sello}><Image source={require('../../../assets/logo.png')} style={e.logo} contentFit="contain" /></View>
-        <Text style={e.sobre}>{t.inicio.sobre}</Text>
-        <Text style={e.nombre} accessibilityRole="header">Cerro Hermoso</Text>
-        <Text style={e.lugar}>{t.inicio.lugar}</Text>
+        <View style={{ alignItems: 'center' }}>
+          <Text style={e.sobre}>{t.inicio.sobre}</Text>
+          <Text style={e.nombre} accessibilityRole="header">Cerro Hermoso</Text>
+        </View>
+        {tipo === 'huesped'
+          ? <Boton icono={cabana ? 'bed-outline' : 'qr-code-outline'} texto={cabana ? `${t.cabana.nombre} ${cabana}` : t.visita.leerQr}
+              onPress={() => (cabana ? router.push({ pathname: '/cabana/[numero]', params: { numero: String(cabana) } }) : router.navigate({ pathname: '/camara', params: { modo: 'qr' } }))} />
+          : <BotonAirbnb />}
+      </View>
+
+      <View style={e.cuadros}>
+        {cuadros.map((c) => (
+          <Pressable key={c.texto} accessibilityRole="button" onPress={() => router.navigate(c.destino)} style={({ pressed }) => [e.cuadro, pressed && { opacity: 0.85 }]}>
+            <Image source={c.foto} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={c.encuadre} />
+            <Degradado tono="#04261C" fuerza={0.86} desde={0.35} />
+            <Text style={e.cuadroTexto}>{c.texto}</Text>
+          </Pressable>
+        ))}
       </View>
 
       <View style={e.cuerpo}>
-        <TarjetasInicio />
-        <View style={e.fila}>
-          <Text style={e.encabezado} accessibilityRole="header">{t.inicio.reciente}</Text>
-          <Pressable accessibilityRole="button" onPress={() => router.navigate('/blog')} hitSlop={12}>
-            <Text style={e.enlace}>{t.inicio.todo}</Text>
-          </Pressable>
-        </View>
-        <EstadoBlog />
-        {entradas.slice(0, 3).map((x) => <TarjetaEntrada key={x.id} entrada={x} />)}
-        {entradas.length === 0 && (cargando || actualizando) ? <ActivityIndicator color={color.hoja} style={{ padding: 32 }} /> : null}
-
-        <View style={e.donar}>
-          <Text style={e.donarTitulo} accessibilityRole="header">{t.donar.titulo}</Text>
-          <Text style={e.donarTexto}>{t.donar.corto}</Text>
+        {tipo === 'huesped' ? (
+          <Tarjeta>
+            <Text style={e.titulo} accessibilityRole="header">{t.airbnb.titulo}</Text>
+            <Text style={e.texto}>{t.airbnb.texto}</Text>
+            <BotonAirbnb />
+          </Tarjeta>
+        ) : null}
+        <Tarjeta>
+          <Text style={e.titulo} accessibilityRole="header">{t.donar.titulo}</Text>
+          <Text style={e.texto}>{t.donar.corto}</Text>
           <Boton tipo="contorno" texto={t.donar.boton} onPress={() => router.push('/donar')} />
-        </View>
+        </Tarjeta>
       </View>
     </ScrollView>
   );
 }
 
 const e = StyleSheet.create({
-  idioma: { position: 'absolute', right: 14, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, backgroundColor: color.cielo },
-  idiomaTexto: { fontSize: 15, fontWeight: '700', color: color.bosque },
-  portada: { alignItems: 'center', paddingBottom: 28, paddingHorizontal: 20 },
-  velo: { backgroundColor: 'rgba(4,38,28,0.5)' },
-  sello: { width: 104, height: 104, borderRadius: 52, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.92)', marginBottom: 14 },
-  logo: { width: 88, height: 88 },
-  sobre: { fontSize: 17, color: color.papel },
-  nombre: { fontSize: 40, lineHeight: 48, fontFamily: letra.titulo, textAlign: 'center', color: color.papel },
-  lugar: { fontSize: 15, color: color.papel },
-  cuerpo: { padding: 16, paddingTop: 20, gap: 12 },
-  fila: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  encabezado: { fontSize: 21, fontFamily: letra.titulo, color: color.tinta },
-  enlace: { fontSize: 15, fontWeight: '700', color: color.hoja },
-  donar: { marginTop: 16, padding: 20, gap: 12, borderWidth: 1, borderColor: color.linea, backgroundColor: color.papel },
-  donarTitulo: { fontSize: 23, fontFamily: letra.titulo, textAlign: 'center', color: color.bosque },
-  donarTexto: { fontSize: 16, lineHeight: 23, textAlign: 'center', color: color.tinta },
+  idioma: { position: 'absolute', right: 16, width: 48, height: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.94)' },
+  portada: { alignItems: 'center', gap: 14, paddingBottom: 34, paddingHorizontal: 20 },
+  velo: { backgroundColor: 'rgba(4,38,28,0.44)' },
+  sello: { width: 108, height: 108, borderRadius: 54, alignItems: 'center', justifyContent: 'center', backgroundColor: color.papel },
+  logo: { width: 98, height: 98 },
+  sobre: { fontSize: 17, lineHeight: 24, color: color.papel },
+  nombre: { fontSize: 44, lineHeight: 51, fontFamily: letra.medio, textAlign: 'center', color: color.papel },
+  cuadros: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, paddingTop: 4, backgroundColor: color.papel },
+  cuadro: { flexBasis: '49%', flexGrow: 1, height: 158, justifyContent: 'flex-end', overflow: 'hidden' },
+  cuadroTexto: { padding: 14, fontSize: 21, lineHeight: 26, fontFamily: letra.medio, color: color.papel },
+  cuerpo: { padding: 16, paddingVertical: 20, gap: 16 },
+  titulo: { fontSize: 23, lineHeight: 28, fontFamily: letra.medio, color: color.bosque },
+  texto: { fontSize: 16, lineHeight: 23, color: color.tinta },
 });

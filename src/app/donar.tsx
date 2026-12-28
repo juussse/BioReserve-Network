@@ -1,33 +1,49 @@
-import { Image } from 'expo-image';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Aviso, Boton } from '../componentes/ui';
-import { FOTOS } from '../contenido/fotos';
+import { BotonVolver, FotoSuave } from '../componentes/Portada';
+import { Aviso, Boton, type Icono, Tarjeta } from '../componentes/ui';
 import { useTextos } from '../idioma/IdiomaContexto';
 import { useBlog } from '../lib/BlogContexto';
 import { DONAR } from '../lib/config';
 import { color, letra } from '../lib/tema';
 
+const ICONOS: Icono[] = ['leaf-outline', 'book-outline', 'search-outline', 'heart-outline'];
+
 export default function Donar() {
   const { conectado } = useBlog();
   const t = useTextos();
   return (
-    <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-      <Image source={FOTOS.coaties} accessibilityLabel={t.fotos.coaties} style={{ height: 240 }} contentFit="cover" />
-      <View style={e.cuerpo}>
-        <Text style={e.titulo} accessibilityRole="header">{t.donar.titulo}</Text>
-        <Text style={e.texto}>{t.donar.texto}</Text>
-        {conectado ? null : <Aviso icono="cloud-offline-outline" texto={t.donar.sinRed} />}
-        <Boton tipo="contorno" texto={t.donar.paypal} onPress={() => Linking.openURL(DONAR)} />
-        <Text style={e.nota}>{t.donar.nota}</Text>
-      </View>
-    </ScrollView>
+    <View style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+        <FotoSuave foto="coaties" alto={350} encuadre={{ left: '46%', top: '60%' }} />
+        <View style={e.cuerpo}>
+          <Text style={e.titulo} accessibilityRole="header">{t.donar.titulo}</Text>
+          <Text style={e.texto}>{t.donar.texto}</Text>
+          <View style={e.cuadricula}>
+            {t.donar.apoyos.map((a, i) => (
+              <Tarjeta key={a} style={e.apoyo}>
+                <Ionicons name={ICONOS[i]} size={24} color={color.hoja} />
+                <Text style={e.apoyoTexto}>{a}</Text>
+              </Tarjeta>
+            ))}
+          </View>
+          {conectado ? null : <Aviso icono="cloud-offline-outline" texto={t.donar.sinRed} />}
+          <Boton texto={t.donar.paypal} onPress={() => Linking.openURL(DONAR)} />
+          <Text style={e.nota}>{t.donar.nota}</Text>
+        </View>
+      </ScrollView>
+      <BotonVolver />
+    </View>
   );
 }
 
 const e = StyleSheet.create({
-  cuerpo: { padding: 20, gap: 16 },
-  titulo: { fontSize: 26, lineHeight: 32, fontFamily: letra.titulo, color: color.bosque },
+  cuerpo: { paddingHorizontal: 20, gap: 16 },
+  titulo: { fontSize: 34, lineHeight: 40, fontFamily: letra.medio, color: color.bosque },
   texto: { fontSize: 17, lineHeight: 26, color: color.tinta },
-  nota: { fontSize: 14, lineHeight: 20, color: color.tenue },
+  cuadricula: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  apoyo: { flexBasis: '46%', flexGrow: 1, padding: 12, gap: 10, minHeight: 56, flexDirection: 'row', alignItems: 'center' },
+  apoyoTexto: { flex: 1, fontSize: 15, lineHeight: 20, color: color.tinta },
+  nota: { fontSize: 15, lineHeight: 21, color: color.tenue },
 });

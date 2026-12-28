@@ -5,3 +5,6 @@ export const FOTOS = {
   coaties: require('../../assets/fotos/coaties.jpg'),
   aguila: require('../../assets/fotos/aguila.jpg'),
 };
+
+/** Recorte del mapa base, de adorno para Inicio. */
+export const FOTO_MAPA = require('../../assets/fotos/mapa.jpg');

@@ -6,6 +6,10 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { BienvenidaProvider, useBienvenida } from '../bienvenida/BienvenidaContexto';
+import { ElegirReserva } from '../bienvenida/ElegirReserva';
+import { Recomendaciones } from '../bienvenida/Recomendaciones';
+import { AvistamientosProvider } from '../especies/AvistamientosContexto';
 import { RegistroProvider } from '../registro/RegistroContexto';
 import { IdiomaProvider, useIdioma } from '../idioma/IdiomaContexto';
 import { PrimeraVez } from '../idioma/Selector';
@@ -20,12 +24,16 @@ export default function Raiz() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <IdiomaProvider>
         <VisitaProvider>
-          <RegistroProvider>
-            <BlogProvider>
-              <StatusBar style="auto" />
-              <Navegacion />
-            </BlogProvider>
-          </RegistroProvider>
+          <BienvenidaProvider>
+            <AvistamientosProvider>
+              <RegistroProvider>
+                <BlogProvider>
+                  <StatusBar style="dark" />
+                  <Navegacion />
+                </BlogProvider>
+              </RegistroProvider>
+            </AvistamientosProvider>
+          </BienvenidaProvider>
         </VisitaProvider>
       </IdiomaProvider>
     </GestureHandlerRootView>
@@ -38,21 +46,32 @@ function Navegacion() {
   // Si la fuente no carga, la app sigue con la del teléfono.
   const [fuenteLista, fallaFuente] = useFonts({ Signika_600SemiBold, Signika_700Bold });
   const ruta = usePathname();
-  const [destino, setDestino] = useState<'/camara' | '/seguridad' | null>(null);
-  // Quien abre la app con el QR de su cabaña ya dijo que se hospeda.
-  const preguntar = visita.tipo === null && !ruta.startsWith('/cabana/');
-  const listo = (fuenteLista || !!fallaFuente) && !cargando && !visita.cargando && elegido && !preguntar;
+  const inicio = useBienvenida();
+  const [escanear, setEscanear] = useState(false);
+  // Quien abre la app con el QR de su cabaña ya dijo dónde está y que se hospeda.
+  const conQr = ruta.startsWith('/cabana/');
+  const preguntar = !conQr && (inicio.reserva === null || visita.tipo === null || !inicio.consejos);
+  const listo = (fuenteLista || !!fallaFuente) && !cargando && !visita.cargando && !inicio.cargando;
+  const dentro = listo && elegido && !preguntar;
+
+  const { completar } = inicio;
+  const saltar = dentro && conQr && (inicio.reserva === null || !inicio.consejos);
+  useEffect(() => { if (saltar) completar(); }, [saltar, completar]);
 
   useEffect(() => {
-    if (!listo || !destino) return;
-    // Espera a que la navegación esté montada después de la pregunta.
-    const reloj = setTimeout(() => { router.navigate(destino); setDestino(null); }, 0);
+    if (!dentro || !escanear) return;
+    // Espera a que la navegación esté montada después de las preguntas.
+    const reloj = setTimeout(() => { router.navigate({ pathname: '/camara', params: { modo: 'qr' } }); setEscanear(false); }, 0);
     return () => clearTimeout(reloj);
-  }, [listo, destino]);
+  }, [dentro, escanear]);
 
-  if (cargando || visita.cargando || (!fuenteLista && !fallaFuente)) return null;
+  if (!listo) return null;
   if (!elegido) return <PrimeraVez />;
-  if (preguntar) return <PreguntaVisita onElegir={(x) => { setDestino(x === 'huesped' ? '/camara' : '/seguridad'); visita.elegirTipo(x); }} />;
+  if (preguntar) {
+    if (inicio.reserva === null) return <ElegirReserva onElegir={inicio.elegirReserva} />;
+    if (visita.tipo === null) return <PreguntaVisita onElegir={visita.elegirTipo} />;
+    return <Recomendaciones boton={t.consejos.empezar} onListo={() => { setEscanear(visita.tipo === 'huesped' && visita.cabana === null); inicio.verConsejos(); }} />;
+  }
   return (
     <Stack
       screenOptions={{
@@ -68,11 +87,14 @@ function Navegacion() {
       <Stack.Protected guard={REGISTRO_ACTIVO}>
         <Stack.Screen name="registro" options={{ headerShown: false }} />
       </Stack.Protected>
-      <Stack.Screen name="cabana/[numero]" options={{ title: t.cabana.pantalla, presentation: 'modal' }} />
-      <Stack.Screen name="donar" options={{ title: t.donar.boton }} />
+      <Stack.Screen name="cabana/[numero]" options={{ headerShown: false }} />
+      <Stack.Screen name="donar" options={{ headerShown: false }} />
+      <Stack.Screen name="especie/[id]" options={{ headerShown: false }} />
+      <Stack.Screen name="cuaderno/[id]" options={{ title: t.fauna.historial }} />
+      <Stack.Screen name="consejos" options={{ headerShown: false }} />
       <Stack.Screen name="idioma" options={{ title: t.idioma.cambiar }} />
       <Stack.Screen name="visita" options={{ title: t.visita.cambiar }} />
-      <Stack.Screen name="seguridad" options={{ title: t.grupos.seguridad, presentation: 'modal' }} />
+      <Stack.Screen name="seguridad" options={{ title: '' }} />
     </Stack>
   );
 }

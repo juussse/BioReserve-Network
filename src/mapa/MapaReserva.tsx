@@ -1,22 +1,25 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { memo, type ReactNode, useEffect, useImperativeHandle, useMemo, useState, type Ref } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { memo, type ReactNode, type Ref, useEffect, useImperativeHandle, useState } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, G, Path, Text as TextoSvg } from 'react-native-svg';
+import Animated, { type SharedValue, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Svg, { Path, Text as TextoSvg } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import base from '../contenido/mapaBase.json';
 import { useTextos } from '../idioma/IdiomaContexto';
-import { color } from '../lib/tema';
+import { FOTOS } from '../contenido/fotos';
+import { buscarEspecie } from '../especies/catalogo';
+import { color, sombra } from '../lib/tema';
 import { camino, proyectar, type Punto, UNIDADES_POR_METRO } from './geo';
-import type { Lugar, Ruta } from './recorridos';
+import { ICONOS_LUGAR, type Lugar } from './lugares';
 
 export type Ubicacion = { punto: Punto; precision: number };
-export type MandoMapa = { centrar: (p: Punto) => void; encuadrar: (tramos: Punto[][]) => void };
+export type MandoMapa = { centrar: (p: Punto) => void };
 type Vista = { x: number; y: number; k: number };
 
-const CENTRO = proyectar([-97.5104, 15.9668]);
+const CENTRO = proyectar([-97.51, 15.9671]);
 const ESQUINA = proyectar([base.limites.este, base.limites.sur]);
 const LETRA = Platform.select({ web: 'system-ui, sans-serif', default: undefined });
 const K_MIN = 0.28;
@@ -41,11 +44,11 @@ const Fondo = memo(function Fondo({ k }: { k: number }) {
   const { mapa } = useTextos();
   return (
     <>
-      <Path d={FONDO.vegetacion} fill="#A9C79A" fillRule="evenodd" />
-      <Path d={FONDO.playa} fill="#F6E3B4" />
-      <Path d={FONDO.mar} fill="#8EC5DE" />
-      <Path d={FONDO.caminos} stroke="#B9AD93" strokeWidth={5.5 / k} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <Path d={FONDO.carretera} stroke="#B9AD93" strokeWidth={9 / k} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <Path d={FONDO.vegetacion} fill="#C4DFBD" fillRule="evenodd" />
+      <Path d={FONDO.playa} fill="#F8EDCF" />
+      <Path d={FONDO.mar} fill="#BFE4F4" />
+      <Path d={FONDO.caminos} stroke="#D3CCB6" strokeWidth={5.5 / k} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <Path d={FONDO.carretera} stroke="#D3CCB6" strokeWidth={9 / k} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <Path d={FONDO.caminos} stroke="#FFFFFF" strokeWidth={3.5 / k} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <Path d={FONDO.carretera} stroke="#FFFFFF" strokeWidth={6.5 / k} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <TextoSvg fontFamily={LETRA} x={OCEANO.x} y={OCEANO.y} fontSize={15 / k} fill="#24566B" textAnchor="middle" letterSpacing={2 / k}>{mapa.oceano}</TextoSvg>
@@ -55,19 +58,16 @@ const Fondo = memo(function Fondo({ k }: { k: number }) {
 });
 
 type Props = {
-  rutas?: Ruta[]; lugares?: Lugar[]; borradores?: { rutas: Ruta[]; lugares: Lugar[] };
-  /** Recorrido que se está grabando. */
-  enCurso?: Punto[][];
-  ubicacion?: Ubicacion | null; elegida?: string | null; onElegir?: (id: string) => void;
-  mando?: Ref<MandoMapa>; children?: ReactNode; zoomInicial?: number;
+  lugares?: Lugar[]; ubicacion?: Ubicacion | null; elegido?: string | null; onElegir?: (id: string) => void;
+  mando?: Ref<MandoMapa>; children?: ReactNode;
+  /** Espacio que ocupan otros elementos arriba del mapa. */
+  arriba?: number;
 };
 
-const COLOR_LUGAR = (l: Lugar) => (l.tipo === 'peligro' ? '#C2412D' : color.bosque);
-
-export function MapaReserva({ rutas = [], lugares = [], borradores, enCurso, ubicacion, elegida, onElegir, mando, children, zoomInicial }: Props) {
+export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando, children, arriba = 14 }: Props) {
   const t = useTextos();
   const [marco, setMarco] = useState({ ancho: 0, alto: 0 });
-  const [dibujo, setDibujo] = useState<Vista>({ ...CENTRO, k: zoomInicial ?? 0.62 });
+  const [dibujo, setDibujo] = useState<Vista>({ ...CENTRO, k: 1.3 });
   const x = useSharedValue(dibujo.x);
   const y = useSharedValue(dibujo.y);
   const k = useSharedValue(dibujo.k);
@@ -80,13 +80,6 @@ export function MapaReserva({ rutas = [], lugares = [], borradores, enCurso, ubi
 
   useImperativeHandle(mando, () => ({
     centrar: (p) => mover({ ...proyectar(p), k: Math.max(1.2, k.get()) }),
-    encuadrar: (tramos) => {
-      const xy = tramos.flat().map(proyectar);
-      if (!xy.length || !marco.ancho) return;
-      const xs = xy.map((p) => p.x), ys = xy.map((p) => p.y);
-      const [a, b, c, d] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-      mover({ x: (a + b) / 2, y: (c + d) / 2, k: Math.min(3, (marco.ancho * 0.75) / Math.max(20, b - a), (marco.alto * 0.6) / Math.max(20, d - c)) });
-    },
   }));
 
   const asentar = () => {
@@ -132,12 +125,6 @@ export function MapaReserva({ rutas = [], lugares = [], borradores, enCurso, ubi
     return { width: d, height: d, borderRadius: d / 2, left: -d / 2, top: -d / 2 };
   }, [margen]);
 
-  const lineas = useMemo(() => [
-    ...rutas.map((r) => ({ id: r.id, d: r.tramos.map((t) => camino(t)).join(''), borrador: false })),
-    ...(borradores?.rutas ?? []).map((r) => ({ id: r.id, d: r.tramos.map((t) => camino(t)).join(''), borrador: true })),
-  ], [rutas, borradores]);
-  const curso = useMemo(() => (enCurso ?? []).map((t) => camino(t)).join(''), [enCurso]);
-
   const w = marco.ancho * EXCESO, h = marco.alto * EXCESO, z = dibujo.k;
   return (
     <View style={e.marco} onLayout={(ev) => { const { width, height } = ev.nativeEvent.layout; setMarco({ ancho: width, alto: height }); }}>
@@ -147,29 +134,10 @@ export function MapaReserva({ rutas = [], lugares = [], borradores, enCurso, ubi
             <Animated.View style={[{ position: 'absolute', left: (marco.ancho - w) / 2, top: (marco.alto - h) / 2, width: w, height: h }, estiloMapa]}>
               <Svg width={w} height={h} viewBox={`${dibujo.x - w / 2 / z} ${dibujo.y - h / 2 / z} ${w / z} ${h / z}`} accessibilityLabel={t.mapa.descripcion}>
                 <Fondo k={z} />
-                {lineas.map((l) => {
-                  const activa = l.id === elegida;
-                  return (
-                    <G key={l.id} onPress={onElegir ? () => onElegir(l.id) : undefined}>
-                      <Path d={l.d} stroke="#FFFFFF" strokeWidth={(activa ? 10 : 7) / z} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                      <Path d={l.d} stroke={activa ? '#D9480F' : color.hoja} strokeWidth={(activa ? 6 : 4) / z} strokeDasharray={l.borrador ? `${9 / z} ${7 / z}` : undefined} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                    </G>
-                  );
-                })}
-                {curso ? <Path d={curso} stroke="#D9480F" strokeWidth={6 / z} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
-                {[...lugares, ...(borradores?.lugares ?? [])].map((l) => {
-                  const p = proyectar(l.punto);
-                  return (
-                    <G key={l.id}>
-                      <Circle cx={p.x} cy={p.y} r={8 / z} fill={COLOR_LUGAR(l)} stroke="#FFFFFF" strokeWidth={2.5 / z} />
-                      <TextoSvg fontFamily={LETRA} x={p.x} y={p.y - 15 / z} fontSize={14 / z} fontWeight="700" textAnchor="middle" stroke="#FFFFFF" strokeWidth={4 / z} strokeLinejoin="round">{l.nombre}</TextoSvg>
-                      <TextoSvg fontFamily={LETRA} x={p.x} y={p.y - 15 / z} fontSize={14 / z} fontWeight="700" textAnchor="middle" fill={COLOR_LUGAR(l)}>{l.nombre}</TextoSvg>
-                    </G>
-                  );
-                })}
               </Svg>
             </Animated.View>
           ) : null}
+          {marco.ancho ? lugares.map((l) => <Marcador key={l.id} lugar={l} x={x} y={y} k={k} centro={{ left: marco.ancho / 2, top: marco.alto / 2 }} elegido={l.id === elegido} onPress={onElegir ? () => onElegir(l.id) : undefined} />) : null}
           {aqui ? (
             <Animated.View pointerEvents="none" accessibilityLabel={t.mapa.aqui} style={[{ position: 'absolute', left: marco.ancho / 2, top: marco.alto / 2 }, estiloPunto]}>
               <Animated.View style={[e.margen, estiloMargen]} />
@@ -178,12 +146,37 @@ export function MapaReserva({ rutas = [], lugares = [], borradores, enCurso, ubi
           ) : null}
         </View>
       </GestureDetector>
-      <View style={e.controles} pointerEvents="box-none">
+      <View style={[e.controles, { top: arriba }]} pointerEvents="box-none">
         {children}
         <BotonMapa icono="add" etiqueta={t.mapa.acercar} onPress={() => mover({ x: x.get(), y: y.get(), k: k.get() * 1.7 })} />
         <BotonMapa icono="remove" etiqueta={t.mapa.alejar} onPress={() => mover({ x: x.get(), y: y.get(), k: k.get() / 1.7 })} />
       </View>
     </View>
+  );
+}
+
+/** Un punto del mapa. Conserva su tamaño al acercar o alejar. */
+function Marcador({ lugar, x, y, k, centro, elegido, onPress }: {
+  lugar: Lugar; x: SharedValue<number>; y: SharedValue<number>; k: SharedValue<number>; centro: { left: number; top: number }; elegido: boolean; onPress?: () => void;
+}) {
+  const p = proyectar(lugar.punto);
+  const estilo = useAnimatedStyle(() => ({ transform: [{ translateX: (p.x - x.get()) * k.get() }, { translateY: (p.y - y.get()) * k.get() }] }), [p.x, p.y]);
+  const especie = buscarEspecie(lugar.especie);
+  const foto = especie?.foto ? FOTOS[especie.foto] : null;
+  const medio = foto ? 31 : 21;
+  return (
+    <Animated.View style={[{ position: 'absolute', ...centro, zIndex: elegido ? 1 : 0 }, estilo]} pointerEvents="box-none">
+      <Pressable accessibilityRole="button" accessibilityLabel={lugar.nombre} accessibilityState={{ selected: elegido }} disabled={!onPress} onPress={onPress} style={[e.marcador, { top: -medio }]}>
+        {foto
+          ? <Image source={foto} contentPosition={especie?.encuadre} contentFit="cover" style={[e.pinFoto, elegido && { borderColor: color.cielo, borderWidth: 4 }]} />
+          : (
+            <View style={[e.pin, { backgroundColor: lugar.tipo === 'peligro' ? '#9A2F22' : color.bosque }, elegido && { borderColor: color.cielo, borderWidth: 4 }]}>
+              <Ionicons name={ICONOS_LUGAR[lugar.tipo]} size={22} color={color.papel} />
+            </View>
+          )}
+        <Text style={e.rotulo} numberOfLines={2}>{lugar.nombre}</Text>
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -196,9 +189,13 @@ export function BotonMapa({ icono, etiqueta, onPress, activo }: { icono: 'add' |
 }
 
 const e = StyleSheet.create({
-  marco: { flex: 1, overflow: 'hidden', backgroundColor: '#EAF4E4' },
-  controles: { position: 'absolute', right: 14, top: 14, gap: 10 },
-  control: { width: 48, height: 48, backgroundColor: color.papel, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.linea },
+  marco: { flex: 1, overflow: 'hidden', backgroundColor: '#F0F7E8' },
+  controles: { position: 'absolute', right: 16, gap: 10 },
+  control: { width: 48, height: 48, backgroundColor: color.papel, alignItems: 'center', justifyContent: 'center', ...sombra },
+  marcador: { position: 'absolute', left: -60, width: 120, alignItems: 'center', gap: 3 },
+  pin: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.papel },
+  pinFoto: { width: 62, height: 62, borderWidth: 3, borderColor: color.papel },
+  rotulo: { paddingHorizontal: 5, paddingVertical: 1, fontSize: 13, lineHeight: 17, fontWeight: '700', textAlign: 'center', color: color.bosque, backgroundColor: 'rgba(255,255,255,0.82)' },
   margen: { position: 'absolute', backgroundColor: 'rgba(28,110,190,0.18)' },
   punto: { position: 'absolute', left: -10, top: -10, width: 20, height: 20, borderRadius: 10, backgroundColor: '#1C6EBE', borderWidth: 3, borderColor: '#FFFFFF' },
 });

@@ -1,0 +1,10 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-97.50994, 15.9676] },
+      "properties": { "id": "reserva", "nombre": "Reserva (aprox.)", "tipo": "entrada", "notas": "" }
+    }
+  ]
+}

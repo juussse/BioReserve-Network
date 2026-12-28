@@ -5,5 +5,5 @@ export async function exportar(nombre: string, contenido: string): Promise<void>
   const archivo = new File(Paths.cache, nombre);
   archivo.create({ overwrite: true });
   await archivo.write(contenido);
-  await Sharing.shareAsync(archivo.uri, { mimeType: 'application/geo+json', UTI: 'public.json', dialogTitle: 'Exportar rutas y lugares' });
+  await Sharing.shareAsync(archivo.uri, { mimeType: 'application/geo+json', UTI: 'public.json', dialogTitle: 'Exportar puntos del mapa' });
 }
