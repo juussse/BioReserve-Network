@@ -12,7 +12,7 @@ import { type Especie, ESPECIES } from '../../especies/catalogo';
 import { FotoEspecie } from '../../especies/FotoEspecie';
 import { rutaFoto } from '../../especies/fotos';
 import { useTextos } from '../../idioma/IdiomaContexto';
-import { color, letra, sombra } from '../../lib/tema';
+import { color, letra, radio } from '../../lib/tema';
 
 type Vista = 'especies' | 'cuaderno';
 
@@ -40,8 +40,8 @@ function Catalogo() {
     <View style={e.cuadricula}>
       {ESPECIES.map((x) => (
         <Tocable key={x.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/especie/[id]', params: { id: x.id } })} style={e.tarjeta}>
-          <FotoEspecie especie={x} style={{ height: 164 }} />
-          <View style={{ padding: 12, gap: 2 }}>
+          <FotoEspecie especie={x} style={e.foto} />
+          <View style={{ paddingHorizontal: 4, paddingTop: 8, gap: 1 }}>
             <Text style={e.nombre}>{t.especies[x.id].nombre}</Text>
             <Text style={e.nota}>{t.fauna.uno[x.grupo]}</Text>
           </View>
@@ -87,14 +87,14 @@ function Fila({ especie, nombre, suyos, onLoVi }: { especie?: Especie; nombre: s
   return (
     <View style={e.fila}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${nombre}. ${resumen}`} onPress={() => router.push({ pathname: '/cuaderno/[id]', params: { id: especie?.id ?? 'sin-id' } })} style={e.filaDatos}>
-        <FotoEspecie especie={especie} uri={conFoto[0]?.foto ? rutaFoto(conFoto[0].foto) : undefined} style={[{ width: 84, height: 84 }, !suyos.length && { opacity: 0.55 }]} />
+        <FotoEspecie especie={especie} uri={conFoto[0]?.foto ? rutaFoto(conFoto[0].foto) : undefined} style={[e.miniatura, !suyos.length && { opacity: 0.55 }]} />
         <View style={{ flex: 1, gap: 3 }}>
           <Text style={e.nombre}>{nombre}</Text>
           <Text style={e.nota}>{resumen}</Text>
         </View>
       </Pressable>
       {onLoVi ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`${t.loVi}: ${nombre}`} onPress={onLoVi} hitSlop={6} style={({ pressed }) => [e.loVi, pressed && { backgroundColor: color.cielo }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${t.loVi}: ${nombre}`} onPress={onLoVi} hitSlop={6} style={({ pressed }) => [e.loVi, pressed && { backgroundColor: color.salvia }]}>
           <Text style={e.loViTexto}>{t.loVi}</Text>
         </Pressable>
       ) : null}
@@ -104,18 +104,20 @@ function Fila({ especie, nombre, suyos, onLoVi }: { especie?: Especie; nombre: s
 
 const e = StyleSheet.create({
   pagina: { padding: 20, paddingBottom: 32, gap: 16 },
-  titulo: { fontSize: 33, lineHeight: 39, fontFamily: letra.medio, color: color.bosque },
+  titulo: { fontSize: 32, lineHeight: 40, fontFamily: letra.titulo, color: color.bosque },
   cuadricula: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
-  tarjeta: { flexBasis: '46%', flexGrow: 1, backgroundColor: color.papel, overflow: 'hidden', ...sombra },
-  nombre: { fontSize: 18, lineHeight: 23, fontFamily: letra.medio, color: color.bosque },
+  tarjeta: { flexBasis: '46%', flexGrow: 1 },
+  foto: { height: 164, borderRadius: 12, overflow: 'hidden' },
+  miniatura: { width: 72, height: 72, borderRadius: 12, overflow: 'hidden' },
+  nombre: { fontSize: 16, lineHeight: 22, fontFamily: letra.medio, color: color.bosque },
   nota: { fontSize: 14, lineHeight: 20, color: color.tenue },
-  avance: { padding: 16, gap: 10, backgroundColor: color.papel, ...sombra },
-  avanceTexto: { fontSize: 17, lineHeight: 23, fontWeight: '600', color: color.tinta },
-  barra: { height: 8, backgroundColor: '#CDEBDF' },
-  barraLlena: { height: 8, backgroundColor: color.borde },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: color.linea },
+  avance: { padding: 16, gap: 10, backgroundColor: color.hielo, borderRadius: radio },
+  avanceTexto: { fontSize: 16, lineHeight: 22, fontFamily: letra.medio, color: color.tinta },
+  barra: { height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: color.cielo },
+  barraLlena: { height: 6, borderRadius: 3, backgroundColor: color.hoja },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
   filaDatos: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 },
-  loVi: { minWidth: 68, minHeight: 38, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.borde, backgroundColor: color.papel },
-  loViTexto: { fontSize: 14, fontWeight: '600', color: color.hoja },
+  loVi: { minWidth: 68, minHeight: 40, paddingHorizontal: 16, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: color.cielo },
+  loViTexto: { fontSize: 14, fontFamily: letra.medio, color: color.bosque },
   privado: { flexDirection: 'row', gap: 10, alignItems: 'center' },
 });

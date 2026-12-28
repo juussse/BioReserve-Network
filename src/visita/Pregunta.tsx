@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Icono } from '../componentes/ui';
 import { useTextos } from '../idioma/IdiomaContexto';
-import { color, letra, sombra } from '../lib/tema';
+import { color, letra, radio } from '../lib/tema';
 
 export type Tipo = 'huesped' | 'visita';
 
@@ -45,8 +45,8 @@ export function PreguntaVisita({ onElegir }: { onElegir: (t: Tipo) => void }) {
 
 const e = StyleSheet.create({
   pagina: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 24 },
-  titulo: { fontSize: 31, lineHeight: 37, fontFamily: letra.medio, textAlign: 'center', color: color.bosque },
-  opcion: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 18, backgroundColor: color.papel, ...sombra },
+  titulo: { fontSize: 31, lineHeight: 37, fontFamily: letra.titulo, textAlign: 'center', color: color.bosque },
+  opcion: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 18, backgroundColor: color.hielo, borderRadius: radio },
   opcionTitulo: { fontSize: 20, fontFamily: letra.medio, color: color.bosque },
   nota: { fontSize: 15, lineHeight: 21, color: color.tenue },
 });

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps, PropsWithChildren } from 'react';
 import { Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
 
 import { color, letra, radio, sombra } from '../lib/tema';
 
@@ -22,20 +22,21 @@ export function Tocable({ style, children, ...p }: ComponentProps<typeof Pressab
   );
 }
 
-/** `normal`: celeste, para la acción principal. `contorno`: como el botón DONATE de la página. */
-export function Boton({ texto, icono, onPress, tipo = 'normal' }: { texto: string; icono?: Icono; onPress: () => void; tipo?: 'normal' | 'contorno' }) {
-  const contorno = tipo === 'contorno';
-  const tinta = contorno ? color.hoja : color.bosque;
+/**
+ * Botones de Material 3, en forma de píldora. `normal`: lleno, para la acción principal.
+ * `tonal`: relleno verde claro. `contorno`: delineado. `claro`: blanco, sobre fotos.
+ */
+export function Boton({ texto, icono, onPress, tipo = 'normal' }: { texto: string; icono?: Icono; onPress: () => void; tipo?: 'normal' | 'tonal' | 'contorno' | 'claro' }) {
+  const tinta = tipo === 'normal' ? color.enHoja : tipo === 'tonal' ? color.bosque : color.hoja;
   return (
-    <Tocable accessibilityRole="button" onPress={onPress} style={[e.boton, contorno && e.contorno]}>
+    <Tocable accessibilityRole="button" onPress={onPress} style={[e.boton, e[tipo]]}>
       {icono ? <Ionicons name={icono} size={18} color={tinta} /> : null}
-      <Text style={[e.botonTexto, { color: tinta }, contorno && e.contornoTexto]}>{texto}</Text>
-      {contorno ? <Ionicons name="chevron-forward" size={16} color={tinta} /> : null}
+      <Text style={[e.botonTexto, { color: tinta }]}>{texto}</Text>
     </Tocable>
   );
 }
 
-/** Tarjeta blanca con sombra suave. */
+/** Tarjeta tonal, sin sombra, como en Material 3. */
 export function Tarjeta({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
   return <View style={[e.tarjeta, style]}>{children}</View>;
 }
@@ -49,13 +50,15 @@ export function Punto({ texto }: { texto: string }) {
   );
 }
 
-/** Botones de una sola elección, para filtrar o cambiar de vista. */
+/** Una sola elección. Con `partes`, botones segmentados que ocupan el ancho; si no, chips de filtro. */
 export function Filtros<T extends string>({ opciones, valor, onCambio, partes }: { opciones: [T, string][]; valor: T; onCambio: (v: T) => void; /** Reparte todo el ancho. */ partes?: boolean }) {
   return (
-    <View style={[e.filtros, partes && { flexWrap: 'nowrap', gap: 0 }]} accessibilityRole="tablist">
+    <View style={[e.filtros, partes && e.segmentos]} accessibilityRole="tablist">
       {opciones.map(([id, texto]) => (
-        <Pressable key={id} hitSlop={{ top: 4, bottom: 4 }} accessibilityRole="tab" accessibilityState={{ selected: id === valor }} onPress={() => onCambio(id)} style={[e.filtro, partes && { flex: 1 }, id === valor && { backgroundColor: color.cielo }]}>
-          <Text style={[e.filtroTexto, id === valor && { fontWeight: '700' }]}>{texto}</Text>
+        <Pressable key={id} hitSlop={{ top: 4, bottom: 4 }} accessibilityRole="tab" accessibilityState={{ selected: id === valor }} onPress={() => onCambio(id)}
+          style={[partes ? e.segmento : e.filtro, partes && { flex: 1 }, partes && id !== opciones[opciones.length - 1][0] && e.segmentoBorde, id === valor && { backgroundColor: color.cielo, borderColor: partes ? color.borde : color.cielo }]}>
+          {id === valor ? <Animated.View entering={ZoomIn.duration(160)}><Ionicons name="checkmark" size={16} color={color.bosque} /></Animated.View> : null}
+          <Text style={e.filtroTexto}>{texto}</Text>
         </Pressable>
       ))}
     </View>
@@ -66,12 +69,12 @@ export function Filtros<T extends string>({ opciones, valor, onCambio, partes }:
 export function Renglon({ icono, titulo, nota, onPress }: { icono: Icono; titulo: string; nota?: string; onPress?: () => void }) {
   const cuerpo = (
     <>
-      <Ionicons name={icono} size={24} color={color.hoja} />
+      <Ionicons name={icono} size={24} color={color.tenue} />
       <View style={{ flex: 1, gap: 1 }}>
         <Text style={e.renglonTitulo}>{titulo}</Text>
         {nota ? <Text style={e.renglonNota}>{nota}</Text> : null}
       </View>
-      {onPress ? <Ionicons name="chevron-forward" size={18} color={color.hoja} /> : null}
+      {onPress ? <Ionicons name="chevron-forward" size={18} color={color.tenue} /> : null}
     </>
   );
   return onPress
@@ -94,20 +97,25 @@ export function Aviso({ icono, texto, accion }: { icono: Icono; texto: string; a
 }
 
 const e = StyleSheet.create({
-  boton: { minHeight: 44, borderRadius: radio, paddingHorizontal: 18, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: color.cielo },
-  contorno: { backgroundColor: color.hielo, borderWidth: 1, borderColor: color.borde },
-  botonTexto: { flexShrink: 1, fontSize: 16, fontWeight: '600', textAlign: 'center' },
-  contornoTexto: { fontSize: 14, fontWeight: '600', letterSpacing: 1.2, textTransform: 'uppercase' },
-  tarjeta: { padding: 18, gap: 12, backgroundColor: color.papel, ...sombra },
+  boton: { minHeight: 44, borderRadius: 22, paddingHorizontal: 24, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  normal: { backgroundColor: color.hoja },
+  tonal: { backgroundColor: color.cielo },
+  contorno: { borderWidth: 1, borderColor: color.borde },
+  claro: { backgroundColor: color.papel, ...sombra },
+  botonTexto: { flexShrink: 1, fontSize: 15, fontFamily: letra.medio, letterSpacing: 0.1, textAlign: 'center' },
+  tarjeta: { padding: 18, gap: 12, borderRadius: radio, backgroundColor: color.hielo },
   punto: { flexDirection: 'row', gap: 12 },
   puntoTexto: { flex: 1, fontSize: 16, lineHeight: 23, color: color.tinta },
   filtros: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  filtro: { minHeight: 38, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: color.papel, ...sombra },
-  filtroTexto: { fontSize: 14, fontWeight: '500', textAlign: 'center', color: color.bosque },
-  renglon: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: color.linea },
-  renglonTitulo: { fontSize: 17, lineHeight: 22, fontFamily: letra.medio, color: color.bosque },
-  renglonNota: { fontSize: 15, lineHeight: 20, color: color.tenue },
-  aviso: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: color.aviso, borderRadius: radio, padding: 14 },
+  segmentos: { flexWrap: 'nowrap', gap: 0, borderWidth: 1, borderColor: color.borde, borderRadius: 20, overflow: 'hidden' },
+  filtro: { minHeight: 32, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: color.borde, backgroundColor: color.fondo, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  segmento: { minHeight: 40, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  segmentoBorde: { borderRightWidth: 1, borderRightColor: color.borde },
+  filtroTexto: { fontSize: 14, fontFamily: letra.medio, textAlign: 'center', color: color.bosque },
+  renglon: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 56, paddingVertical: 10 },
+  renglonTitulo: { fontSize: 16, lineHeight: 22, color: color.tinta },
+  renglonNota: { fontSize: 14, lineHeight: 20, color: color.tenue },
+  aviso: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: color.aviso, borderRadius: 12, padding: 14 },
   avisoTexto: { flex: 1, fontSize: 15, lineHeight: 21, color: color.tinta },
-  avisoAccion: { fontSize: 15, fontWeight: '700', color: color.bosque, textDecorationLine: 'underline' },
+  avisoAccion: { fontSize: 15, fontFamily: letra.medio, color: color.hoja },
 });

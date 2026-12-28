@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FOTOS } from '../contenido/fotos';
 import { RESERVAS } from '../contenido/reservas';
 import { useTextos } from '../idioma/IdiomaContexto';
-import { color, letra, sombra } from '../lib/tema';
+import { color, letra, radio } from '../lib/tema';
 
 export function ElegirReserva({ onElegir }: { onElegir: (id: string) => void }) {
   const t = useTextos();
@@ -34,9 +34,9 @@ export function ElegirReserva({ onElegir }: { onElegir: (id: string) => void }) 
 
 const e = StyleSheet.create({
   pagina: { flexGrow: 1, justifyContent: 'center', padding: 20, gap: 24 },
-  titulo: { fontSize: 31, lineHeight: 37, fontFamily: letra.medio, textAlign: 'center', color: color.bosque },
-  tarjeta: { backgroundColor: color.papel, ...sombra },
+  titulo: { fontSize: 31, lineHeight: 37, fontFamily: letra.titulo, textAlign: 'center', color: color.bosque },
+  tarjeta: { backgroundColor: color.hielo, borderRadius: radio },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 18 },
-  nombre: { fontSize: 27, lineHeight: 33, fontFamily: letra.medio, color: color.bosque },
+  nombre: { fontSize: 27, lineHeight: 33, fontFamily: letra.titulo, color: color.bosque },
   nota: { fontSize: 16, lineHeight: 22, color: color.tenue },
 });

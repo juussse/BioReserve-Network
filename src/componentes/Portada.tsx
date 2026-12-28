@@ -29,19 +29,19 @@ export function Degradado({ tono, fuerza = 1, desde = 0 }: { tono: string; fuerz
 export const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** Ícono blanco con sombra suave, sin recuadro: se lee sobre fotos claras y oscuras. */
-export function BotonFlotante({ icono, etiqueta, onPress, lado = 'izquierda' }: { icono: 'chevron-back' | 'globe-outline' | 'close'; etiqueta: string; onPress: () => void; lado?: 'izquierda' | 'derecha' }) {
+export function BotonFlotante({ icono, etiqueta, onPress, lado = 'izquierda', oscuro }: { icono: 'chevron-back' | 'globe-outline' | 'close'; etiqueta: string; onPress: () => void; lado?: 'izquierda' | 'derecha'; /** Sobre fondo claro, sin foto. */ oscuro?: boolean }) {
   const { top } = useSafeAreaInsets();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} hitSlop={8}
       style={({ pressed }) => [e.flotante, { top: top + 6 }, lado === 'izquierda' ? { left: 8 } : { right: 8 }, pressed && { opacity: 0.6 }]}>
-      <Ionicons name={icono} size={icono === 'chevron-back' ? 30 : 26} color="#FFFFFF" style={e.sombra} />
+      <Ionicons name={icono} size={icono === 'chevron-back' ? 30 : 26} color={oscuro ? color.tinta : '#FFFFFF'} style={oscuro ? undefined : e.sombra} />
     </Pressable>
   );
 }
 
-export function BotonVolver() {
+export function BotonVolver({ oscuro }: { oscuro?: boolean }) {
   const t = useTextos();
-  return <BotonFlotante icono="chevron-back" etiqueta={t.volver} onPress={volver} />;
+  return <BotonFlotante icono="chevron-back" etiqueta={t.volver} onPress={volver} oscuro={oscuro} />;
 }
 
 /** Foto que se desvanece en el fondo de la pantalla. El título va justo debajo, un poco encimado. */

@@ -32,8 +32,8 @@ export default function Inicio() {
         </View>
         {tipo === 'huesped'
           ? <Boton icono={cabana ? 'bed-outline' : 'qr-code-outline'} texto={cabana ? `${t.cabana.nombre} ${cabana}` : t.visita.leerQr}
-              onPress={() => (cabana ? router.push({ pathname: '/cabana/[numero]', params: { numero: String(cabana) } }) : router.navigate({ pathname: '/camara', params: { modo: 'qr' } }))} />
-          : <BotonAirbnb />}
+              tipo="claro" onPress={() => (cabana ? router.push({ pathname: '/cabana/[numero]', params: { numero: String(cabana) } }) : router.navigate({ pathname: '/camara', params: { modo: 'qr' } }))} />
+          : <BotonAirbnb tipo="claro" />}
         <BotonFlotante icono="globe-outline" etiqueta={t.idioma.cambiar} onPress={() => router.push('/idioma')} lado="derecha" />
       </View>
 
@@ -42,8 +42,8 @@ export default function Inicio() {
         <Pressable accessibilityRole="link" hitSlop={12} onPress={() => router.push('/blog')}><Text style={e.enlace}>{t.inicio.todo}</Text></Pressable>
       </View>
       <View style={{ paddingHorizontal: 16 }}><EstadoBlog /></View>
-      <View style={{ gap: 4, paddingHorizontal: 16 }}>
-        {entradas.slice(0, 3).map((x, i) => <CuadroEntrada key={x.id} entrada={x} grande={i === 0} alto={i === 0 ? 260 : 150} />)}
+      <View style={e.noticias}>
+        {entradas.slice(0, 2).map((x) => <CuadroEntrada key={x.id} entrada={x} compacta />)}
       </View>
 
       <View style={e.cuerpo}>
@@ -57,7 +57,7 @@ export default function Inicio() {
         <Tarjeta>
           <Text style={e.titulo} accessibilityRole="header">{t.donar.titulo}</Text>
           <Text style={e.texto}>{t.donar.corto}</Text>
-          <Boton tipo="contorno" texto={t.donar.boton} onPress={() => router.push('/donar')} />
+          <Boton tipo="tonal" icono="heart-outline" texto={t.donar.boton} onPress={() => router.push('/donar')} />
         </Tarjeta>
       </View>
     </ScrollView>
@@ -65,15 +65,16 @@ export default function Inicio() {
 }
 
 const e = StyleSheet.create({
-  portada: { alignItems: 'center', gap: 14, paddingBottom: 30, paddingHorizontal: 20 },
+  portada: { alignItems: 'center', gap: 14, paddingBottom: 30, paddingHorizontal: 20, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden' },
   velo: { backgroundColor: 'rgba(4,38,28,0.44)' },
   sello: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: color.papel },
   logo: { width: 88, height: 88 },
   sobre: { fontSize: 16, lineHeight: 22, letterSpacing: 0.5, color: color.papel },
-  nombre: { fontSize: 42, lineHeight: 48, fontFamily: letra.medio, textAlign: 'center', color: color.papel },
+  noticias: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: 16 },
+  nombre: { fontSize: 42, lineHeight: 48, fontFamily: letra.titulo, textAlign: 'center', color: color.papel },
   seccion: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 22, paddingBottom: 10 },
   titulo: { fontSize: 22, lineHeight: 28, fontFamily: letra.medio, color: color.bosque },
-  enlace: { fontSize: 15, fontWeight: '600', color: color.hoja },
+  enlace: { fontSize: 14, fontFamily: letra.medio, color: color.hoja },
   cuerpo: { padding: 16, paddingVertical: 20, gap: 16 },
   texto: { fontSize: 16, lineHeight: 23, color: color.tinta },
 });

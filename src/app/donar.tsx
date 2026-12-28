@@ -41,10 +41,10 @@ export default function Donar() {
 
 const e = StyleSheet.create({
   cuerpo: { paddingHorizontal: 20, gap: 16 },
-  titulo: { fontSize: 34, lineHeight: 40, fontFamily: letra.medio, color: color.bosque },
+  titulo: { fontSize: 34, lineHeight: 40, fontFamily: letra.titulo, color: color.bosque },
   texto: { fontSize: 17, lineHeight: 26, color: color.tinta },
   cuadricula: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  apoyo: { flexBasis: '46%', flexGrow: 1, padding: 12, gap: 10, minHeight: 56, flexDirection: 'row', alignItems: 'center' },
+  apoyo: { flexBasis: '46%', flexGrow: 1, borderRadius: 12, overflow: 'hidden', padding: 12, gap: 10, minHeight: 56, flexDirection: 'row', alignItems: 'center' },
   apoyoTexto: { flex: 1, fontSize: 15, lineHeight: 20, color: color.tinta },
   nota: { fontSize: 15, lineHeight: 21, color: color.tenue },
 });

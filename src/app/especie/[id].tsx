@@ -11,7 +11,7 @@ import { useAvistamientos } from '../../especies/AvistamientosContexto';
 import { buscarEspecie } from '../../especies/catalogo';
 import { FotoEspecie } from '../../especies/FotoEspecie';
 import { useTextos } from '../../idioma/IdiomaContexto';
-import { color, letra } from '../../lib/tema';
+import { color, letra, radio } from '../../lib/tema';
 
 export default function Ficha() {
   const especie = buscarEspecie(useLocalSearchParams<{ id: string }>().id);
@@ -93,7 +93,7 @@ function Dato({ icono, titulo, texto }: { icono: Icono; titulo: string; texto: s
 
 const e = StyleSheet.create({
   cuerpo: { paddingHorizontal: 20, paddingBottom: 28, gap: 16 },
-  titulo: { fontSize: 34, lineHeight: 40, fontFamily: letra.medio, color: color.bosque },
+  titulo: { fontSize: 34, lineHeight: 40, fontFamily: letra.titulo, color: color.bosque },
   cientifico: { fontSize: 17, lineHeight: 24, fontStyle: 'italic', color: color.tenue },
   texto: { fontSize: 17, lineHeight: 26, color: color.tinta },
   subtitulo: { fontSize: 20, lineHeight: 25, paddingBottom: 6, fontFamily: letra.medio, color: color.bosque },
@@ -103,7 +103,7 @@ const e = StyleSheet.create({
   explica: { fontSize: 16, lineHeight: 23, color: color.tinta },
   fila: { flexDirection: 'row', gap: 12, paddingVertical: 11 },
   linea: { borderTopWidth: 1, borderTopColor: color.linea },
-  pie: { paddingHorizontal: 20, paddingTop: 10, gap: 8, backgroundColor: color.papel, boxShadow: '0px -4px 20px rgba(10,61,42,0.06)' },
-  enlace: { fontSize: 15, lineHeight: 22, fontWeight: '700', color: color.hoja, textDecorationLine: 'underline' },
-  camara: { width: 48, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.borde, backgroundColor: color.hielo },
+  pie: { paddingHorizontal: 20, paddingTop: 10, gap: 8, backgroundColor: color.fondo },
+  enlace: { fontSize: 14, lineHeight: 22, fontFamily: letra.medio, color: color.hoja },
+  camara: { width: 56, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: color.cielo },
 });

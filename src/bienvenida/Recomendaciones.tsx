@@ -6,7 +6,7 @@ import { FotoSuave } from '../componentes/Portada';
 import { Boton, type Icono, Punto, Tarjeta } from '../componentes/ui';
 import { CONSEJOS } from '../contenido/secciones';
 import { useTextos } from '../idioma/IdiomaContexto';
-import { color, letra } from '../lib/tema';
+import { color, letra, radio } from '../lib/tema';
 
 const ICONOS: Icono[] = ['water-outline', 'bug-outline', 'footsteps-outline', 'sunny-outline', 'telescope-outline', 'flashlight-outline'];
 
@@ -48,11 +48,11 @@ export function Recomendaciones({ boton, onListo }: { boton: string; onListo: ()
 
 const e = StyleSheet.create({
   cuerpo: { padding: 20, paddingTop: 0, paddingBottom: 32, gap: 14 },
-  titulo: { fontSize: 33, lineHeight: 39, fontFamily: letra.medio, color: color.bosque },
+  titulo: { fontSize: 33, lineHeight: 39, fontFamily: letra.titulo, color: color.bosque },
   subtitulo: { fontSize: 21, lineHeight: 26, marginTop: 6, fontFamily: letra.medio, color: color.bosque },
   cuadricula: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tema: { fontSize: 18, lineHeight: 23, fontFamily: letra.medio, color: color.bosque },
-  cosa: { flexBasis: '30%', flexGrow: 1, minHeight: 104, padding: 10, gap: 8, alignItems: 'center', justifyContent: 'center' },
-  cosaTexto: { fontSize: 14, lineHeight: 18, fontWeight: '600', textAlign: 'center', color: color.bosque },
-  pie: { paddingHorizontal: 20, paddingTop: 10, backgroundColor: color.papel, boxShadow: '0px -4px 20px rgba(10,61,42,0.06)' },
+  cosa: { flexBasis: '30%', flexGrow: 1, minHeight: 104, padding: 10, gap: 8, borderRadius: radio, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  cosaTexto: { fontSize: 14, lineHeight: 18, fontFamily: letra.medio, textAlign: 'center', color: color.bosque },
+  pie: { paddingHorizontal: 20, paddingTop: 10, backgroundColor: color.fondo },
 });

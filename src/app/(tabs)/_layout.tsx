@@ -45,7 +45,7 @@ export default function Pestanas() {
         animation: 'fade',
         tabBarActiveTintColor: color.bosque,
         tabBarInactiveTintColor: color.tenue,
-        tabBarStyle: { height: ALTO_BARRA + bottom, paddingTop: 12, backgroundColor: '#E3F3EC', borderTopWidth: 0, elevation: 0 },
+        tabBarStyle: { height: ALTO_BARRA + bottom, paddingTop: 12, backgroundColor: color.hielo, borderTopWidth: 0, elevation: 0 },
         tabBarItemStyle: { gap: 4 },
         tabBarLabel: Etiqueta,
         sceneStyle: { backgroundColor: color.fondo },
@@ -61,7 +61,7 @@ export default function Pestanas() {
 
 const e = StyleSheet.create({
   icono: { width: 56, height: 32, alignItems: 'center', justifyContent: 'center' },
-  pildora: { ...StyleSheet.absoluteFill, borderRadius: 16, backgroundColor: '#B9E5D1' },
+  pildora: { ...StyleSheet.absoluteFill, borderRadius: 16, backgroundColor: color.cielo },
   etiqueta: { fontSize: 12, lineHeight: 16, fontWeight: '500', color: color.tenue },
   elegida: { fontWeight: '700', color: color.bosque },
 });

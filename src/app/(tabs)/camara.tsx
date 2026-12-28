@@ -14,7 +14,7 @@ import { buscarEspecie, ESPECIES, type IdEspecie } from '../../especies/catalogo
 import { FotoEspecie } from '../../especies/FotoEspecie';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { leerCabana } from '../../lib/qr';
-import { color, letra, sombra } from '../../lib/tema';
+import { color, letra, radio } from '../../lib/tema';
 
 type Modo = 'especies' | 'qr';
 
@@ -178,14 +178,14 @@ const e = StyleSheet.create({
   esquina: { position: 'absolute', width: 36, height: 36, borderColor: '#FFFFFF' },
   panel: { padding: 20, gap: 16, alignItems: 'center' },
   permiso: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 16 },
-  titulo: { fontSize: 27, lineHeight: 33, fontFamily: letra.medio, color: color.bosque },
+  titulo: { fontSize: 27, lineHeight: 33, fontFamily: letra.titulo, color: color.bosque },
   texto: { fontSize: 17, lineHeight: 25, color: color.tinta },
   nota: { fontSize: 15, lineHeight: 22, color: color.tenue },
   disparador: { width: 70, height: 70, borderRadius: 35, borderWidth: 4, borderColor: color.cielo, alignItems: 'center', justifyContent: 'center', backgroundColor: color.papel },
-  centro: { width: 52, height: 52, borderRadius: 26, backgroundColor: color.bosque },
+  centro: { width: 52, height: 52, borderRadius: 26, backgroundColor: color.hoja },
   foto: { width: '100%', aspectRatio: 1 },
   resultado: { padding: 20, gap: 14 },
-  lista: { backgroundColor: color.papel, ...sombra },
+  lista: { backgroundColor: color.hielo, borderRadius: radio },
   opcion: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 68, paddingHorizontal: 12, paddingVertical: 8 },
   linea: { borderTopWidth: 1, borderTopColor: color.linea },
   opcionTexto: { flex: 1, fontSize: 17, lineHeight: 23, color: color.tinta },

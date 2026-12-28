@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FotoSuave } from '../componentes/Portada';
 import { Boton } from '../componentes/ui';
-import { color, letra, radio, sombra } from '../lib/tema';
+import { color, letra, radio } from '../lib/tema';
 import { type Idioma, IDIOMAS, useIdioma } from './IdiomaContexto';
 
 export function ListaIdiomas({ onElegir }: { onElegir: (i: Idioma) => void }) {
@@ -54,12 +54,12 @@ const e = StyleSheet.create({
   sello: { alignSelf: 'center', width: 112, height: 112, borderRadius: 56, marginTop: -72, alignItems: 'center', justifyContent: 'center', backgroundColor: color.papel },
   logo: { width: 104, height: 104 },
   cuerpo: { flexGrow: 1, padding: 20, paddingTop: 16, gap: 20 },
-  titulo: { fontSize: 31, lineHeight: 37, fontFamily: letra.medio, textAlign: 'center', color: color.bosque },
+  titulo: { fontSize: 31, lineHeight: 37, fontFamily: letra.titulo, textAlign: 'center', color: color.bosque },
   nota: { fontSize: 16, lineHeight: 22, textAlign: 'center', color: color.tenue },
   cuadricula: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  opcion: { flexBasis: '46%', flexGrow: 1, minHeight: 54, alignItems: 'center', justifyContent: 'center', backgroundColor: color.papel, ...sombra },
+  opcion: { flexBasis: '46%', flexGrow: 1, minHeight: 54, alignItems: 'center', justifyContent: 'center', backgroundColor: color.hielo, borderRadius: radio },
   opcionTexto: { fontSize: 17, fontWeight: '500', color: color.bosque },
-  lista: { backgroundColor: color.papel, borderRadius: radio, overflow: 'hidden', ...sombra },
+  lista: { backgroundColor: color.hielo, borderRadius: radio, overflow: 'hidden' },
   fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 58, paddingHorizontal: 18 },
   linea: { borderTopWidth: 1, borderTopColor: color.linea },
   nombre: { fontSize: 18, color: color.tinta },

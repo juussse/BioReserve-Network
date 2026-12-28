@@ -1,5 +1,5 @@
-import { Signika_600SemiBold } from '@expo-google-fonts/signika/600SemiBold';
-import { Signika_700Bold } from '@expo-google-fonts/signika/700Bold';
+import { Roboto_500Medium } from '@expo-google-fonts/roboto/500Medium';
+import { Roboto_600SemiBold } from '@expo-google-fonts/roboto/600SemiBold';
 import { useFonts } from 'expo-font';
 import { router, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -55,7 +55,7 @@ function Navegacion() {
   const { t, elegido, cargando } = useIdioma();
   const visita = useVisita();
   // Si la fuente no carga, la app sigue con la del teléfono.
-  const [fuenteLista, fallaFuente] = useFonts({ Signika_600SemiBold, Signika_700Bold });
+  const [fuenteLista, fallaFuente] = useFonts({ Roboto_500Medium, Roboto_600SemiBold });
   const ruta = usePathname();
   const inicio = useBienvenida();
   const [escanear, setEscanear] = useState(false);

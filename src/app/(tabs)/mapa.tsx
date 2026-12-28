@@ -11,7 +11,7 @@ import { buscarEspecie } from '../../especies/catalogo';
 import { FotoEspecie } from '../../especies/FotoEspecie';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { REGISTRO_ACTIVO } from '../../lib/config';
-import { color, letra, sombra } from '../../lib/tema';
+import { color, letra, radio, sombra } from '../../lib/tema';
 import { distancia, type Punto, textoDistancia } from '../../mapa/geo';
 import { ICONOS_LUGAR, type Lugar } from '../../mapa/lugares';
 import { BotonMapa, type MandoMapa, MapaReserva } from '../../mapa/MapaReserva';
@@ -53,6 +53,7 @@ export default function Mapa() {
         {mensaje ? <Text style={e.mensaje} accessibilityLiveRegion="polite">{mensaje}</Text> : null}
       </View>
       <View style={e.pie}>
+        <View style={e.asa} />
         {lugar ? <Animated.View key={lugar.id} entering={FadeInDown.duration(220)}><Detalle lugar={lugar} /></Animated.View> : <Text style={e.vacio}>{lugares.length ? t.mapa.toca : t.mapa.sinLugares}</Text>}
         <View style={e.fuentes}>
           <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openBrowserAsync('https://www.openstreetmap.org/copyright')}><Text style={e.fuente}>© OpenStreetMap</Text></Pressable>
@@ -70,7 +71,7 @@ function Detalle({ lugar }: { lugar: Lugar }) {
   const icono: Icono = ICONOS_LUGAR[lugar.tipo];
   const cuerpo = (
     <>
-      {especie ? <FotoEspecie especie={especie} style={{ width: 104, minHeight: 104 }} /> : <View style={e.icono}><Ionicons name={icono} size={30} color={color.hoja} /></View>}
+      {especie ? <FotoEspecie especie={especie} style={{ width: 72, height: 72, borderRadius: 12 }} /> : <View style={e.icono}><Ionicons name={icono} size={26} color={color.bosque} /></View>}
       <View style={e.datos}>
         <Text style={e.nombre}>{lugar.nombre}</Text>
         {nota ? <Text style={e.nota}>{nota}</Text> : null}
@@ -85,12 +86,13 @@ function Detalle({ lugar }: { lugar: Lugar }) {
 
 const e = StyleSheet.create({
   arriba: { position: 'absolute', left: 16, right: 16, gap: 10 },
-  mensaje: { marginRight: 60, padding: 12, backgroundColor: color.papel, fontSize: 15, lineHeight: 21, color: color.tinta, ...sombra },
-  pie: { padding: 16, paddingBottom: 12, gap: 10, backgroundColor: color.fondo },
-  tarjeta: { flexDirection: 'row', backgroundColor: color.papel, ...sombra },
-  icono: { width: 72, minHeight: 72, alignItems: 'center', justifyContent: 'center', backgroundColor: color.salvia },
-  datos: { flex: 1, padding: 14, gap: 3, justifyContent: 'center' },
-  nombre: { fontSize: 20, lineHeight: 25, fontFamily: letra.medio, color: color.bosque },
+  mensaje: { marginRight: 60, padding: 12, borderRadius: 12, overflow: 'hidden', backgroundColor: color.papel, fontSize: 15, lineHeight: 21, color: color.tinta, ...sombra },
+  pie: { marginTop: -28, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12, gap: 10, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: color.hielo, boxShadow: '0px -2px 12px rgba(0,0,0,0.12)' },
+  asa: { alignSelf: 'center', width: 32, height: 4, borderRadius: 2, backgroundColor: color.borde, opacity: 0.6, marginBottom: 4 },
+  tarjeta: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  icono: { width: 56, height: 56, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: color.cielo },
+  datos: { flex: 1, paddingVertical: 4, gap: 2, justifyContent: 'center' },
+  nombre: { fontSize: 18, lineHeight: 24, fontFamily: letra.medio, color: color.bosque },
   nota: { fontSize: 15, lineHeight: 21, color: color.tinta },
   vacio: { fontSize: 16, lineHeight: 23, color: color.tinta },
   fuentes: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },

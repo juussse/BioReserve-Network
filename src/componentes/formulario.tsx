@@ -40,11 +40,11 @@ export function BotonBorrar({ texto, confirmar, onPress }: { texto: string; conf
 const ROJO = '#B3361F';
 const e = StyleSheet.create({
   etiqueta: { fontSize: 15, fontWeight: '700', color: color.tinta },
-  campo: { minHeight: 50, borderWidth: 1, borderColor: color.borde, paddingHorizontal: 14, paddingVertical: 12, fontSize: 17, color: color.tinta, backgroundColor: color.papel },
+  campo: { minHeight: 52, borderRadius: 4, borderWidth: 1, borderColor: color.borde, paddingHorizontal: 14, paddingVertical: 12, fontSize: 17, color: color.tinta, backgroundColor: color.papel },
   opciones: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  opcion: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderWidth: 1, borderColor: color.borde, backgroundColor: color.papel },
-  elegida: { backgroundColor: color.cielo, borderColor: color.bosque },
+  opcion: { minHeight: 40, borderRadius: 8, justifyContent: 'center', paddingHorizontal: 16, borderWidth: 1, borderColor: color.borde, backgroundColor: color.papel },
+  elegida: { backgroundColor: color.cielo, borderColor: color.cielo },
   opcionTexto: { fontSize: 16, color: color.tinta },
-  borrar: { minHeight: 48, borderRadius: radio, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+  borrar: { minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   borrarTexto: { fontSize: 16, fontWeight: '700', color: ROJO },
 });

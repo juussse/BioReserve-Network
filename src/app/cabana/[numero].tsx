@@ -8,7 +8,7 @@ import { FotoSuave } from '../../componentes/Portada';
 import { Aviso, Boton, type Icono, Punto, Renglon, Tarjeta } from '../../componentes/ui';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { validarCabana } from '../../lib/qr';
-import { color, letra } from '../../lib/tema';
+import { color, letra, radio } from '../../lib/tema';
 import { useVisita } from '../../visita/VisitaContexto';
 
 /** Mismo orden que `cabana.reglas` en los textos. */
@@ -73,11 +73,11 @@ export default function Bienvenida() {
 
 const e = StyleSheet.create({
   cuerpo: { paddingHorizontal: 20, paddingBottom: 28, gap: 18 },
-  titulo: { fontSize: 38, lineHeight: 44, fontFamily: letra.medio, color: color.bosque },
+  titulo: { fontSize: 38, lineHeight: 44, fontFamily: letra.titulo, color: color.bosque },
   subtitulo: { fontSize: 20, lineHeight: 25, fontFamily: letra.medio, color: color.bosque },
   nota: { fontSize: 16, lineHeight: 23, color: color.tenue },
   cuadricula: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  regla: { flexBasis: '46%', flexGrow: 1, minHeight: 116, padding: 16, gap: 12, justifyContent: 'space-between', borderWidth: 1, borderColor: color.linea, backgroundColor: color.hielo },
+  regla: { flexBasis: '46%', flexGrow: 1, minHeight: 116, padding: 16, gap: 12, justifyContent: 'space-between', borderRadius: radio, backgroundColor: color.hielo },
   reglaTexto: { fontSize: 17, lineHeight: 22, fontFamily: letra.medio, color: color.bosque },
-  pie: { paddingHorizontal: 20, paddingTop: 12, backgroundColor: color.papel },
+  pie: { paddingHorizontal: 20, paddingTop: 12, backgroundColor: color.fondo },
 });

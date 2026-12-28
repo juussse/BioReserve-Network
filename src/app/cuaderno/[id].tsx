@@ -46,7 +46,7 @@ export default function Historial() {
 
 const e = StyleSheet.create({
   pagina: { padding: 20, paddingBottom: 40, gap: 16 },
-  titulo: { fontSize: 31, lineHeight: 37, fontFamily: letra.medio, color: color.bosque },
+  titulo: { fontSize: 31, lineHeight: 37, fontFamily: letra.titulo, color: color.bosque },
   nota: { fontSize: 15, lineHeight: 21, color: color.tenue },
   fecha: { fontSize: 17, lineHeight: 23, fontWeight: '600', color: color.tinta },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 16, paddingRight: 4 },

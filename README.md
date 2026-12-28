@@ -1,6 +1,6 @@
 # BioReserve Network
 
-App de la BioReserva Cerro Hermoso (Oaxaca, México) para iOS y Android. Hecha con Expo y React Native.
+App de la BioReserva Cerro Hermoso (Oaxaca, México) para iOS y Android. Hecha con Expo y React Native, con el estilo Material 3 de Google (Roboto, superficies tonales y botones en píldora).
 
 ## Qué hace
 

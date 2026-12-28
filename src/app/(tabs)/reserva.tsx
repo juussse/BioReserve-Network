@@ -9,7 +9,7 @@ import type { Icono } from '../../componentes/ui';
 import { RESERVAS } from '../../contenido/reservas';
 import { IDIOMAS, useIdioma } from '../../idioma/IdiomaContexto';
 import { AIRBNB, REGISTRO_ACTIVO } from '../../lib/config';
-import { color, letra, sombra } from '../../lib/tema';
+import { color, letra, radio } from '../../lib/tema';
 import { useVisita } from '../../visita/VisitaContexto';
 
 type Fila = { icono: Icono; titulo: string; valor?: string; ir: () => void };
@@ -57,10 +57,10 @@ export default function Reserva() {
       </View>
       {grupos.map((g, i) => (
         <View key={i} style={e.lista}>
-          {g.map((f, j) => (
+          {g.map((f) => (
             <Pressable key={f.titulo} accessibilityRole="button" onPress={f.ir} style={({ pressed }) => [e.fila, pressed && { backgroundColor: color.salvia }]}>
-              <Ionicons name={f.icono} size={22} color={color.hoja} />
-              <View style={[e.filaCuerpo, j > 0 && e.separador]}>
+              <Ionicons name={f.icono} size={22} color={color.tenue} />
+              <View style={e.filaCuerpo}>
                 <Text style={e.titulo}>{f.titulo}</Text>
                 {f.valor ? <Text style={e.valor}>{f.valor}</Text> : null}
                 <Ionicons name="chevron-forward" size={17} color={color.tenue} />
@@ -77,11 +77,10 @@ const e = StyleSheet.create({
   pagina: { padding: 16, gap: 20, paddingBottom: 32 },
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 4, paddingBottom: 4 },
   logo: { width: 60, height: 60 },
-  nombre: { fontSize: 22, lineHeight: 27, fontFamily: letra.medio, color: color.bosque },
-  lista: { backgroundColor: color.papel, overflow: 'hidden', ...sombra },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 16 },
-  filaCuerpo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 50, paddingRight: 14 },
-  separador: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.linea },
-  titulo: { flex: 1, fontSize: 17, color: color.tinta },
-  valor: { fontSize: 15, color: color.tenue },
+  nombre: { fontSize: 22, lineHeight: 28, fontFamily: letra.titulo, color: color.bosque },
+  lista: { backgroundColor: color.hielo, borderRadius: radio, overflow: 'hidden', paddingVertical: 4 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingLeft: 16 },
+  filaCuerpo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, paddingRight: 16 },
+  titulo: { flex: 1, fontSize: 16, color: color.tinta },
+  valor: { fontSize: 14, color: color.tenue },
 });

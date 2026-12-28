@@ -219,7 +219,7 @@ function Marcador({ lugar, x, y, k, centro, elegido, onPress }: Posicion & { lug
         {foto
           ? <Image source={foto} contentPosition={especie?.encuadre} contentFit="cover" style={[e.pinFoto, elegido && e.elegido]} />
           : (
-            <View style={[e.pin, { backgroundColor: lugar.tipo === 'peligro' ? '#9A2F22' : color.bosque }, elegido && e.elegido]}>
+            <View style={[e.pin, { backgroundColor: lugar.tipo === 'peligro' ? '#9A2F22' : color.hoja }, elegido && e.elegido]}>
               <Ionicons name={ICONOS_LUGAR[lugar.tipo]} size={19} color={color.papel} />
             </View>
           )}
@@ -232,7 +232,7 @@ function Marcador({ lugar, x, y, k, centro, elegido, onPress }: Posicion & { lug
 export function BotonMapa({ icono, etiqueta, onPress, activo }: { icono: 'add' | 'remove' | 'locate' | 'locate-outline'; etiqueta: string; onPress: () => void; activo?: boolean }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} hitSlop={4} style={({ pressed }) => [e.control, activo && { backgroundColor: color.cielo }, pressed && { opacity: 0.75 }]}>
-      <Ionicons name={icono} size={21} color={color.bosque} />
+      <Ionicons name={icono} size={21} color={color.hoja} />
     </Pressable>
   );
 }
@@ -241,13 +241,13 @@ export function BotonMapa({ icono, etiqueta, onPress, activo }: { icono: 'add' |
 const e = StyleSheet.create({
   marco: { flex: 1, overflow: 'hidden', backgroundColor: '#5B6B57' },
   controles: { position: 'absolute', right: 16, gap: 8 },
-  control: { width: 40, height: 40, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center', ...sombra },
+  control: { width: 44, height: 44, borderRadius: 16, backgroundColor: color.hielo, alignItems: 'center', justifyContent: 'center', ...sombra },
   margen: { position: 'absolute', backgroundColor: 'rgba(28,110,190,0.2)' },
   punto: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#1C6EBE', borderWidth: 3, borderColor: '#FFFFFF', boxShadow: '0px 1px 4px rgba(0,0,0,0.35)' },
   marcador: { position: 'absolute', left: -60, width: 120, alignItems: 'center', gap: 3 },
-  pin: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.papel, boxShadow: '0px 2px 6px rgba(0,0,0,0.3)' },
-  pinFoto: { width: 52, height: 52, borderWidth: 2.5, borderColor: color.papel, boxShadow: '0px 2px 6px rgba(0,0,0,0.3)' },
-  elegido: { borderColor: color.cielo, borderWidth: 3.5 },
+  pin: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.papel, boxShadow: '0px 2px 6px rgba(0,0,0,0.3)' },
+  pinFoto: { width: 52, height: 52, borderRadius: 16, borderWidth: 2.5, borderColor: color.papel, boxShadow: '0px 2px 6px rgba(0,0,0,0.3)' },
+  elegido: { borderColor: color.cielo, borderWidth: 3.5, transform: [{ scale: 1.08 }] },
   rotulo: { paddingHorizontal: 4, fontSize: 13, lineHeight: 17, fontWeight: '700', textAlign: 'center', color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } },
   oceano: { fontSize: 14, letterSpacing: 3, fontWeight: '500', color: 'rgba(255,255,255,0.85)', textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 3 },
 });

@@ -1,31 +1,40 @@
-/** Estilo de bioreservesnetwork.org: colores medidos de la página, esquinas rectas y títulos en Signika. */
+/**
+ * Estilo Material 3 (Google) con los verdes de la reserva: superficies tonales en vez de sombras,
+ * esquinas redondeadas y botones en forma de píldora. Títulos en Roboto.
+ */
 export const color = {
-  /** Verde oscuro del colibrí del logotipo: títulos e íconos importantes. */
-  bosque: '#0A3D2A',
-  /** Verde de la página, un tono más oscuro para que el texto se lea bien. */
-  hoja: '#2F7A5F',
-  /** Borde del botón DONATE. */
-  borde: '#5E9D83',
-  /** Celeste del selector de idioma: botones principales. */
-  cielo: '#8DD8F8',
-  /** Azul hielo de los paneles y tarjetas. */
-  hielo: '#F0FAFF',
-  /** Verde muy claro para lo presionado o elegido. */
-  salvia: '#D3F0E5',
-  /** Fondo menta del blog. */
-  fondo: '#EBFFF8',
+  /** Texto fuerte y títulos (onSurface). */
+  bosque: '#191C1A',
+  /** Verde principal (primary): botones llenos, íconos y enlaces. */
+  hoja: '#1B6B4A',
+  /** Contorno de campos y botones delineados (outline). */
+  borde: '#707971',
+  /** Relleno tonal de lo elegido (secondaryContainer); el texto encima va en `bosque`. */
+  cielo: '#C4EBD3',
+  /** Tarjetas y paneles (surfaceContainer). */
+  hielo: '#EBF0EA',
+  /** Lo presionado. */
+  salvia: '#DCE8DF',
+  /** Fondo de las pantallas (surface). */
+  fondo: '#F6FAF5',
   papel: '#FFFFFF',
-  tinta: '#2D3337',
-  tenue: '#56636A',
-  linea: '#BDC8CA',
-  aviso: '#CADDE6',
+  tinta: '#191C1A',
+  tenue: '#404943',
+  /** Divisores (outlineVariant). */
+  linea: '#D5DED6',
+  aviso: '#D2E6F0',
+  /** Texto sobre el verde principal. */
+  enHoja: '#FFFFFF',
+  /** Avisos de abajo (inverseSurface) y su acción (inversePrimary). */
+  oscuro: '#2E312F',
+  claro: '#8FD8AE',
 };
 
-/** Todas las esquinas son rectas. */
-export const radio = 0;
+/** Esquinas de tarjetas y paneles. Los botones son píldoras (mitad de su alto). */
+export const radio = 16;
 
-/** Sombra ligera de las tarjetas blancas. */
-export const sombra = { boxShadow: '0px 6px 24px rgba(10,61,42,0.08)' } as const;
+/** Elevación ligera, solo para lo que flota sobre el mapa o las fotos. */
+export const sombra = { boxShadow: '0px 1px 3px rgba(0,0,0,0.18), 0px 2px 8px rgba(0,0,0,0.08)' } as const;
 
-/** Signika lleva el grosor en el nombre: no se combina con fontWeight. */
-export const letra = { titulo: 'Signika_700Bold', medio: 'Signika_600SemiBold' };
+/** Roboto lleva el grosor en el nombre: no se combina con fontWeight. */
+export const letra = { titulo: 'Roboto_600SemiBold', medio: 'Roboto_500Medium' };

@@ -39,7 +39,7 @@ export default function Informacion() {
 
 const e = StyleSheet.create({
   cuerpo: { paddingHorizontal: 20, gap: 22 },
-  titulo: { fontSize: 34, lineHeight: 40, fontFamily: letra.medio, color: color.bosque },
+  titulo: { fontSize: 34, lineHeight: 40, fontFamily: letra.titulo, color: color.bosque },
   subtitulo: { fontSize: 20, lineHeight: 25, fontFamily: letra.medio, color: color.bosque },
   texto: { fontSize: 17, lineHeight: 26, color: color.tinta },
 });

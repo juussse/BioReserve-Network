@@ -48,7 +48,7 @@ export function useMensajes(): Valor {
 }
 
 const e = StyleSheet.create({
-  caja: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, backgroundColor: '#0A3D2A', boxShadow: '0px 4px 14px rgba(0,0,0,0.18)' },
+  caja: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 4, backgroundColor: '#2E312F', boxShadow: '0px 3px 10px rgba(0,0,0,0.25)' },
   texto: { flex: 1, fontSize: 15, lineHeight: 20, color: '#FFFFFF' },
-  accion: { fontSize: 15, fontWeight: '700', color: '#8DD8F8' },
+  accion: { fontSize: 15, fontWeight: '600', color: '#8FD8AE' },
 });

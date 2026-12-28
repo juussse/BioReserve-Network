@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BotonBorrar } from '../../componentes/formulario';
 import { Boton } from '../../componentes/ui';
-import { color, letra, sombra } from '../../lib/tema';
+import { color, letra, radio } from '../../lib/tema';
 import { aGeoJson, ICONOS_LUGAR, TIPOS_LUGAR } from '../../mapa/lugares';
 import { PUBLICADOS } from '../../mapa/publicados';
 import { exportar } from '../../registro/exportar';
@@ -59,7 +59,7 @@ const e = StyleSheet.create({
   pagina: { padding: 20, gap: 14, paddingBottom: 40 },
   grupo: { fontSize: 21, fontFamily: letra.medio, color: color.bosque, marginTop: 10 },
   texto: { fontSize: 16, lineHeight: 24, color: color.tinta },
-  lista: { backgroundColor: color.papel, ...sombra },
+  lista: { backgroundColor: color.hielo, borderRadius: radio },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10, minHeight: 60 },
   linea: { borderTopWidth: 1, borderTopColor: color.linea },
   nombre: { fontSize: 17, color: color.tinta },
