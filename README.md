@@ -41,6 +41,15 @@ Cada código contiene `cerrohermoso://cabana/NÚMERO`. Al leerlo se abre la bien
 
 El modelo debe correr en el teléfono. Se conecta en `src/especies/identificador.ts`; mientras valga `null`, la app avisa que todavía no está disponible.
 
+## Huésped o visitante
+
+Después del idioma, la app pregunta si la persona se hospeda o viene de visita. Se puede cambiar en La reserva, en **Mi visita**.
+
+- **Huésped:** abre la cámara para leer el QR de su cabaña, y luego Inicio muestra la tarjeta de esa cabaña.
+- **Visitante:** ve consejos de seguridad, y luego Inicio muestra accesos al mapa, los senderos y las aves.
+
+Leer el QR de una cabaña convierte a cualquiera en huésped. Quien abre la app con ese QR no ve la pregunta.
+
 ## Idiomas
 
 Español, inglés, francés, portugués, italiano, mandarín (chino simplificado) y cantonés (chino tradicional). La app pregunta la primera vez, con el idioma del teléfono ya marcado, y se puede cambiar en Inicio o en La reserva. El blog se muestra como se publica.

@@ -11,6 +11,7 @@ import { FOTOS } from '../../contenido/fotos';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { useBlog } from '../../lib/BlogContexto';
 import { color, radio } from '../../lib/tema';
+import { TarjetasInicio } from '../../visita/TarjetasInicio';
 
 export default function Inicio() {
   const { entradas, cargando, actualizando, actualizar } = useBlog();
@@ -36,6 +37,7 @@ export default function Inicio() {
       </View>
 
       <View style={e.cuerpo}>
+        <TarjetasInicio />
         <View style={e.fila}>
           <Text style={e.encabezado} accessibilityRole="header">{t.inicio.reciente}</Text>
           <Pressable accessibilityRole="button" onPress={() => router.navigate('/blog')} hitSlop={12}>

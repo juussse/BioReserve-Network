@@ -22,7 +22,7 @@ it('cada sección y apartado tiene su texto', () => {
   for (const { codigo } of IDIOMAS) {
     for (const s of GRUPOS.flatMap((g) => g.secciones)) expect(TEXTOS[codigo].secciones[s.id].titulo).toBeTruthy();
     for (const a of APARTADOS) expect(TEXTOS[codigo].apartados[a.id].puntos.length).toBeGreaterThan(0);
-    expect(TEXTOS[codigo].cabana.emergenciaTexto(7)).toMatch(/911.*7/);
+    expect(TEXTOS[codigo].emergencia.texto).toMatch(/911.*Reserva Biológica Cerro Hermoso, Oaxaca/);
   }
 });
 

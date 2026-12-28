@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Aviso, Boton } from '../../componentes/ui';
@@ -10,13 +11,21 @@ import { FOTOS } from '../../contenido/fotos';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { validarCabana } from '../../lib/qr';
 import { color, radio } from '../../lib/tema';
+import { Emergencia } from '../../visita/Emergencia';
+import { useVisita } from '../../visita/VisitaContexto';
 
 export default function Bienvenida() {
   const { numero } = useLocalSearchParams<{ numero: string }>();
   const { bottom } = useSafeAreaInsets();
   const cabana = validarCabana(numero);
   const t = useTextos();
-  const cerrar = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const visita = useVisita();
+  const { ponerCabana } = visita;
+  const nueva = cabana !== null && !visita.cargando && visita.cabana !== cabana;
+  useEffect(() => { if (nueva) ponerCabana(cabana); }, [nueva, cabana, ponerCabana]);
+
+  // Desde la cámara vuelve a Inicio, donde queda la tarjeta de la cabaña.
+  const cerrar = () => { if (router.canGoBack()) router.back(); router.navigate('/'); };
 
   if (cabana === null) {
     return (
@@ -60,15 +69,7 @@ export default function Bienvenida() {
             </View>
           ))}
 
-          <View style={[e.apartado, { borderColor: '#D9917F' }]}>
-            <View style={e.fila}>
-              <Ionicons name="medkit-outline" size={22} color="#B3361F" />
-              <Text style={e.subtitulo} accessibilityRole="header">{t.cabana.emergencia}</Text>
-            </View>
-            <Text style={e.texto}>{t.cabana.emergenciaTexto(cabana)}</Text>
-            <Boton icono="call" texto={t.cabana.llamar} onPress={() => Linking.openURL('tel:911')} />
-            <Aviso icono="time-outline" texto={`${t.porConfirmar} ${t.cabana.emergenciaPendiente}`} />
-          </View>
+          <Emergencia />
         </View>
       </ScrollView>
       <View style={[e.pie, { paddingBottom: 12 + bottom }]}>

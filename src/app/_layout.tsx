@@ -1,5 +1,6 @@
-import { Stack } from 'expo-router';
+import { router, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { RegistroProvider } from '../registro/RegistroContexto';
@@ -8,17 +9,21 @@ import { PrimeraVez } from '../idioma/Selector';
 import { BlogProvider } from '../lib/BlogContexto';
 import { REGISTRO_ACTIVO } from '../lib/config';
 import { color } from '../lib/tema';
+import { PreguntaVisita } from '../visita/Pregunta';
+import { useVisita, VisitaProvider } from '../visita/VisitaContexto';
 
 export default function Raiz() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <IdiomaProvider>
-        <RegistroProvider>
-          <BlogProvider>
-            <StatusBar style="auto" />
-            <Navegacion />
-          </BlogProvider>
-        </RegistroProvider>
+        <VisitaProvider>
+          <RegistroProvider>
+            <BlogProvider>
+              <StatusBar style="auto" />
+              <Navegacion />
+            </BlogProvider>
+          </RegistroProvider>
+        </VisitaProvider>
       </IdiomaProvider>
     </GestureHandlerRootView>
   );
@@ -26,8 +31,23 @@ export default function Raiz() {
 
 function Navegacion() {
   const { t, elegido, cargando } = useIdioma();
-  if (cargando) return null;
+  const visita = useVisita();
+  const ruta = usePathname();
+  const [destino, setDestino] = useState<'/camara' | '/seguridad' | null>(null);
+  // Quien abre la app con el QR de su cabaña ya dijo que se hospeda.
+  const preguntar = visita.tipo === null && !ruta.startsWith('/cabana/');
+  const listo = !cargando && !visita.cargando && elegido && !preguntar;
+
+  useEffect(() => {
+    if (!listo || !destino) return;
+    // Espera a que la navegación esté montada después de la pregunta.
+    const reloj = setTimeout(() => { router.navigate(destino); setDestino(null); }, 0);
+    return () => clearTimeout(reloj);
+  }, [listo, destino]);
+
+  if (cargando || visita.cargando) return null;
   if (!elegido) return <PrimeraVez />;
+  if (preguntar) return <PreguntaVisita onElegir={(x) => { setDestino(x === 'huesped' ? '/camara' : '/seguridad'); visita.elegirTipo(x); }} />;
   return (
     <Stack
       screenOptions={{
@@ -45,6 +65,8 @@ function Navegacion() {
       <Stack.Screen name="cabana/[numero]" options={{ title: t.cabana.pantalla, presentation: 'modal' }} />
       <Stack.Screen name="donar" options={{ title: t.donar.boton }} />
       <Stack.Screen name="idioma" options={{ title: t.idioma.cambiar }} />
+      <Stack.Screen name="visita" options={{ title: t.visita.cambiar }} />
+      <Stack.Screen name="seguridad" options={{ title: t.grupos.seguridad, presentation: 'modal' }} />
     </Stack>
   );
 }

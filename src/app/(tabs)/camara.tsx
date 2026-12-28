@@ -8,9 +8,12 @@ import { Aviso, Boton } from '../../componentes/ui';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { leerCabana } from '../../lib/qr';
 import { color, radio } from '../../lib/tema';
+import { useVisita } from '../../visita/VisitaContexto';
 
 export default function Camara() {
   const t = useTextos();
+  const { tipo, cabana: miCabana } = useVisita();
+  const sinCabana = tipo === 'huesped' && miCabana === null;
   const [permiso, pedirPermiso] = useCameraPermissions();
   const [visible, setVisible] = useState(false);
   const [foto, setFoto] = useState<string | null>(null);
@@ -35,6 +38,7 @@ export default function Camara() {
         {permiso.canAskAgain
           ? <Boton icono="camera" texto={t.camara.permitir} onPress={pedirPermiso} />
           : <Boton icono="settings-outline" texto={t.camara.ajustes} onPress={() => Linking.openSettings()} />}
+        {sinCabana ? <Despues texto={t.visita.despues} /> : null}
       </ScrollView>
     );
   }
@@ -88,19 +92,30 @@ export default function Camara() {
         <Pressable accessibilityRole="button" accessibilityLabel={t.camara.tomar} disabled={ocupada} onPress={tomar} style={({ pressed }) => [e.disparador, (pressed || ocupada) && { opacity: 0.6 }]}>
           <View style={e.centro} />
         </Pressable>
+        {sinCabana ? <Despues claro texto={t.visita.despues} /> : null}
       </View>
     </View>
   );
 }
 
+function Despues({ texto, claro }: { texto: string; claro?: boolean }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={() => router.navigate('/')} style={[e.despues, claro && { backgroundColor: 'rgba(12,30,22,0.82)' }]}>
+      <Text style={[e.despuesTexto, claro && { color: '#FFFFFF' }]}>{texto}</Text>
+    </Pressable>
+  );
+}
+
 const e = StyleSheet.create({
+  despues: { minHeight: 46, borderRadius: 23, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },
+  despuesTexto: { fontSize: 16, fontWeight: '700', color: color.bosque },
   negro: { flex: 1, backgroundColor: '#0B0F0D' },
   permiso: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 16 },
   titulo: { fontSize: 24, lineHeight: 30, fontWeight: '800', color: color.bosque },
   texto: { fontSize: 17, lineHeight: 25, color: color.tinta },
   arriba: { position: 'absolute', top: 16, left: 16, right: 16 },
   ayuda: { padding: 14, borderRadius: radio, overflow: 'hidden', backgroundColor: 'rgba(12,30,22,0.82)', color: '#FFFFFF', fontSize: 16, lineHeight: 22, textAlign: 'center' },
-  abajo: { position: 'absolute', bottom: 28, left: 0, right: 0, alignItems: 'center' },
+  abajo: { position: 'absolute', bottom: 24, left: 0, right: 0, alignItems: 'center', gap: 16 },
   disparador: { width: 78, height: 78, borderRadius: 39, borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.25)' },
   centro: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#FFFFFF' },
   foto: { width: '100%', aspectRatio: 1 },

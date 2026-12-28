@@ -30,11 +30,18 @@ export default function Reserva() {
           </View>
         </View>
       ))}
-      <Pressable accessibilityRole="button" onPress={() => router.push('/idioma')} style={[e.lista, e.fila]}>
-        <Ionicons name="globe-outline" size={22} color={color.hoja} />
-        <Text style={e.titulo}>{t.idioma.cambiar}</Text>
-        <Ionicons name="chevron-forward" size={18} color={color.tenue} />
-      </Pressable>
+      <View style={e.lista}>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/visita')} style={e.fila}>
+          <Ionicons name="person-outline" size={22} color={color.hoja} />
+          <Text style={e.titulo}>{t.visita.cambiar}</Text>
+          <Ionicons name="chevron-forward" size={18} color={color.tenue} />
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/idioma')} style={[e.fila, e.separador]}>
+          <Ionicons name="globe-outline" size={22} color={color.hoja} />
+          <Text style={e.titulo}>{t.idioma.cambiar}</Text>
+          <Ionicons name="chevron-forward" size={18} color={color.tenue} />
+        </Pressable>
+      </View>
       <Boton tipo="donar" icono="heart" texto={t.donar.boton} onPress={() => router.push('/donar')} />
       {REGISTRO_ACTIVO ? <Boton icono="walk" texto="Registrar rutas" onPress={() => router.push('/registro')} /> : null}
     </ScrollView>
