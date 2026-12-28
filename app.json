@@ -12,7 +12,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "org.bioreservesnetwork.cerrohermoso",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true,
+        "CFBundleDevelopmentRegion": "es"
       }
     },
     "android": {
@@ -43,14 +45,28 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Muestra dónde estás en el mapa de la reserva y graba rutas cuando el personal lo pide.",
+          "locationWhenInUsePermission": "Muestra dónde estás en el mapa de la reserva.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
           "motionUsagePermission": false,
           "locationFullAccuracyPermission": false
         }
       ],
-      "expo-sharing"
-    ]
+      "expo-sharing",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Lee el código QR de tu cabaña y toma fotos de plantas y animales.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
+    ],
+    "locales": {
+      "es": "./idiomas/es.json",
+      "en": "./idiomas/en.json",
+      "fr": "./idiomas/fr.json",
+      "pt": "./idiomas/pt.json"
+    }
   }
 }

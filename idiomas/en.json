@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Scans your cabin's QR code and takes photos of plants and animals.",
+    "NSLocationWhenInUseUsageDescription": "Shows where you are on the reserve map."
+  }
+}

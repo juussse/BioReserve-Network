@@ -5,18 +5,21 @@ import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Aviso, Boton } from '../../componentes/ui';
 import { FOTOS } from '../../contenido/fotos';
 import { buscarSeccion } from '../../contenido/secciones';
+import { useTextos } from '../../idioma/IdiomaContexto';
 import { color } from '../../lib/tema';
 
 export default function PantallaSeccion() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const s = buscarSeccion(id);
-  if (!s) return <Text style={[e.texto, { padding: 24 }]}>No encontramos esta sección.</Text>;
-  const foto = s.foto ? FOTOS[s.foto] : null;
+  const t = useTextos();
+  const base = buscarSeccion(id);
+  if (!base) return <Text style={[e.texto, { padding: 24 }]}>{t.seccionNoExiste}</Text>;
+  const s = t.secciones[base.id];
+  const { foto, url } = base;
 
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
       <Stack.Screen options={{ title: s.titulo }} />
-      {foto ? <Image source={foto.fuente} accessibilityLabel={foto.alt} style={e.foto} contentFit="cover" /> : null}
+      {foto ? <Image source={FOTOS[foto]} accessibilityLabel={t.fotos[foto]} style={e.foto} contentFit="cover" /> : null}
       <View style={e.cuerpo}>
         {s.parrafos?.map((p) => <Text key={p} style={e.texto}>{p}</Text>)}
         {s.puntos?.map((p) => (
@@ -25,8 +28,8 @@ export default function PantallaSeccion() {
             <Text style={[e.texto, { flex: 1 }]}>{p}</Text>
           </View>
         ))}
-        {s.accion ? <Boton texto={s.accion.texto} icono="call" onPress={() => Linking.openURL(s.accion!.url)} /> : null}
-        {s.pendiente ? <Aviso icono="time-outline" texto={`Por confirmar con la reserva: ${s.pendiente}`} /> : null}
+        {s.accion && url ? <Boton texto={s.accion} icono="call" onPress={() => Linking.openURL(url)} /> : null}
+        {s.pendiente ? <Aviso icono="time-outline" texto={`${t.porConfirmar} ${s.pendiente}`} /> : null}
       </View>
     </ScrollView>
   );

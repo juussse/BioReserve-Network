@@ -4,15 +4,17 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '../../componentes/ui';
 import { GRUPOS } from '../../contenido/secciones';
+import { useTextos } from '../../idioma/IdiomaContexto';
 import { REGISTRO_ACTIVO } from '../../lib/config';
 import { color, radio } from '../../lib/tema';
 
 export default function Reserva() {
+  const t = useTextos();
   return (
     <ScrollView contentContainerStyle={e.pagina}>
       {GRUPOS.map((g) => (
-        <View key={g.titulo} style={{ gap: 10 }}>
-          <Text style={e.grupo} accessibilityRole="header">{g.titulo}</Text>
+        <View key={g.id} style={{ gap: 10 }}>
+          <Text style={e.grupo} accessibilityRole="header">{t.grupos[g.id]}</Text>
           <View style={e.lista}>
             {g.secciones.map((s, i) => (
               <Pressable
@@ -21,14 +23,19 @@ export default function Reserva() {
                 onPress={() => router.push({ pathname: '/seccion/[id]', params: { id: s.id } })}
                 style={({ pressed }) => [e.fila, i > 0 && e.separador, pressed && { backgroundColor: color.salvia }]}>
                 <Ionicons name={`${s.icono}-outline`} size={22} color={color.hoja} />
-                <Text style={e.titulo}>{s.titulo}</Text>
+                <Text style={e.titulo}>{t.secciones[s.id].titulo}</Text>
                 <Ionicons name="chevron-forward" size={18} color={color.tenue} />
               </Pressable>
             ))}
           </View>
         </View>
       ))}
-      <Boton tipo="donar" icono="heart" texto="Donar" onPress={() => router.push('/donar')} />
+      <Pressable accessibilityRole="button" onPress={() => router.push('/idioma')} style={[e.lista, e.fila]}>
+        <Ionicons name="globe-outline" size={22} color={color.hoja} />
+        <Text style={e.titulo}>{t.idioma.cambiar}</Text>
+        <Ionicons name="chevron-forward" size={18} color={color.tenue} />
+      </Pressable>
+      <Boton tipo="donar" icono="heart" texto={t.donar.boton} onPress={() => router.push('/donar')} />
       {REGISTRO_ACTIVO ? <Boton icono="walk" texto="Registrar rutas" onPress={() => router.push('/registro')} /> : null}
     </ScrollView>
   );

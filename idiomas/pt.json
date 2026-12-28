@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Lê o código QR da sua cabana e tira fotos de plantas e animais.",
+    "NSLocationWhenInUseUsageDescription": "Mostra onde você está no mapa da reserva."
+  }
+}

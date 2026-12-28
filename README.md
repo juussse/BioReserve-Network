@@ -6,6 +6,7 @@ App de la Reserva Biológica Cerro Hermoso (Oaxaca, México) para iOS y Android.
 
 - **Inicio y Blog:** lee las entradas de [bioreservesnetwork.org](https://www.bioreservesnetwork.org/blog) y las guarda en el teléfono.
 - **Mapa:** muestra caminos, senderos y la posición con GPS. Funciona sin internet.
+- **Cámara:** lee el QR de cada cabaña y toma fotos para reconocer especies. El modelo aún no está incluido.
 - **La reserva:** información y seguridad, incluidas en la app.
 - **Donar:** abre PayPal en el navegador.
 - **Registrar rutas:** herramienta interna para grabar senderos y marcar lugares. No aparece en la versión para las tiendas.
@@ -32,6 +33,20 @@ El archivo también se abre en Google Earth.
 
 El perfil `production` de `eas.json` apaga esta herramienta con `EXPO_PUBLIC_REGISTRO=no`. El perfil `prueba` la conserva. Quien compile de otra forma debe definir esa variable.
 
+## Códigos QR de las cabañas
+
+Cada código contiene `cerrohermoso://cabana/NÚMERO`. Al leerlo se abre la bienvenida, sin internet. También funciona desde la cámara normal del teléfono si la app está instalada. Los textos están en `src/idioma/` y el número máximo de cabañas en `src/contenido/bienvenida.ts`.
+
+## Reconocimiento de especies
+
+El modelo debe correr en el teléfono. Se conecta en `src/especies/identificador.ts`; mientras valga `null`, la app avisa que todavía no está disponible.
+
+## Idiomas
+
+Español, inglés, francés y portugués. La app pregunta la primera vez, con el idioma del teléfono ya marcado, y se puede cambiar en Inicio o en La reserva. El blog se muestra como se publica.
+
+Para agregar otro, copia `src/idioma/en.ts`, tradúcelo y regístralo en `IdiomaContexto.tsx` y en `idiomas/`. Si falta un texto, `npm run tipos` lo señala.
+
 ## Mapa base
 
 `src/contenido/mapaBase.json` tiene las líneas con latitud y longitud, y `docs/mapa-base.svg` es el mismo mapa como dibujo.
@@ -56,7 +71,8 @@ Escanea el código QR con el teléfono. En la versión web, el blog no carga por
 
 | Qué | Dónde |
 | --- | --- |
-| Textos de la reserva | `src/contenido/secciones.ts` |
+| Textos, uno por idioma | `src/idioma/` |
+| Orden e íconos de la información | `src/contenido/secciones.ts` |
 | Dirección del blog y de PayPal | `src/lib/config.ts` |
 | Senderos y lugares | `src/contenido/recorridos.json` |
 | Colores | `src/lib/tema.ts` |

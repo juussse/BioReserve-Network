@@ -3,16 +3,18 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useRegistro } from '../../registro/RegistroContexto';
+import { useTextos } from '../../idioma/IdiomaContexto';
 import { REGISTRO_ACTIVO } from '../../lib/config';
 import { color, radio } from '../../lib/tema';
 import { distancia, textoDistancia } from '../../mapa/geo';
 import { BotonMapa, type MandoMapa, MapaReserva } from '../../mapa/MapaReserva';
 import { PUBLICADOS } from '../../mapa/publicados';
-import { DIFICULTADES, type Ruta } from '../../mapa/recorridos';
+import type { Ruta } from '../../mapa/recorridos';
 import { useUbicacion } from '../../mapa/useUbicacion';
 
 export default function Mapa() {
   const { datos } = useRegistro();
+  const t = useTextos();
   const { ubicacion, estado, activar } = useUbicacion();
   const [elegida, setElegida] = useState<string | null>(null);
   const mapa = useRef<MandoMapa>(null);
@@ -29,15 +31,15 @@ export default function Mapa() {
     if (r && id !== elegida) mapa.current?.encuadrar(r.tramos);
   };
 
-  const mensaje = estado === 'negado' ? 'Activa el permiso de ubicación en los ajustes del teléfono para ver dónde estás.'
-    : estado === 'error' ? 'No hay señal GPS. Intenta en un lugar despejado.'
-      : estado === 'buscando' ? 'Buscando tu ubicación…'
-        : listo && !dentro ? `Estás a ${textoDistancia(lejos)} de la reserva.` : null;
+  const mensaje = estado === 'negado' ? t.mapa.negado
+    : estado === 'error' ? t.mapa.error
+      : estado === 'buscando' ? t.mapa.buscando
+        : listo && !dentro ? t.mapa.lejos(textoDistancia(lejos)) : null;
 
   return (
     <View style={{ flex: 1 }}>
       <MapaReserva mando={mapa} rutas={PUBLICADOS.rutas} lugares={PUBLICADOS.lugares} borradores={REGISTRO_ACTIVO ? datos : undefined} ubicacion={dentro ? ubicacion : null} elegida={elegida} onElegir={elegir}>
-        <BotonMapa icono={listo ? 'locate' : 'locate-outline'} etiqueta="Ver dónde estoy" activo={listo && dentro} onPress={() => (listo && ubicacion && dentro ? mapa.current?.centrar(ubicacion.punto) : activar())} />
+        <BotonMapa icono={listo ? 'locate' : 'locate-outline'} etiqueta={t.mapa.ver} activo={listo && dentro} onPress={() => (listo && ubicacion && dentro ? mapa.current?.centrar(ubicacion.punto) : activar())} />
       </MapaReserva>
       {mensaje ? <Text style={e.mensaje} accessibilityLiveRegion="polite">{mensaje}</Text> : null}
       <View style={e.pie}>
@@ -45,10 +47,10 @@ export default function Mapa() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={e.rutas}>
             {rutas.map((r) => <Tarjeta key={r.id} ruta={r} activa={r.id === elegida} borrador={!PUBLICADOS.rutas.includes(r)} onPress={() => elegir(r.id)} />)}
           </ScrollView>
-        ) : <Text style={e.vacio}>Los senderos aparecerán aquí cuando la reserva los registre.</Text>}
+        ) : <Text style={e.vacio}>{t.mapa.sinRutas}</Text>}
         <View style={e.fuentes}>
           <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openBrowserAsync('https://www.openstreetmap.org/copyright')}><Text style={e.fuente}>© OpenStreetMap</Text></Pressable>
-          <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openBrowserAsync('https://s2maps.eu')}><Text style={e.fuente}>Sentinel-2 cloudless by EOX (Copernicus 2016 y 2017)</Text></Pressable>
+          <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openBrowserAsync('https://s2maps.eu')}><Text style={e.fuente}>Sentinel-2 cloudless by EOX (Copernicus 2016, 2017)</Text></Pressable>
         </View>
       </View>
     </View>
@@ -58,10 +60,11 @@ export default function Mapa() {
 const PUNTO_RESERVA: [number, number] = [-97.51, 15.967];
 
 function Tarjeta({ ruta, activa, borrador, onPress }: { ruta: Ruta; activa: boolean; borrador: boolean; onPress: () => void }) {
+  const t = useTextos();
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: activa }} onPress={onPress} style={[e.tarjeta, activa && { borderColor: '#D9480F', borderWidth: 2, padding: 11 }]}>
       <Text style={e.nombre} numberOfLines={1}>{ruta.nombre}</Text>
-      <Text style={e.detalle}>{textoDistancia(ruta.metros)}, {DIFICULTADES[ruta.dificultad].toLowerCase()}{borrador ? ', sin publicar' : ''}</Text>
+      <Text style={e.detalle}>{textoDistancia(ruta.metros)}, {t.mapa.dificultad[ruta.dificultad]}{borrador ? ', sin publicar' : ''}</Text>
       {activa && ruta.notas ? <Text style={e.detalle}>{ruta.notas}</Text> : null}
     </Pressable>
   );

@@ -3,24 +3,23 @@ import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Aviso, Boton } from '../componentes/ui';
 import { FOTOS } from '../contenido/fotos';
+import { useTextos } from '../idioma/IdiomaContexto';
 import { useBlog } from '../lib/BlogContexto';
 import { DONAR } from '../lib/config';
 import { color } from '../lib/tema';
 
 export default function Donar() {
   const { conectado } = useBlog();
+  const t = useTextos();
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-      <Image source={FOTOS.coaties.fuente} accessibilityLabel={FOTOS.coaties.alt} style={{ height: 240 }} contentFit="cover" />
+      <Image source={FOTOS.coaties} accessibilityLabel={t.fotos.coaties} style={{ height: 240 }} contentFit="cover" />
       <View style={e.cuerpo}>
-        <Text style={e.titulo} accessibilityRole="header">Ayuda a cuidar la reserva</Text>
-        <Text style={e.texto}>
-          El donativo llega a BioReserves Network, la organización sin fines de lucro de la Reserva Biológica Cerro Hermoso. Apoya la
-          restauración de hábitats, la educación, la investigación y las campañas de esterilización.
-        </Text>
-        {conectado ? null : <Aviso icono="cloud-offline-outline" texto="Necesitas internet para donar. Vuelve aquí cuando tengas señal." />}
-        <Boton tipo="donar" icono="heart" texto="Donar con PayPal" onPress={() => Linking.openURL(DONAR)} />
-        <Text style={e.nota}>PayPal se abre en tu navegador. La app no ve ni guarda tus datos de pago.</Text>
+        <Text style={e.titulo} accessibilityRole="header">{t.donar.titulo}</Text>
+        <Text style={e.texto}>{t.donar.texto}</Text>
+        {conectado ? null : <Aviso icono="cloud-offline-outline" texto={t.donar.sinRed} />}
+        <Boton tipo="donar" icono="heart" texto={t.donar.paypal} onPress={() => Linking.openURL(DONAR)} />
+        <Text style={e.nota}>{t.donar.nota}</Text>
       </View>
     </ScrollView>
   );

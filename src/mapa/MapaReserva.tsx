@@ -7,6 +7,7 @@ import Svg, { Circle, G, Path, Text as TextoSvg } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import base from '../contenido/mapaBase.json';
+import { useTextos } from '../idioma/IdiomaContexto';
 import { color } from '../lib/tema';
 import { camino, proyectar, type Punto, UNIDADES_POR_METRO } from './geo';
 import type { Lugar, Ruta } from './recorridos';
@@ -37,6 +38,7 @@ const OCEANO = proyectar([-97.5128, 15.9634]);
 const ROTULO_CARRETERA = proyectar([-97.5071, 15.96705]);
 
 const Fondo = memo(function Fondo({ k }: { k: number }) {
+  const { mapa } = useTextos();
   return (
     <>
       <Path d={FONDO.vegetacion} fill="#A9C79A" fillRule="evenodd" />
@@ -46,8 +48,8 @@ const Fondo = memo(function Fondo({ k }: { k: number }) {
       <Path d={FONDO.carretera} stroke="#B9AD93" strokeWidth={9 / k} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <Path d={FONDO.caminos} stroke="#FFFFFF" strokeWidth={3.5 / k} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <Path d={FONDO.carretera} stroke="#FFFFFF" strokeWidth={6.5 / k} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <TextoSvg fontFamily={LETRA} x={OCEANO.x} y={OCEANO.y} fontSize={15 / k} fill="#24566B" textAnchor="middle" letterSpacing={2 / k}>Océano Pacífico</TextoSvg>
-      {k > 0.55 ? <TextoSvg fontFamily={LETRA} x={ROTULO_CARRETERA.x} y={ROTULO_CARRETERA.y} fontSize={12 / k} fill={color.tenue} textAnchor="middle" rotation={17.5} originX={ROTULO_CARRETERA.x} originY={ROTULO_CARRETERA.y - 12 / k}>Carretera</TextoSvg> : null}
+      <TextoSvg fontFamily={LETRA} x={OCEANO.x} y={OCEANO.y} fontSize={15 / k} fill="#24566B" textAnchor="middle" letterSpacing={2 / k}>{mapa.oceano}</TextoSvg>
+      {k > 0.55 ? <TextoSvg fontFamily={LETRA} x={ROTULO_CARRETERA.x} y={ROTULO_CARRETERA.y} fontSize={12 / k} fill={color.tenue} textAnchor="middle" rotation={17.5} originX={ROTULO_CARRETERA.x} originY={ROTULO_CARRETERA.y - 12 / k}>{mapa.carretera}</TextoSvg> : null}
     </>
   );
 });
@@ -63,6 +65,7 @@ type Props = {
 const COLOR_LUGAR = (l: Lugar) => (l.tipo === 'peligro' ? '#C2412D' : color.bosque);
 
 export function MapaReserva({ rutas = [], lugares = [], borradores, enCurso, ubicacion, elegida, onElegir, mando, children, zoomInicial }: Props) {
+  const t = useTextos();
   const [marco, setMarco] = useState({ ancho: 0, alto: 0 });
   const [dibujo, setDibujo] = useState<Vista>({ ...CENTRO, k: zoomInicial ?? 0.62 });
   const x = useSharedValue(dibujo.x);
@@ -142,7 +145,7 @@ export function MapaReserva({ rutas = [], lugares = [], borradores, enCurso, ubi
         <View style={StyleSheet.absoluteFill} collapsable={false}>
           {marco.ancho ? (
             <Animated.View style={[{ position: 'absolute', left: (marco.ancho - w) / 2, top: (marco.alto - h) / 2, width: w, height: h }, estiloMapa]}>
-              <Svg width={w} height={h} viewBox={`${dibujo.x - w / 2 / z} ${dibujo.y - h / 2 / z} ${w / z} ${h / z}`} accessibilityLabel="Mapa de la reserva con caminos, vegetación, playa y mar">
+              <Svg width={w} height={h} viewBox={`${dibujo.x - w / 2 / z} ${dibujo.y - h / 2 / z} ${w / z} ${h / z}`} accessibilityLabel={t.mapa.descripcion}>
                 <Fondo k={z} />
                 {lineas.map((l) => {
                   const activa = l.id === elegida;
@@ -168,7 +171,7 @@ export function MapaReserva({ rutas = [], lugares = [], borradores, enCurso, ubi
             </Animated.View>
           ) : null}
           {aqui ? (
-            <Animated.View pointerEvents="none" accessibilityLabel="Estás aquí" style={[{ position: 'absolute', left: marco.ancho / 2, top: marco.alto / 2 }, estiloPunto]}>
+            <Animated.View pointerEvents="none" accessibilityLabel={t.mapa.aqui} style={[{ position: 'absolute', left: marco.ancho / 2, top: marco.alto / 2 }, estiloPunto]}>
               <Animated.View style={[e.margen, estiloMargen]} />
               <View style={e.punto} />
             </Animated.View>
@@ -177,8 +180,8 @@ export function MapaReserva({ rutas = [], lugares = [], borradores, enCurso, ubi
       </GestureDetector>
       <View style={e.controles} pointerEvents="box-none">
         {children}
-        <BotonMapa icono="add" etiqueta="Acercar" onPress={() => mover({ x: x.get(), y: y.get(), k: k.get() * 1.7 })} />
-        <BotonMapa icono="remove" etiqueta="Alejar" onPress={() => mover({ x: x.get(), y: y.get(), k: k.get() / 1.7 })} />
+        <BotonMapa icono="add" etiqueta={t.mapa.acercar} onPress={() => mover({ x: x.get(), y: y.get(), k: k.get() * 1.7 })} />
+        <BotonMapa icono="remove" etiqueta={t.mapa.alejar} onPress={() => mover({ x: x.get(), y: y.get(), k: k.get() / 1.7 })} />
       </View>
     </View>
   );

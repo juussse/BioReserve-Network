@@ -1,3 +1,5 @@
+import type { Textos } from '../idioma/es';
+
 const NOMBRES: Record<string, string> = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', mdash: '—', ndash: '–',
   rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', bull: '•', copy: '©',
@@ -27,19 +29,15 @@ export function limpiar(html: string): string {
     .trim();
 }
 
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-
-export function fechaLarga(iso: string): string {
+export function fechaLarga(iso: string, t: Textos): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(t.local, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-export function haceCuanto(iso: string, ahora = Date.now()): string {
+export function haceCuanto(iso: string, t: Textos, ahora = Date.now()): string {
   const min = Math.floor((ahora - new Date(iso).getTime()) / 60000);
-  if (min < 1) return 'hace un momento';
-  if (min < 60) return `hace ${min} min`;
+  if (min < 1) return t.hace.momento;
+  if (min < 60) return t.hace.min(min);
   const h = Math.floor(min / 60);
-  if (h < 24) return `hace ${h} h`;
-  const dias = Math.floor(h / 24);
-  return dias === 1 ? 'hace 1 día' : `hace ${dias} días`;
+  return h < 24 ? t.hace.horas(h) : t.hace.dias(Math.floor(h / 24));
 }

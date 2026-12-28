@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Icono } from '../../componentes/ui';
+import { useTextos } from '../../idioma/IdiomaContexto';
 import { color } from '../../lib/tema';
 
 const icono = (activo: Icono, inactivo: Icono) =>
@@ -12,6 +13,7 @@ const icono = (activo: Icono, inactivo: Icono) =>
 
 export default function Pestanas() {
   const { bottom } = useSafeAreaInsets();
+  const { pestanas } = useTextos();
   return (
     <Tabs
       screenOptions={{
@@ -25,10 +27,11 @@ export default function Pestanas() {
         headerShadowVisible: false,
         sceneStyle: { backgroundColor: color.fondo },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Inicio', headerShown: false, tabBarIcon: icono('home', 'home-outline') }} />
-      <Tabs.Screen name="blog" options={{ title: 'Blog', tabBarIcon: icono('newspaper', 'newspaper-outline') }} />
-      <Tabs.Screen name="mapa" options={{ title: 'Mapa', tabBarIcon: icono('map', 'map-outline') }} />
-      <Tabs.Screen name="reserva" options={{ title: 'La reserva', tabBarIcon: icono('leaf', 'leaf-outline') }} />
+      <Tabs.Screen name="index" options={{ title: pestanas.inicio, headerShown: false, tabBarIcon: icono('home', 'home-outline') }} />
+      <Tabs.Screen name="blog" options={{ title: pestanas.blog, tabBarIcon: icono('newspaper', 'newspaper-outline') }} />
+      <Tabs.Screen name="camara" options={{ title: pestanas.camara, tabBarIcon: icono('camera', 'camera-outline') }} />
+      <Tabs.Screen name="mapa" options={{ title: pestanas.mapa, tabBarIcon: icono('map', 'map-outline') }} />
+      <Tabs.Screen name="reserva" options={{ title: pestanas.reserva, tabBarIcon: icono('leaf', 'leaf-outline') }} />
     </Tabs>
   );
 }

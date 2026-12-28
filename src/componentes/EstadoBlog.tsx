@@ -1,3 +1,4 @@
+import { useTextos } from '../idioma/IdiomaContexto';
 import { useBlog } from '../lib/BlogContexto';
 import { haceCuanto } from '../lib/texto';
 import { Aviso } from './ui';
@@ -5,6 +6,7 @@ import { Aviso } from './ui';
 /** Explica por qué el blog puede no estar al día. No muestra nada si todo está bien. */
 export function EstadoBlog() {
   const { entradas, actualizado, conectado, fallo, actualizando, cargando, actualizar } = useBlog();
+  const t = useTextos();
   if (cargando || actualizando) return null;
 
   if (!conectado) {
@@ -12,8 +14,8 @@ export function EstadoBlog() {
       <Aviso
         icono="cloud-offline-outline"
         texto={entradas.length && actualizado
-          ? `Sin conexión. Lees la copia guardada ${haceCuanto(actualizado)}; se actualizará al volver la señal.`
-          : 'Sin conexión. El blog se guardará aquí la primera vez que tengas internet.'}
+          ? t.blog.copia(haceCuanto(actualizado, t))
+          : t.blog.vacio}
       />
     );
   }
@@ -21,8 +23,8 @@ export function EstadoBlog() {
   return (
     <Aviso
       icono="refresh"
-      texto={entradas.length ? 'No se pudo actualizar el blog. Lees la copia guardada.' : 'No se pudo cargar el blog.'}
-      accion={{ texto: 'Reintentar', onPress: actualizar }}
+      texto={entradas.length ? t.blog.fallaCopia : t.blog.falla}
+      accion={{ texto: t.blog.reintentar, onPress: actualizar }}
     />
   );
 }

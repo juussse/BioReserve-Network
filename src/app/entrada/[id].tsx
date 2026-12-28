@@ -4,6 +4,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 
 import { FotoBlog } from '../../componentes/FotoBlog';
 import { Boton } from '../../componentes/ui';
+import { useTextos } from '../../idioma/IdiomaContexto';
 import { useBlog } from '../../lib/BlogContexto';
 import { color } from '../../lib/tema';
 import { fechaLarga } from '../../lib/texto';
@@ -11,19 +12,20 @@ import { fechaLarga } from '../../lib/texto';
 export default function PantallaEntrada() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { entradas, cargando, conectado } = useBlog();
+  const t = useTextos();
   const entrada = entradas.find((x) => x.id === id);
 
   if (!entrada) {
     return cargando
       ? <ActivityIndicator color={color.hoja} style={{ flex: 1 }} />
-      : <Text style={[e.texto, { padding: 24 }]}>Esta entrada ya no está en el blog.</Text>;
+      : <Text style={[e.texto, { padding: 24 }]}>{t.blog.noExiste}</Text>;
   }
 
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
       <FotoBlog url={entrada.imagen} style={e.foto} ajuste="contain" />
       <View style={e.cuerpo}>
-        <Text style={e.fecha}>{fechaLarga(entrada.fecha)}</Text>
+        <Text style={e.fecha}>{fechaLarga(entrada.fecha, t)}</Text>
         <Text style={e.titulo} accessibilityRole="header" selectable>{entrada.titulo}</Text>
         {entrada.cuerpo
           ? entrada.cuerpo.map((b, i) => (
@@ -33,8 +35,8 @@ export default function PantallaEntrada() {
             ))
           : <Text style={e.texto} selectable>{entrada.resumen}</Text>}
         {conectado
-          ? <Boton texto="Ver en la página" icono="open-outline" onPress={() => openBrowserAsync(entrada.enlace)} />
-          : <Text style={e.fecha}>Los videos y enlaces de la entrada necesitan conexión.</Text>}
+          ? <Boton texto={t.blog.pagina} icono="open-outline" onPress={() => openBrowserAsync(entrada.enlace)} />
+          : <Text style={e.fecha}>{t.blog.enlaces}</Text>}
       </View>
     </ScrollView>
   );
