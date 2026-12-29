@@ -2,6 +2,7 @@ import { Roboto_500Medium } from '@expo-google-fonts/roboto/500Medium';
 import { Roboto_600SemiBold } from '@expo-google-fonts/roboto/600SemiBold';
 import { useFonts } from 'expo-font';
 import { router, Stack, usePathname } from 'expo-router';
+import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { BackHandler, Platform, View } from 'react-native';
@@ -35,6 +36,8 @@ export default function Raiz() {
                 <BlogProvider>
                   <MensajesProvider>
                     <StatusBar style="dark" />
+                    {/* Oculta la barra de botones de Android; aparece al deslizar desde abajo. */}
+                    <NavigationBar hidden />
                     <Navegacion />
                   </MensajesProvider>
                 </BlogProvider>
