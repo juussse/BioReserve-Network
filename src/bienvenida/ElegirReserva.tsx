@@ -13,7 +13,7 @@ export function ElegirReserva({ onElegir }: { onElegir: (id: string) => void }) 
   const t = useTextos();
   const { top, bottom } = useSafeAreaInsets();
   return (
-    <ScrollView style={{ backgroundColor: color.fondo }} contentContainerStyle={[e.pagina, { paddingTop: top + 40, paddingBottom: bottom + 24 }]}>
+    <ScrollView style={{ backgroundColor: color.fondo }} contentContainerStyle={[e.pagina, { paddingTop: top + 64, paddingBottom: bottom + 24 }]}>
       <Text style={e.titulo} accessibilityRole="header">{t.reservas.titulo}</Text>
       {RESERVAS.map((r, i) => (
         <Tocable key={r.id} entering={entrada(i + 1)} accessibilityRole="button" accessibilityLabel={`${t.inicio.sobre} ${r.nombre}, ${r.lugar}`} onPress={() => onElegir(r.id)} style={e.tarjeta}>

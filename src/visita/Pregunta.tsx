@@ -36,7 +36,7 @@ export function PreguntaVisita({ onElegir }: { onElegir: (t: Tipo) => void }) {
   const { visita: t } = useTextos();
   const { top, bottom } = useSafeAreaInsets();
   return (
-    <ScrollView style={{ backgroundColor: color.fondo }} contentContainerStyle={[e.pagina, { paddingTop: top + 32, paddingBottom: bottom + 24 }]}>
+    <ScrollView style={{ backgroundColor: color.fondo }} contentContainerStyle={[e.pagina, { paddingTop: top + 64, paddingBottom: bottom + 24 }]}>
       <Text style={e.titulo} accessibilityRole="header">{t.pregunta}</Text>
       <OpcionesVisita actual={null} onElegir={onElegir} />
       <Text style={[e.nota, { textAlign: 'center' }]}>{t.cambiarNota}</Text>

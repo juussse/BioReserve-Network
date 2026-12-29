@@ -4,14 +4,15 @@ import { useFonts } from 'expo-font';
 import { router, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { BackHandler, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated, { FadeIn, FadeInRight } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInLeft, FadeInRight } from 'react-native-reanimated';
 
 import { BienvenidaProvider, useBienvenida } from '../bienvenida/BienvenidaContexto';
 import { ElegirReserva } from '../bienvenida/ElegirReserva';
 import { Recomendaciones } from '../bienvenida/Recomendaciones';
 import { MensajesProvider } from '../componentes/Mensajes';
+import { BotonFlotante } from '../componentes/Portada';
 import { Presentacion } from '../componentes/Presentacion';
 import { AvistamientosProvider } from '../especies/AvistamientosContexto';
 import { IdiomaProvider, useIdioma } from '../idioma/IdiomaContexto';
@@ -46,9 +47,21 @@ export default function Raiz() {
   );
 }
 
-/** Cada paso de la primera vez entra deslizándose desde la derecha, como una pantalla nueva. */
-function Paso({ id, children }: { id: string; children: React.ReactNode }) {
-  return <Animated.View key={id} entering={FadeInRight.duration(280)} style={{ flex: 1 }}>{children}</Animated.View>;
+const PASOS = ['idioma', 'reserva', 'visita', 'consejos'] as const;
+
+/**
+ * Cada paso de la primera vez entra deslizándose: desde la derecha al avanzar y desde la
+ * izquierda al regresar. Con `atras`, muestra la flecha para volver al paso anterior.
+ */
+function Paso({ id, atras, sobreFoto, regreso, children }: { id: string; atras?: () => void; sobreFoto?: boolean; regreso: boolean; children: React.ReactNode }) {
+  const { t } = useIdioma();
+  const entra = (regreso ? FadeInLeft : FadeInRight).duration(280);
+  return (
+    <Animated.View key={id} entering={entra} style={{ flex: 1 }}>
+      {children}
+      {atras ? <BotonFlotante icono="chevron-back" etiqueta={t.volver} onPress={atras} oscuro={!sobreFoto} /> : null}
+    </Animated.View>
+  );
 }
 
 function Navegacion() {
@@ -76,14 +89,29 @@ function Navegacion() {
     return () => clearTimeout(reloj);
   }, [dentro, escanear]);
 
+  // Paso actual de la primera vez y cómo regresar al anterior (también con el botón Atrás de Android).
+  const paso = !listo ? null : !elegido ? 'idioma' : !preguntar ? null : inicio.reserva === null ? 'reserva' : visita.tipo === null ? 'visita' : 'consejos';
+  const { volverAElegir } = useIdioma();
+  const atras = paso === 'reserva' ? volverAElegir : paso === 'visita' ? inicio.quitarReserva : paso === 'consejos' ? visita.quitarTipo : undefined;
+  const indice = paso ? PASOS.indexOf(paso) : -1;
+  // Al cambiar de paso se recuerda si fue hacia atrás, para animar la entrada desde la izquierda.
+  const [previo, setPrevio] = useState(indice);
+  const [regreso, setRegreso] = useState(false);
+  if (indice !== previo) { setRegreso(indice >= 0 && indice < previo); setPrevio(indice); }
+  useEffect(() => {
+    if (!atras) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { atras(); return true; });
+    return () => sub.remove();
+  }, [atras]);
+
   let contenido: React.ReactNode = null;
   if (!listo) contenido = null;
-  else if (!elegido) contenido = <Paso id="idioma"><PrimeraVez /></Paso>;
-  else if (preguntar && inicio.reserva === null) contenido = <Paso id="reserva"><ElegirReserva onElegir={inicio.elegirReserva} /></Paso>;
-  else if (preguntar && visita.tipo === null) contenido = <Paso id="visita"><PreguntaVisita onElegir={visita.elegirTipo} /></Paso>;
+  else if (!elegido) contenido = <Paso id="idioma" regreso={regreso}><PrimeraVez /></Paso>;
+  else if (preguntar && inicio.reserva === null) contenido = <Paso id="reserva" atras={atras} regreso={regreso}><ElegirReserva onElegir={inicio.elegirReserva} /></Paso>;
+  else if (preguntar && visita.tipo === null) contenido = <Paso id="visita" atras={atras} regreso={regreso}><PreguntaVisita onElegir={visita.elegirTipo} /></Paso>;
   else if (preguntar) {
     contenido = (
-      <Paso id="consejos">
+      <Paso id="consejos" atras={atras} sobreFoto regreso={regreso}>
         <Recomendaciones boton={t.consejos.empezar} onListo={() => { setEscanear(visita.tipo === 'huesped' && visita.cabana === null); inicio.verConsejos(); }} />
       </Paso>
     );

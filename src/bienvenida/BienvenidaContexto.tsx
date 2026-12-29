@@ -17,7 +17,7 @@ export function interpretarBienvenida(texto: string | null): Bienvenida {
 }
 
 const CLAVE = 'bienvenida:v1';
-type Valor = Bienvenida & { cargando: boolean; elegirReserva: (id: string) => void; verConsejos: () => void; completar: () => void };
+type Valor = Bienvenida & { cargando: boolean; elegirReserva: (id: string) => void; quitarReserva: () => void; verConsejos: () => void; completar: () => void };
 const Contexto = createContext<Valor | null>(null);
 
 export function BienvenidaProvider({ children }: PropsWithChildren) {
@@ -36,6 +36,7 @@ export function BienvenidaProvider({ children }: PropsWithChildren) {
   const valor = useMemo(() => ({
     ...datos, cargando,
     elegirReserva: (reserva: string) => poner({ ...datos, reserva }),
+    quitarReserva: () => poner({ ...datos, reserva: null }),
     verConsejos: () => poner({ ...datos, consejos: true }),
     /** Quien llega con el QR de su cabaña ya está en la reserva y lee ahí las instrucciones. */
     completar: () => poner({ reserva: datos.reserva ?? RESERVAS[0].id, consejos: true }),

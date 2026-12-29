@@ -39,6 +39,8 @@ type Valor = {
   /** Falso hasta que la persona elige por primera vez. */
   elegido: boolean; cargando: boolean;
   previsualizar: (i: Idioma) => void; elegir: (i: Idioma) => void;
+  /** Regresa a la pantalla de idioma de la primera vez. */
+  volverAElegir: () => void;
 };
 const Contexto = createContext<Valor | null>(null);
 
@@ -61,7 +63,8 @@ export function IdiomaProvider({ children }: PropsWithChildren) {
     AsyncStorage.setItem(CLAVE, i).catch(() => {});
   }, []);
 
-  const valor = useMemo(() => ({ idioma, t: TEXTOS[idioma], elegido, cargando, previsualizar: setIdioma, elegir }), [idioma, elegido, cargando, elegir]);
+  const volverAElegir = useCallback(() => { setElegido(false); AsyncStorage.removeItem(CLAVE).catch(() => {}); }, []);
+  const valor = useMemo(() => ({ idioma, t: TEXTOS[idioma], elegido, cargando, previsualizar: setIdioma, elegir, volverAElegir }), [idioma, elegido, cargando, elegir, volverAElegir]);
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }
 

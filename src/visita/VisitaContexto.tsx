@@ -19,7 +19,7 @@ export function interpretarVisita(texto: string | null): Visita {
 }
 
 const CLAVE = 'visita:v1';
-type Valor = Visita & { cargando: boolean; elegirTipo: (tipo: 'huesped' | 'visita') => void; ponerCabana: (n: number) => void };
+type Valor = Visita & { cargando: boolean; elegirTipo: (tipo: 'huesped' | 'visita') => void; quitarTipo: () => void; ponerCabana: (n: number) => void };
 const Contexto = createContext<Valor | null>(null);
 
 export function VisitaProvider({ children }: PropsWithChildren) {
@@ -38,7 +38,8 @@ export function VisitaProvider({ children }: PropsWithChildren) {
   /** Leer el QR de una cabaña convierte a cualquiera en huésped. */
   const ponerCabana = useCallback((cabana: number) => poner({ tipo: 'huesped', cabana }), [poner]);
 
-  const valor = useMemo(() => ({ ...visita, cargando, elegirTipo, ponerCabana }), [visita, cargando, elegirTipo, ponerCabana]);
+  const quitarTipo = useCallback(() => poner(SIN_ELEGIR), [poner]);
+  const valor = useMemo(() => ({ ...visita, cargando, elegirTipo, quitarTipo, ponerCabana }), [visita, cargando, elegirTipo, quitarTipo, ponerCabana]);
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }
 

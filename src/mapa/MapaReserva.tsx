@@ -23,7 +23,13 @@ type Vista = { x: number; y: number; k: number };
 
 /** Las cabañas y los baños, al abrir el mapa. */
 const CENTRO = proyectar([-97.51006, 15.96715]);
+/** Acercamiento al centrar en la persona. */
 const K_INICIAL = 3.4;
+/**
+ * Al abrir, antes de saber dónde está la persona (o si está lejos), se ve la reserva completa a lo
+ * alto: costa, dunas, caminos y cabañas. Al ubicarla, el mapa se acerca hasta ella.
+ */
+const K_ABIERTO = 0.95;
 const OCEANO = proyectar([-97.5128, 15.9636]);
 const K_MAX = 4.5;
 /** Por debajo de este acercamiento basta la imagen general. */
@@ -68,10 +74,10 @@ type Props = {
 export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando, children, arriba = 14, trazos = [], moviles, onMover }: Props) {
   const t = useTextos();
   const [marco, setMarco] = useState({ ancho: 0, alto: 0 });
-  const [vista, setVista] = useState<Vista>({ ...CENTRO, k: K_INICIAL });
+  const [vista, setVista] = useState<Vista>({ ...CENTRO, k: K_ABIERTO });
   const x = useSharedValue(CENTRO.x);
   const y = useSharedValue(CENTRO.y);
-  const k = useSharedValue(K_INICIAL);
+  const k = useSharedValue(K_ABIERTO);
   const mw = useSharedValue(0);
   const mh = useSharedValue(0);
 

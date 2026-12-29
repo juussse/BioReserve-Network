@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps, PropsWithChildren } from 'react';
+import { type ComponentProps, type PropsWithChildren, useRef } from 'react';
 import { Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
 
@@ -21,11 +21,26 @@ export function Aparece({ i = 0, style, children }: PropsWithChildren<{ i?: numb
 
 /** Se encoge un poco al tocarlo, como los botones de iOS y Android. */
 type Entrada = ComponentProps<typeof Animated.View>['entering'];
+/** Más de estos puntos de movimiento y el toque se cancela. */
+const ARRASTRE = 10;
 export function Tocable({ style, children, entering, ...p }: ComponentProps<typeof Pressable> & { style?: StyleProp<ViewStyle>; entering?: Entrada }) {
   const escala = useSharedValue(1);
   const estilo = useAnimatedStyle(() => ({ transform: [{ scale: escala.get() }] }));
+  // Si el dedo se desliza (alguien intenta desplazar la pantalla), no cuenta como toque.
+  const inicio = useRef<{ x: number; y: number } | null>(null);
+  const movido = useRef(false);
   return (
     <PressableAnimado {...p} entering={entering} style={[style, estilo]}
+      onTouchStart={(ev) => { inicio.current = { x: ev.nativeEvent.pageX, y: ev.nativeEvent.pageY }; movido.current = false; p.onTouchStart?.(ev); }}
+      onTouchMove={(ev) => {
+        const o = inicio.current;
+        if (o && !movido.current && Math.hypot(ev.nativeEvent.pageX - o.x, ev.nativeEvent.pageY - o.y) > ARRASTRE) {
+          movido.current = true;
+          escala.set(withTiming(1, { duration: 160 }));
+        }
+        p.onTouchMove?.(ev);
+      }}
+      onPress={(ev) => { if (!movido.current) p.onPress?.(ev); }}
       onPressIn={(ev) => { escala.set(withTiming(0.97, { duration: 90 })); p.onPressIn?.(ev); }}
       onPressOut={(ev) => { escala.set(withTiming(1, { duration: 160 })); p.onPressOut?.(ev); }}>
       {children}
