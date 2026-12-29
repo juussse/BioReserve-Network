@@ -6,7 +6,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BotonBorrar } from '../../componentes/formulario';
 import { Boton } from '../../componentes/ui';
 import { color, letra, radio } from '../../lib/tema';
-import { CLASES_ZONA, iconoLugar, TIPOS_LUGAR } from '../../mapa/lugares';
+import { CLASES_ZONA, codigoDe, iconoLugar, TIPOS_LUGAR } from '../../mapa/lugares';
 import { textoDistancia } from '../../mapa/geo';
 import { aGeoJsonTodo, largo } from '../../mapa/senderos';
 import { PUBLICADOS } from '../../mapa/publicados';
@@ -59,7 +59,7 @@ export default function Registro() {
                 <Ionicons name={iconoLugar(l)} size={22} color={l.tipo === 'riesgo' ? '#B3361F' : color.hoja} />
                 <View style={{ flex: 1 }}>
                   <Text style={e.nombre}>{l.nombre}</Text>
-                  <Text style={e.detalle}>{l.tipo === 'zona' && l.clase ? `Zona: ${CLASES_ZONA[l.clase]}` : TIPOS_LUGAR[l.tipo]}{l.precision ? `, ±${Math.round(l.precision)} m` : ''}</Text>
+                  <Text style={e.detalle}>{l.tipo === 'zona' && l.clase ? `Zona: ${CLASES_ZONA[l.clase]}` : TIPOS_LUGAR[l.tipo]}{codigoDe(l) ? ` · ID ${codigoDe(l)}` : ''}{l.ajustado ? ', ajustado a mano' : l.precision ? `, ±${Math.round(l.precision)} m` : ''}</Text>
                 </View>
                 <BotonBorrar texto="Quitar" confirmar="Confirmar" onPress={() => { quitar(l.id).catch(() => setError('No se pudo quitar. Intenta de nuevo.')); }} />
               </View>

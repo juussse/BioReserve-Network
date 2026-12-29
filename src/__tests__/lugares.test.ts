@@ -52,3 +52,12 @@ it('exporta los senderos como líneas sin mezclarlos con los puntos', () => {
   expect(deGeoJson(datos)).toHaveLength(1);
   expect(largo(sendero.puntos)).toBeCloseTo(70, 0);
 });
+
+it('da un ID corto y fijo solo a plantas y puntos de interés', () => {
+  const f = codigoDe({ id: 'lugar-abc', tipo: 'flora' });
+  expect(f).toMatch(/^FL-[0-9A-Z]{4}$/);
+  expect(codigoDe({ id: 'lugar-abc', tipo: 'flora' })).toBe(f);
+  expect(codigoDe({ id: 'lugar-abd', tipo: 'interes' })).toMatch(/^PI-/);
+  expect(codigoDe({ id: 'lugar-abc', tipo: 'zona' })).toBeUndefined();
+  expect(JSON.parse(aGeoJson([{ id: 'lugar-abc', nombre: 'Ceiba', tipo: 'flora', notas: '', punto: a(0) }])).features[0].properties.codigo).toBe(f);
+});

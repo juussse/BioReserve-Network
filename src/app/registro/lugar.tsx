@@ -8,7 +8,7 @@ import { useMensajes } from '../../componentes/Mensajes';
 import { Aviso, Boton } from '../../componentes/ui';
 import { color } from '../../lib/tema';
 import { MapaReserva } from '../../mapa/MapaReserva';
-import { type ClaseZona, CLASES_ZONA, type TipoLugar, TIPOS_LUGAR } from '../../mapa/lugares';
+import { type ClaseZona, CLASES_ZONA, codigoDe, type TipoLugar, TIPOS_LUGAR } from '../../mapa/lugares';
 import { useUbicacion } from '../../mapa/useUbicacion';
 import { useMoverPunto } from '../../registro/useMoverPunto';
 
@@ -35,13 +35,18 @@ export default function MarcarLugar() {
   const seguidos = lugares.filter((l) => l.tipo === 'riesgo').length;
   const guardar = async () => {
     if (!ubicacion) return;
+    const id = `lugar-${Date.now().toString(36)}`;
     try {
       await guardarLugar({
-        id: `lugar-${Date.now().toString(36)}`, nombre: nombre.trim() || sugerido, tipo, notas: notas.trim(),
+        id, nombre: nombre.trim() || sugerido, tipo, notas: notas.trim(),
         ...(tipo === 'zona' ? { clase } : {}), punto: ubicacion.punto, precision: Math.round(ubicacion.precision), fecha: new Date().toISOString(),
       });
       if (tipo === 'riesgo') { setError(''); mostrar('Punto de riesgo guardado. Camina unos metros y marca el siguiente.'); }
-      else router.back();
+      else {
+        const codigo = codigoDe({ id, tipo });
+        if (codigo) mostrar(`Punto guardado con el ID ${codigo}. Usa ese ID para mandar su foto.`);
+        router.back();
+      }
     } catch {
       setError('No se pudo guardar. Revisa el espacio del teléfono.');
     }

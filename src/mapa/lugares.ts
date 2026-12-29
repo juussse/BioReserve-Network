@@ -25,6 +25,20 @@ export const ICONOS_ZONA: Record<ClaseZona, Icono> = {
 export const ICONOS_TIPO: Record<TipoLugar, Icono> = { flora: 'flower-outline', interes: 'star-outline', zona: 'square-outline', riesgo: 'warning-outline' };
 export const iconoLugar = (l: Lugar): Icono => (l.tipo === 'zona' ? ICONOS_ZONA[l.clase ?? 'otro'] : ICONOS_TIPO[l.tipo]);
 
+/**
+ * ID corto de las plantas y los puntos de interés, para asignarles su foto (FL-… o PI-…).
+ * Sale del id interno, así que siempre es el mismo para el mismo punto.
+ */
+export function codigoDe(l: Pick<Lugar, 'id' | 'tipo'>): string | undefined {
+  if (l.tipo !== 'flora' && l.tipo !== 'interes') return undefined;
+  // FNV-1a con mezcla final: ids parecidos dan ID muy distintos.
+  let h = 2166136261;
+  for (const c of l.id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13;
+  h >>>= 0;
+  return `${l.tipo === 'flora' ? 'FL' : 'PI'}-${(h % 36 ** 4).toString(36).toUpperCase().padStart(4, '0')}`;
+}
+
 /** A esta distancia o menos, los puntos chicos muestran su información. */
 export const CERCA_METROS = 40;
 
@@ -43,7 +57,10 @@ const r6 = ([lon, lat]: Punto): Punto => [Math.round(lon * 1e6) / 1e6, Math.roun
 
 /** GeoJSON: se abre también en Google Earth, QGIS y geojson.io. */
 export function aGeoJson(lugares: Lugar[]): string {
-  const features = lugares.map(({ punto, ...p }) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: r6(punto) }, properties: p }));
+  const features = lugares.map(({ punto, ...p }) => {
+    const codigo = codigoDe(p);
+    return { type: 'Feature', geometry: { type: 'Point', coordinates: r6(punto) }, properties: codigo ? { codigo, ...p } : p };
+  });
   return JSON.stringify({ type: 'FeatureCollection', features }, null, 1);
 }
 

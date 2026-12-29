@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -14,7 +15,8 @@ import { useTextos } from '../../idioma/IdiomaContexto';
 import { REGISTRO_ACTIVO } from '../../lib/config';
 import { color, letra, sombra } from '../../lib/tema';
 import { distancia, type Punto, textoDistancia } from '../../mapa/geo';
-import { CERCA_METROS, iconoLugar, type Lugar } from '../../mapa/lugares';
+import { CERCA_METROS, codigoDe, iconoLugar, type Lugar } from '../../mapa/lugares';
+import { FOTOS_PUNTOS } from '../../contenido/fotosPuntos';
 import { BotonMapa, type MandoMapa, MapaReserva } from '../../mapa/MapaReserva';
 import { PUBLICADOS } from '../../mapa/publicados';
 import { useUbicacion } from '../../mapa/useUbicacion';
@@ -106,9 +108,39 @@ function Detalle({ lugar, aqui }: { lugar: Lugar; aqui: Punto | null }) {
       {especie ? <Ionicons name="chevron-forward" size={20} color={color.hoja} style={{ alignSelf: 'center' }} /> : null}
     </>
   );
-  return especie
+  const tarjeta = especie
     ? <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/especie/[id]', params: { id: especie.id } })} style={({ pressed }) => [e.tarjeta, pressed && { opacity: 0.85 }]}>{cuerpo}</Pressable>
     : <View style={e.tarjeta}>{cuerpo}</View>;
+  return (
+    <>
+      {tarjeta}
+      {chico && cerca ? <FotoPunto lugar={lugar} /> : null}
+    </>
+  );
+}
+
+/**
+ * Foto de la planta o del punto de interés, abajo de la tarjeta, que se funde hacia arriba con la
+ * hoja. En la versión de prueba, si aún no tiene foto, muestra el espacio con su ID.
+ */
+function FotoPunto({ lugar }: { lugar: Lugar }) {
+  const codigo = codigoDe(lugar);
+  const foto = codigo ? FOTOS_PUNTOS[codigo] : undefined;
+  if (!foto) {
+    return REGISTRO_ACTIVO && codigo ? (
+      <Animated.View entering={FadeIn.duration(300)} style={e.sinFoto}>
+        <Ionicons name="image-outline" size={22} color={color.tenue} />
+        <Text style={e.sinFotoTexto}>Foto pendiente · ID {codigo}</Text>
+      </Animated.View>
+    ) : null;
+  }
+  return (
+    <Animated.View entering={FadeIn.duration(360)} style={e.foto}>
+      <Image source={foto} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} accessibilityIgnoresInvertColors />
+      <LinearGradient colors={[color.hielo, 'rgba(235,240,234,0)']} locations={[0, 1]} style={e.fotoDegradado} pointerEvents="none" />
+      {REGISTRO_ACTIVO && codigo ? <Text style={e.fotoCodigo}>{codigo}</Text> : null}
+    </Animated.View>
+  );
 }
 
 const VERDE_FLORA = '#2E9E5B';
@@ -120,6 +152,11 @@ const e = StyleSheet.create({
   pie: { marginTop: -28, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12, gap: 10, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: color.hielo, boxShadow: '0px -2px 12px rgba(0,0,0,0.12)' },
   asa: { alignSelf: 'center', width: 32, height: 4, borderRadius: 2, backgroundColor: color.borde, opacity: 0.6, marginBottom: 4 },
   tarjeta: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  foto: { height: 170, marginHorizontal: -20, marginTop: 4, overflow: 'hidden' },
+  fotoDegradado: { position: 'absolute', left: 0, right: 0, top: 0, height: 80 },
+  fotoCodigo: { position: 'absolute', right: 12, bottom: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden', fontSize: 12, color: '#FFFFFF', backgroundColor: 'rgba(0,0,0,0.5)' },
+  sinFoto: { minHeight: 80, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: color.borde, alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 4 },
+  sinFotoTexto: { fontSize: 13, color: color.tenue },
   icono: { width: 56, height: 56, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: color.cielo },
   datos: { flex: 1, paddingVertical: 4, gap: 2, justifyContent: 'center' },
   clase: { fontSize: 12, lineHeight: 16, letterSpacing: 0.4, color: color.tenue },

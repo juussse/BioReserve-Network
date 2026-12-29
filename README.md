@@ -43,6 +43,10 @@ Para marcarlos:
 4. Toca **Exportar** y guarda el archivo `.geojson`. También se abre en Google Earth.
 5. Reemplaza `src/contenido/lugares.json` con ese archivo, ejecuta `npm test` y publica una versión.
 
+### Fotos de los puntos
+
+Cada planta y punto de interés tiene un ID corto (`FL-…` o `PI-…`) que aparece en el registro, al guardar y en el archivo exportado (`codigo`). Para ponerle foto, guárdala en `assets/puntos/` con el nombre del ID y agrégala en `src/contenido/fotosPuntos.ts`. La foto aparece abajo de la tarjeta, fundida con un degradado, cuando la persona está cerca. En la versión de prueba, los puntos sin foto muestran el espacio con su ID.
+
 ### Acomodar puntos
 
 Los puntos marcados en este teléfono se pueden arrastrar: mantenlo presionado hasta que el teléfono vibre, muévelo y suéltalo. Se guarda la nueva posición y el punto queda marcado como `ajustado`. En el registro también se pueden mover los puntos de las zonas de riesgo, que ahí se ven como puntitos rojos.
