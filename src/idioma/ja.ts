@@ -28,7 +28,11 @@ export const ja: Textos = {
     buscando: '現在地を検索中…', lejos: (d) => `保護区から ${d} 離れています。`,
     sinLugares: '保護区が登録した場所がここに表示されます。',
     toca: '場所をタップすると詳細が表示されます。',
-    servicios: '施設',
+    flora: '植物の見どころ', interes: '見どころ',
+    acercate: (d: string) => `近づくと詳しい情報が見られます。あと${d}です。`,
+    acercateSin: '近づいて位置情報をオンにすると詳しい情報が見られます。',
+    filtroFlora: '植物', filtroInteres: '見どころ', filtroZonas: 'エリア',
+    zonas: { entrada: '入口', cabanas: 'キャビン', banos: 'トイレ・シャワー', estacionamiento: '駐車場', recepcion: '受付', vivero: '苗木園', agua: '飲料水', mirador: '展望台', otro: '保護区のエリア' },
   },
   camara: {
     titulo: '保護区でカメラを使う', texto: 'コテージの QR コードの読み取りと、動植物の撮影に使います。写真がスマートフォンの外に送られることはありません。',

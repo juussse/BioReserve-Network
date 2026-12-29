@@ -6,7 +6,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BotonBorrar } from '../../componentes/formulario';
 import { Boton } from '../../componentes/ui';
 import { color, letra, radio } from '../../lib/tema';
-import { aGeoJson, ICONOS_LUGAR, TIPOS_LUGAR } from '../../mapa/lugares';
+import { aGeoJson, CLASES_ZONA, iconoLugar, TIPOS_LUGAR } from '../../mapa/lugares';
 import { PUBLICADOS } from '../../mapa/publicados';
 import { exportar } from '../../registro/exportar';
 import { useRegistro } from '../../registro/RegistroContexto';
@@ -19,10 +19,10 @@ export default function Registro() {
   const enviar = async () => {
     setError('');
     const nuevos = new Set(lugares.map((x) => x.id));
-    // Con un punto real de entrada o recepción, sale la ubicación aproximada que trae la app.
-    const hayEntrada = lugares.some((l) => l.tipo === 'entrada' || l.tipo === 'recepcion');
+    // Una zona marcada aquí reemplaza la aproximada que trae la app (por ejemplo, las cabañas).
+    const marcadas = new Set(lugares.flatMap((l) => (l.tipo === 'zona' && l.clase ? [l.clase] : [])));
     try {
-      await exportar(`lugares-${new Date().toISOString().slice(0, 10)}.geojson`, aGeoJson([...PUBLICADOS.filter((x) => !nuevos.has(x.id) && !(hayEntrada && x.id === 'reserva')), ...lugares]));
+      await exportar(`lugares-${new Date().toISOString().slice(0, 10)}.geojson`, aGeoJson([...PUBLICADOS.filter((x) => !nuevos.has(x.id) && !(x.clase && marcadas.has(x.clase))), ...lugares]));
     } catch {
       setError('No se pudo exportar. Intenta de nuevo.');
     }
@@ -37,10 +37,10 @@ export default function Registro() {
           <View style={e.lista}>
             {lugares.map((l, i) => (
               <View key={l.id} style={[e.fila, i > 0 && e.linea]}>
-                <Ionicons name={ICONOS_LUGAR[l.tipo]} size={22} color={color.hoja} />
+                <Ionicons name={iconoLugar(l)} size={22} color={l.tipo === 'riesgo' ? '#B3361F' : color.hoja} />
                 <View style={{ flex: 1 }}>
                   <Text style={e.nombre}>{l.nombre}</Text>
-                  <Text style={e.detalle}>{TIPOS_LUGAR[l.tipo]}{l.precision ? `, ±${Math.round(l.precision)} m` : ''}</Text>
+                  <Text style={e.detalle}>{l.tipo === 'zona' && l.clase ? `Zona: ${CLASES_ZONA[l.clase]}` : TIPOS_LUGAR[l.tipo]}{l.precision ? `, ±${Math.round(l.precision)} m` : ''}</Text>
                 </View>
                 <BotonBorrar texto="Quitar" confirmar="Confirmar" onPress={() => { quitar(l.id).catch(() => setError('No se pudo quitar. Intenta de nuevo.')); }} />
               </View>

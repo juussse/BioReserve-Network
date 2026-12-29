@@ -1,37 +1,45 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useRegistro } from '../../registro/RegistroContexto';
 import { Campo, Opciones } from '../../componentes/formulario';
+import { useMensajes } from '../../componentes/Mensajes';
 import { Aviso, Boton } from '../../componentes/ui';
-import { ESPECIES, type IdEspecie } from '../../especies/catalogo';
-import { es } from '../../idioma/es';
 import { color } from '../../lib/tema';
 import { MapaReserva } from '../../mapa/MapaReserva';
-import { type TipoLugar, TIPOS_LUGAR } from '../../mapa/lugares';
+import { type ClaseZona, CLASES_ZONA, type TipoLugar, TIPOS_LUGAR } from '../../mapa/lugares';
 import { useUbicacion } from '../../mapa/useUbicacion';
 
-const OPCIONES_ESPECIE = { ...Object.fromEntries(ESPECIES.map((x) => [x.id, es.especies[x.id].nombre])), otra: 'Otra o varias' } as Record<IdEspecie | 'otra', string>;
+const AYUDA: Record<TipoLugar, string> = {
+  flora: 'Un punto verde chico. De lejos solo dice que es flora; quien se acerque a menos de 40 m ve el nombre y la información.',
+  interes: 'Un punto chico con un dato curioso o relevante. De lejos solo dice que es un punto de interés; de cerca muestra la información.',
+  zona: 'Un cuadro con símbolo, más grande. Al tocarlo dice qué es. La entrada lleva el logo de la reserva.',
+  riesgo: 'No se ve como punto sino como una mancha roja difuminada. Marca varios puntos seguidos, cada 10 a 20 m, para dibujar una franja continua, por ejemplo una orilla.',
+};
 
 export default function MarcarLugar() {
-  const { guardar: guardarLugar } = useRegistro();
-  const { ubicacion, estado, activar } = useUbicacion();
-  const mejor = ubicacion;
-  const [tipo, setTipo] = useState<TipoLugar>('fauna');
-  const [especie, setEspecie] = useState<IdEspecie | 'otra'>('otra');
+  const { lugares, guardar: guardarLugar } = useRegistro();
+  const { ubicacion, estado } = useUbicacion();
+  const [tipo, setTipo] = useState<TipoLugar>('flora');
+  const [clase, setClase] = useState<ClaseZona>('entrada');
   const [nombre, setNombre] = useState('');
   const [notas, setNotas] = useState('');
   const [error, setError] = useState('');
+  const { mostrar } = useMensajes();
 
-  useEffect(() => { activar(); }, [activar]);
-
-  const sugerido = tipo === 'fauna' && especie !== 'otra' ? es.especies[especie].nombre : TIPOS_LUGAR[tipo];
+  const sugerido = tipo === 'zona' ? CLASES_ZONA[clase] : TIPOS_LUGAR[tipo];
+  // En las zonas de riesgo se marcan muchos puntos seguidos: el formulario se queda abierto.
+  const seguidos = lugares.filter((l) => l.tipo === 'riesgo').length;
   const guardar = async () => {
-    if (!mejor) return;
+    if (!ubicacion) return;
     try {
-      await guardarLugar({ id: `lugar-${Date.now().toString(36)}`, nombre: nombre.trim() || sugerido, tipo, notas: notas.trim(), ...(tipo === 'fauna' && especie !== 'otra' ? { especie } : {}), punto: mejor.punto, precision: Math.round(mejor.precision), fecha: new Date().toISOString() });
-      router.back();
+      await guardarLugar({
+        id: `lugar-${Date.now().toString(36)}`, nombre: nombre.trim() || sugerido, tipo, notas: notas.trim(),
+        ...(tipo === 'zona' ? { clase } : {}), punto: ubicacion.punto, precision: Math.round(ubicacion.precision), fecha: new Date().toISOString(),
+      });
+      if (tipo === 'riesgo') { setError(''); mostrar('Punto de riesgo guardado. Camina unos metros y marca el siguiente.'); }
+      else router.back();
     } catch {
       setError('No se pudo guardar. Revisa el espacio del teléfono.');
     }
@@ -39,24 +47,27 @@ export default function MarcarLugar() {
 
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-      <View style={{ height: 220 }}><MapaReserva ubicacion={mejor} /></View>
+      <View style={{ height: 240 }}><MapaReserva ubicacion={ubicacion} lugares={lugares} /></View>
       <View style={e.cuerpo}>
         {estado === 'negado' ? <Aviso icono="location-outline" texto="La app no tiene permiso de ubicación. Actívalo en los ajustes del teléfono." />
-          : <Text style={e.texto}>{mejor ? `Párate justo en el lugar. Precisión actual: ±${Math.round(mejor.precision)} m.` : 'Buscando señal GPS…'}</Text>}
+          : <Text style={e.texto}>{ubicacion ? `Párate justo en el lugar. Precisión actual: ±${Math.round(ubicacion.precision)} m.` : 'Buscando señal GPS…'}</Text>}
         <Opciones etiqueta="Tipo" opciones={TIPOS_LUGAR} valor={tipo} onCambio={setTipo} />
-        {tipo === 'fauna' ? (
-          <>
-            <Opciones etiqueta="Especie" opciones={OPCIONES_ESPECIE} valor={especie} onCambio={setEspecie} />
-            <Aviso icono="alert-circle-outline" texto="Marca zonas para observar. No marques nidos ni madrigueras: el mapa será público." />
-          </>
-        ) : null}
-        <Campo etiqueta="Nombre" value={nombre} onChangeText={setNombre} placeholder={sugerido} maxLength={40} />
-        <Campo etiqueta="Notas" value={notas} onChangeText={setNotas} multiline maxLength={300} />
+        <Text style={e.nota}>{AYUDA[tipo]}</Text>
+        {tipo === 'zona' ? <Opciones etiqueta="Qué hay aquí" opciones={CLASES_ZONA} valor={clase} onCambio={setClase} /> : null}
+        {tipo !== 'riesgo' ? <Campo etiqueta="Nombre" value={nombre} onChangeText={setNombre} placeholder={sugerido} maxLength={40} /> : null}
+        <Campo etiqueta={tipo === 'riesgo' ? 'Qué cuidar (opcional)' : tipo === 'zona' ? 'Notas (opcional)' : 'Información'} value={notas} onChangeText={setNotas} multiline maxLength={500}
+          placeholder={tipo === 'flora' ? 'Qué planta es, para qué sirve, algo curioso…' : tipo === 'interes' ? 'El dato curioso o por qué es relevante…' : undefined} />
+        {tipo === 'interes' || tipo === 'flora' ? <Aviso icono="alert-circle-outline" texto="El mapa es público: no marques nidos, madrigueras ni plantas que puedan saquear." /> : null}
         {error ? <Text style={{ color: '#B3361F' }}>{error}</Text> : null}
-        {mejor ? <Boton icono="checkmark" texto="Guardar punto" onPress={guardar} /> : null}
+        {ubicacion ? <Boton icono="checkmark" texto={tipo === 'riesgo' ? 'Guardar y marcar el siguiente' : 'Guardar punto'} onPress={guardar} /> : null}
+        {tipo === 'riesgo' && seguidos ? <Boton tipo="contorno" texto={`Terminar (${seguidos} puntos de riesgo)`} onPress={() => router.back()} /> : null}
       </View>
     </ScrollView>
   );
 }
 
-const e = StyleSheet.create({ cuerpo: { padding: 16, gap: 18 }, texto: { fontSize: 16, lineHeight: 23, color: color.tinta } });
+const e = StyleSheet.create({
+  cuerpo: { padding: 16, gap: 18 },
+  texto: { fontSize: 16, lineHeight: 23, color: color.tinta },
+  nota: { fontSize: 14, lineHeight: 20, color: color.tenue, marginTop: -8 },
+});

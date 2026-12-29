@@ -28,7 +28,11 @@ export const it: Textos = {
     buscando: 'Ricerca della posizione…', lejos: (d) => `Sei a ${d} dalla riserva.`,
     sinLugares: 'Qui appariranno i punti segnati dalla riserva.',
     toca: 'Tocca un punto per saperne di più.',
-    servicios: 'Servizi',
+    flora: 'Punto di interesse botanico', interes: 'Punto di interesse',
+    acercate: (d: string) => `Avvicinati per saperne di più. Si trova a ${d}.`,
+    acercateSin: 'Avvicinati e attiva la posizione per saperne di più.',
+    filtroFlora: 'Flora', filtroInteres: 'Interesse', filtroZonas: 'Zone',
+    zonas: { entrada: 'Ingresso', cabanas: 'Capanne', banos: 'Bagni e docce', estacionamiento: 'Parcheggio', recepcion: 'Accoglienza', vivero: 'Vivaio', agua: 'Acqua potabile', mirador: 'Belvedere', otro: 'Zona della riserva' },
   },
   camara: {
     titulo: 'Usa la fotocamera nella riserva', texto: 'Serve a leggere il codice QR della tua capanna e a fotografare piante e animali. Le foto restano sul tuo telefono.',

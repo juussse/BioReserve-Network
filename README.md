@@ -11,7 +11,7 @@ App de la BioReserva Cerro Hermoso (Oaxaca, México) para iOS y Android. Hecha c
 - **Blog:** lee las entradas de [bioreservesnetwork.org](https://www.bioreservesnetwork.org/blog) y las guarda en el teléfono.
 - **Fauna:** fichas de las especies, incluidas en la app, y un cuaderno con los avistamientos y fotos de cada persona.
 - **Cámara:** toma fotos para el cuaderno y lee el QR de cada cabaña. El reconocimiento automático aún no está incluido.
-- **Mapa:** muestra dónde está cada cosa. Al abrirlo pide permiso de ubicación y muestra el punto azul con un haz hacia donde mira el teléfono (brújula). No da rutas. Funciona sin internet.
+- **Mapa:** muestra dónde está cada cosa y se centra en ti al entrar. Al abrirlo pide permiso de ubicación y muestra el punto azul con un haz hacia donde mira el teléfono (brújula). No da rutas. Funciona sin internet.
 - **La reserva:** una sola lista con la cabaña, antes de tu visita, seguridad, quiénes somos, comunidad, donar, reservar, mi visita e idioma.
 - **Avisos:** los mensajes breves aparecen abajo en un recuadro oscuro y se van solos.
 - **Donar:** abre PayPal en el navegador.
@@ -28,12 +28,24 @@ La copia conserva hasta 60 entradas. Necesita haberse abierto con internet al me
 
 ## Puntos del mapa
 
-1. En **La reserva**, abre **Marcar puntos del mapa** y toca **Marcar punto**.
-2. Párate en el lugar, elige el tipo y ponle nombre. En los de fauna, elige la especie para enlazar su ficha.
-3. Toca **Exportar** y guarda el archivo `.geojson`. También se abre en Google Earth.
-4. Reemplaza `src/contenido/lugares.json` con ese archivo, ejecuta `npm test` y publica una versión.
+Hay cuatro tipos:
 
-Marca zonas de observación, no nidos ni madrigueras: el mapa es público.
+- **Planta:** punto verde chico. De lejos solo dice que es un punto de interés de flora e invita a acercarse; a menos de 40 m muestra el nombre y la información.
+- **Punto de interés:** punto ámbar chico, con un dato curioso o relevante. Funciona igual que las plantas.
+- **Zona de la reserva:** cuadro más grande con símbolo (entrada, cabañas, baños, estacionamiento, recepción, vivero, agua, mirador u otra). La entrada lleva el logo. Al tocarlo dice qué es.
+- **Zona de riesgo:** no se dibuja como punto sino como una mancha roja difuminada. Los puntos a menos de 45 m se unen en una franja continua, para marcar una orilla o un borde. Se ve con cualquier filtro.
+
+Para marcarlos:
+
+1. En **La reserva**, abre **Marcar puntos del mapa** y toca **Marcar punto**.
+2. Párate en el lugar y espera a que la precisión baje a unos ±5 m. Elige el tipo y escribe el nombre y la información.
+3. En las zonas de riesgo, el formulario se queda abierto: camina 10 a 20 m y guarda el siguiente punto. Toca **Terminar** al acabar.
+4. Toca **Exportar** y guarda el archivo `.geojson`. También se abre en Google Earth.
+5. Reemplaza `src/contenido/lugares.json` con ese archivo, ejecuta `npm test` y publica una versión.
+
+Una zona marcada reemplaza la aproximada que trae la app (por ejemplo, las cabañas). Los puntos de versiones anteriores (fauna, baños, peligro…) se convierten solos a los tipos nuevos.
+
+No marques nidos, madrigueras ni plantas que puedan saquear: el mapa es público.
 
 El perfil `production` de `eas.json` apaga esta herramienta con `EXPO_PUBLIC_REGISTRO=no`. El perfil `prueba` la conserva. Quien compile de otra forma debe definir esa variable.
 

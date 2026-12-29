@@ -29,7 +29,11 @@ export const zh: Textos = {
     buscando: '正在查找您的位置…', lejos: (d) => `您距离保护区 ${d}。`,
     sinLugares: '保护区标记的地点将显示在这里。',
     toca: '点按地点了解更多。',
-    servicios: '服务设施',
+    flora: '植物兴趣点', interes: '兴趣点',
+    acercate: (d: string) => `走近一些即可了解更多。距离${d}。`,
+    acercateSin: '走近并开启定位即可了解更多。',
+    filtroFlora: '植物', filtroInteres: '兴趣点', filtroZonas: '区域',
+    zonas: { entrada: '入口', cabanas: '小屋', banos: '卫生间和淋浴', estacionamiento: '停车场', recepcion: '接待处', vivero: '苗圃', agua: '饮用水', mirador: '观景台', otro: '保护区区域' },
   },
   camara: {
     titulo: '在保护区使用相机', texto: '用于扫描小屋的二维码，以及拍摄植物和动物。照片不会离开您的手机。',

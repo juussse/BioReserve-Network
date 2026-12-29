@@ -28,7 +28,11 @@ export const pt: Textos = {
     buscando: 'Buscando sua localização…', lejos: (d) => `Você está a ${d} da reserva.`,
     sinLugares: 'Os pontos marcados pela reserva aparecerão aqui.',
     toca: 'Toque em um ponto para saber mais.',
-    servicios: 'Serviços',
+    flora: 'Ponto de interesse de flora', interes: 'Ponto de interesse',
+    acercate: (d: string) => `Chegue mais perto para saber mais. Fica a ${d}.`,
+    acercateSin: 'Chegue mais perto e ative sua localização para saber mais.',
+    filtroFlora: 'Flora', filtroInteres: 'Interesse', filtroZonas: 'Áreas',
+    zonas: { entrada: 'Entrada', cabanas: 'Cabanas', banos: 'Banheiros e chuveiros', estacionamiento: 'Estacionamento', recepcion: 'Recepção', vivero: 'Viveiro', agua: 'Água potável', mirador: 'Mirante', otro: 'Área da reserva' },
   },
   camara: {
     titulo: 'Use a câmera na reserva', texto: 'Serve para ler o código QR da sua cabana e fotografar plantas e animais. As fotos não saem do seu telefone.',

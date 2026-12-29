@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
 
-import { color, radio } from '../lib/tema';
+import { color } from '../lib/tema';
 
 export function Campo({ etiqueta, ...p }: TextInputProps & { etiqueta: string }) {
   return (

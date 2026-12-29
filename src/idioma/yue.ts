@@ -29,7 +29,11 @@ export const yue: Textos = {
     buscando: '正在尋找你的位置…', lejos: (d) => `你距離保護區 ${d}。`,
     sinLugares: '保護區標記嘅地點會喺度顯示。',
     toca: '撳一個地點了解更多。',
-    servicios: '服務設施',
+    flora: '植物興趣點', interes: '興趣點',
+    acercate: (d: string) => `行近啲就可以睇多啲資料。距離${d}。`,
+    acercateSin: '行近啲並開啟定位，就可以睇多啲資料。',
+    filtroFlora: '植物', filtroInteres: '興趣點', filtroZonas: '區域',
+    zonas: { entrada: '入口', cabanas: '小屋', banos: '洗手間同淋浴間', estacionamiento: '停車場', recepcion: '接待處', vivero: '苗圃', agua: '飲用水', mirador: '觀景台', otro: '保護區範圍' },
   },
   camara: {
     titulo: '在保護區使用相機', texto: '用於掃描小屋的二維碼，以及拍攝植物和動物。相片不會離開你的手機。',

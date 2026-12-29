@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,9 +11,9 @@ import { buscarEspecie } from '../../especies/catalogo';
 import { FotoEspecie } from '../../especies/FotoEspecie';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { REGISTRO_ACTIVO } from '../../lib/config';
-import { color, letra, radio, sombra } from '../../lib/tema';
+import { color, letra, sombra } from '../../lib/tema';
 import { distancia, type Punto, textoDistancia } from '../../mapa/geo';
-import { ICONOS_LUGAR, type Lugar } from '../../mapa/lugares';
+import { CERCA_METROS, iconoLugar, type Lugar } from '../../mapa/lugares';
 import { BotonMapa, type MandoMapa, MapaReserva } from '../../mapa/MapaReserva';
 import { PUBLICADOS } from '../../mapa/publicados';
 import { useUbicacion } from '../../mapa/useUbicacion';
@@ -26,17 +26,25 @@ export default function Mapa() {
   const t = useTextos();
   const { top } = useSafeAreaInsets();
   const { ubicacion, estado, activar } = useUbicacion();
-  const [filtro, setFiltro] = useState<'todo' | 'fauna' | 'servicios'>('todo');
+  const [filtro, setFiltro] = useState<'todo' | 'flora' | 'interes' | 'zona'>('todo');
   const [elegido, setElegido] = useState<string | null>(null);
   const mapa = useRef<MandoMapa>(null);
   const todos = REGISTRO_ACTIVO ? [...PUBLICADOS, ...propios] : PUBLICADOS;
-  const lugares = todos.filter((l) => filtro === 'todo' || (l.tipo === 'fauna') === (filtro === 'fauna'));
+  // Las zonas de riesgo se ven siempre, con cualquier filtro.
+  const lugares = todos.filter((l) => filtro === 'todo' || l.tipo === filtro || l.tipo === 'riesgo');
   const lugar = lugares.find((l) => l.id === elegido);
   const lejos = ubicacion ? distancia(ubicacion.punto, PUNTO_RESERVA) : 0;
   const dentro = lejos < 2500;
   const listo = estado === 'listo';
 
-  useEffect(() => { if (listo && ubicacion && dentro) mapa.current?.centrar(ubicacion.punto); }, [listo]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Al entrar al mapa se centra en la persona: con la primera lectura del GPS y cada vez que se vuelve a la pestaña.
+  const centrado = useRef(false);
+  useFocusEffect(useCallback(() => { centrado.current = false; }, []));
+  useEffect(() => {
+    if (centrado.current || !listo || !ubicacion || !dentro) return;
+    centrado.current = true;
+    mapa.current?.centrar(ubicacion.punto);
+  });
 
   const mensaje = estado === 'negado' ? t.mapa.negado
     : estado === 'error' ? t.mapa.error
@@ -49,12 +57,12 @@ export default function Mapa() {
         <BotonMapa icono={listo ? 'locate' : 'locate-outline'} etiqueta={t.mapa.ver} activo={listo && dentro} onPress={() => (listo && ubicacion && dentro ? mapa.current?.centrar(ubicacion.punto) : activar())} />
       </MapaReserva>
       <View style={[e.arriba, { top: top + 12 }]} pointerEvents="box-none">
-        <Filtros opciones={[['todo', t.fauna.todo], ['fauna', t.fauna.corto], ['servicios', t.mapa.servicios]]} valor={filtro} onCambio={setFiltro} />
+        <Filtros opciones={[['todo', t.fauna.todo], ['flora', t.mapa.filtroFlora], ['interes', t.mapa.filtroInteres], ['zona', t.mapa.filtroZonas]]} valor={filtro} onCambio={setFiltro} />
         {mensaje ? <Text style={e.mensaje} accessibilityLiveRegion="polite">{mensaje}</Text> : null}
       </View>
       <View style={e.pie}>
         <View style={e.asa} />
-        {lugar ? <Animated.View key={lugar.id} entering={FadeInDown.duration(220)}><Detalle lugar={lugar} /></Animated.View> : <Text style={e.vacio}>{lugares.length ? t.mapa.toca : t.mapa.sinLugares}</Text>}
+        {lugar ? <Animated.View key={lugar.id} entering={FadeInDown.duration(220)}><Detalle lugar={lugar} aqui={listo && ubicacion ? ubicacion.punto : null} /></Animated.View> : <Text style={e.vacio}>{lugares.length ? t.mapa.toca : t.mapa.sinLugares}</Text>}
         <View style={e.fuentes}>
           <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openBrowserAsync('https://www.openstreetmap.org/copyright')}><Text style={e.fuente}>© OpenStreetMap</Text></Pressable>
           <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openBrowserAsync('https://s2maps.eu')}><Text style={e.fuente}>Sentinel-2 cloudless by EOX (Copernicus 2016)</Text></Pressable>
@@ -64,25 +72,40 @@ export default function Mapa() {
   );
 }
 
-function Detalle({ lugar }: { lugar: Lugar }) {
+/**
+ * Lo que dice un punto al tocarlo. Las plantas y los puntos de interés solo muestran su
+ * información a quien está cerca; de lejos invitan a acercarse.
+ */
+function Detalle({ lugar, aqui }: { lugar: Lugar; aqui: Punto | null }) {
   const t = useTextos();
-  const especie = buscarEspecie(lugar.especie);
-  const nota = lugar.notas || (lugar.tipo === 'fauna' ? t.ficha.cuidarTexto : '');
-  const icono: Icono = ICONOS_LUGAR[lugar.tipo];
+  const chico = lugar.tipo === 'flora' || lugar.tipo === 'interes';
+  const metros = aqui ? distancia(aqui, lugar.punto) : null;
+  const cerca = !chico || (metros !== null && metros <= CERCA_METROS);
+  const especie = cerca ? buscarEspecie(lugar.especie) : undefined;
+  const clase = chico ? (lugar.tipo === 'flora' ? t.mapa.flora : t.mapa.interes) : lugar.clase ? t.mapa.zonas[lugar.clase] : null;
+  const titulo = cerca ? lugar.nombre : clase ?? lugar.nombre;
+  const nota = cerca ? lugar.notas : metros !== null ? t.mapa.acercate(textoDistancia(metros)) : t.mapa.acercateSin;
+  const tinte = lugar.tipo === 'flora' ? VERDE_FLORA : lugar.tipo === 'interes' ? AMBAR_INTERES : null;
+  const icono: Icono = iconoLugar(lugar);
   const cuerpo = (
     <>
-      {especie ? <FotoEspecie especie={especie} style={{ width: 72, height: 72, borderRadius: 12 }} /> : <View style={e.icono}><Ionicons name={icono} size={26} color={color.bosque} /></View>}
+      {especie ? <FotoEspecie especie={especie} style={{ width: 72, height: 72, borderRadius: 12 }} />
+        : <View style={[e.icono, tinte && { backgroundColor: tinte }]}><Ionicons name={icono} size={26} color={tinte ? color.papel : color.bosque} /></View>}
       <View style={e.datos}>
-        <Text style={e.nombre}>{lugar.nombre}</Text>
+        {cerca && clase && clase !== lugar.nombre ? <Text style={e.clase}>{clase}</Text> : null}
+        <Text style={e.nombre}>{titulo}</Text>
         {nota ? <Text style={e.nota}>{nota}</Text> : null}
       </View>
-      {especie ? <Ionicons name="chevron-forward" size={20} color={color.hoja} style={{ alignSelf: 'center', marginRight: 12 }} /> : null}
+      {especie ? <Ionicons name="chevron-forward" size={20} color={color.hoja} style={{ alignSelf: 'center' }} /> : null}
     </>
   );
   return especie
     ? <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/especie/[id]', params: { id: especie.id } })} style={({ pressed }) => [e.tarjeta, pressed && { opacity: 0.85 }]}>{cuerpo}</Pressable>
     : <View style={e.tarjeta}>{cuerpo}</View>;
 }
+
+const VERDE_FLORA = '#2E9E5B';
+const AMBAR_INTERES = '#E39A2D';
 
 const e = StyleSheet.create({
   arriba: { position: 'absolute', left: 16, right: 16, gap: 10 },
@@ -92,6 +115,7 @@ const e = StyleSheet.create({
   tarjeta: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   icono: { width: 56, height: 56, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: color.cielo },
   datos: { flex: 1, paddingVertical: 4, gap: 2, justifyContent: 'center' },
+  clase: { fontSize: 12, lineHeight: 16, letterSpacing: 0.4, color: color.tenue },
   nombre: { fontSize: 18, lineHeight: 24, fontFamily: letra.medio, color: color.bosque },
   nota: { fontSize: 15, lineHeight: 21, color: color.tinta },
   vacio: { fontSize: 16, lineHeight: 23, color: color.tinta },

@@ -28,7 +28,11 @@ export const en: Textos = {
     buscando: 'Finding your location…', lejos: (d) => `You are ${d} from the reserve.`,
     sinLugares: 'Places marked by the reserve will appear here.',
     toca: 'Tap a point to learn more.',
-    servicios: 'Services',
+    flora: 'Plant point of interest', interes: 'Point of interest',
+    acercate: (d: string) => `Get closer to learn more. It is ${d} away.`,
+    acercateSin: 'Get closer and turn on your location to learn more.',
+    filtroFlora: 'Plants', filtroInteres: 'Interest', filtroZonas: 'Areas',
+    zonas: { entrada: 'Entrance', cabanas: 'Cabins', banos: 'Restrooms and showers', estacionamiento: 'Parking', recepcion: 'Reception', vivero: 'Plant nursery', agua: 'Drinking water', mirador: 'Lookout', otro: 'Reserve area' },
   },
   camara: {
     titulo: 'Use the camera in the reserve', texto: "Use it to scan your cabin's QR code and to photograph plants and animals. Photos never leave your phone.",

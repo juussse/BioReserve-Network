@@ -11,7 +11,7 @@ import { useAvistamientos } from '../../especies/AvistamientosContexto';
 import { buscarEspecie } from '../../especies/catalogo';
 import { FotoEspecie } from '../../especies/FotoEspecie';
 import { useTextos } from '../../idioma/IdiomaContexto';
-import { color, letra, radio } from '../../lib/tema';
+import { color, letra } from '../../lib/tema';
 
 export default function Ficha() {
   const especie = buscarEspecie(useLocalSearchParams<{ id: string }>().id);

@@ -13,8 +13,9 @@
    "properties": {
     "id": "cabanas",
     "nombre": "Cabañas",
-    "tipo": "cabanas",
-    "notas": "Tres cabañas con techo de teja."
+    "tipo": "zona",
+    "notas": "Tres cabañas con techo de teja.",
+    "clase": "cabanas"
    }
   },
   {
@@ -29,8 +30,9 @@
    "properties": {
     "id": "banos",
     "nombre": "Baños y regaderas",
-    "tipo": "banos",
-    "notas": "Dos bloques con baños y regaderas, junto a las cabañas."
+    "tipo": "zona",
+    "notas": "Dos bloques con baños y regaderas, junto a las cabañas.",
+    "clase": "banos"
    }
   }
  ]

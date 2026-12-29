@@ -5,15 +5,15 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
 import Animated, { FadeIn, type SharedValue, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import Svg, { Defs, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
-import { FOTOS } from '../contenido/fotos';
-import { buscarEspecie } from '../especies/catalogo';
 import { useTextos } from '../idioma/IdiomaContexto';
 import { color, sombra } from '../lib/tema';
 import { proyectar, type Punto, UNIDADES_POR_METRO } from './geo';
-import { ICONOS_LUGAR, type Lugar } from './lugares';
+import { iconoLugar, type Lugar } from './lugares';
 import { ALTO, ANCHO, GENERAL, TESELA, TESELAS } from './teselas';
+
+const LOGO = require('../../assets/logo.png');
 
 /** rumbo: hacia dónde mira el teléfono, en grados desde el norte (null si no hay brújula). */
 export type Ubicacion = { punto: Punto; precision: number; rumbo?: number | null };
@@ -137,6 +137,7 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
         <View style={StyleSheet.absoluteFill} collapsable={false} accessibilityLabel={t.mapa.descripcion}>
           <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO }, estiloMapa]}>
             <Imagen vista={vista} marco={marco} />
+            <ZonasRiesgo lugares={lugares} />
           </Animated.View>
           {marco.ancho ? (
             <>
@@ -148,7 +149,7 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
                   <View style={e.punto} />
                 </Fijo>
               ) : null}
-              {lugares.map((l) => <Marcador key={l.id} lugar={l} x={x} y={y} k={k} centro={centro} elegido={l.id === elegido} onPress={onElegir ? () => onElegir(l.id) : undefined} />)}
+              {lugares.filter((l) => l.tipo !== 'riesgo').map((l) => <Marcador key={l.id} lugar={l} x={x} y={y} k={k} centro={centro} elegido={l.id === elegido} onPress={onElegir ? () => onElegir(l.id) : undefined} />)}
             </>
           ) : null}
         </View>
@@ -206,26 +207,70 @@ function Haz({ rumbo }: { rumbo: number }) {
   );
 }
 
-/** Un punto del mapa. Conserva su tamaño al acercar o alejar. */
+/** Un punto del mapa. Conserva su tamaño al acercar o alejar. Las zonas de riesgo no pasan por aquí. */
 function Marcador({ lugar, x, y, k, centro, elegido, onPress }: Posicion & { lugar: Lugar; elegido: boolean; onPress?: () => void }) {
   const p = proyectar(lugar.punto);
   const estilo = useAnimatedStyle(() => ({ transform: [{ translateX: (p.x - x.get()) * k.get() }, { translateY: (p.y - y.get()) * k.get() }] }), [p.x, p.y]);
-  const especie = buscarEspecie(lugar.especie);
-  const foto = especie?.foto ? FOTOS[especie.foto] : null;
-  const medio = foto ? 26 : 18;
+  const chico = lugar.tipo === 'flora' || lugar.tipo === 'interes';
+  const medio = chico ? 8 : 20;
+  let marca: ReactNode;
+  if (chico) {
+    marca = <View style={[e.puntito, { backgroundColor: lugar.tipo === 'flora' ? VERDE_FLORA : AMBAR_INTERES }, elegido && e.puntitoElegido]} />;
+  } else if (lugar.clase === 'entrada') {
+    marca = <View style={[e.cuadro, e.cuadroLogo, elegido && e.elegido]}><Image source={LOGO} style={{ width: 32, height: 32 }} contentFit="contain" /></View>;
+  } else {
+    marca = <View style={[e.cuadro, elegido && e.elegido]}><Ionicons name={iconoLugar(lugar)} size={21} color={color.papel} /></View>;
+  }
   return (
-    <Animated.View style={[{ position: 'absolute', ...centro, zIndex: elegido ? 1 : 0 }, estilo]} pointerEvents="box-none">
-      <Pressable accessibilityRole="button" accessibilityLabel={lugar.nombre} accessibilityState={{ selected: elegido }} disabled={!onPress} onPress={onPress} hitSlop={8} style={[e.marcador, { top: -medio }]}>
-        {foto
-          ? <Image source={foto} contentPosition={especie?.encuadre} contentFit="cover" style={[e.pinFoto, elegido && e.elegido]} />
-          : (
-            <View style={[e.pin, { backgroundColor: lugar.tipo === 'peligro' ? '#9A2F22' : color.hoja }, elegido && e.elegido]}>
-              <Ionicons name={ICONOS_LUGAR[lugar.tipo]} size={19} color={color.papel} />
-            </View>
-          )}
-        {elegido ? <Animated.Text entering={FadeIn.duration(160)} style={e.rotulo} numberOfLines={2}>{lugar.nombre}</Animated.Text> : null}
+    <Animated.View style={[{ position: 'absolute', ...centro, zIndex: elegido ? 2 : chico ? 0 : 1 }, estilo]} pointerEvents="box-none">
+      <Pressable accessibilityRole="button" accessibilityLabel={lugar.nombre} accessibilityState={{ selected: elegido }} disabled={!onPress} onPress={onPress} hitSlop={chico ? 14 : 8} style={[e.marcador, { top: -medio }]}>
+        {marca}
+        {elegido && !chico ? <Animated.Text entering={FadeIn.duration(160)} style={e.rotulo} numberOfLines={2}>{lugar.nombre}</Animated.Text> : null}
       </Pressable>
     </Animated.View>
+  );
+}
+
+const VERDE_FLORA = '#2E9E5B';
+const AMBAR_INTERES = '#E39A2D';
+const ROJO_RIESGO = '#E2462F';
+/** Radio de cada punto de riesgo y distancia hasta la que dos puntos se unen en una franja. */
+const RIESGO_RADIO = 12 * UNIDADES_POR_METRO;
+const RIESGO_UNIR = 45 * UNIDADES_POR_METRO;
+/** Capas de la mancha, de la más ancha y tenue a la más angosta. Juntas hacen el degradado. */
+const CAPAS = [1.8, 1.62, 1.45, 1.29, 1.13, 0.98, 0.84, 0.7, 0.56, 0.42];
+
+/**
+ * Zonas de riesgo: cada punto es un círculo y los puntos cercanos se unen con trazos de punta
+ * redonda. Cada capa se pinta opaca y luego se le baja la opacidad completa, así lo que se
+ * enciman no se oscurece y una fila de puntos se ve como una sola franja difuminada.
+ */
+function ZonasRiesgo({ lugares }: { lugares: Lugar[] }) {
+  const dibujo = useMemo(() => {
+    const ps = lugares.filter((l) => l.tipo === 'riesgo').map((l) => proyectar(l.punto));
+    if (!ps.length) return null;
+    const m = RIESGO_RADIO * CAPAS[0] + 4;
+    const x0 = Math.min(...ps.map((p) => p.x)) - m, y0 = Math.min(...ps.map((p) => p.y)) - m;
+    const w = Math.max(...ps.map((p) => p.x)) + m - x0, h = Math.max(...ps.map((p) => p.y)) + m - y0;
+    const tramos: string[] = [];
+    ps.forEach((a, i) => ps.slice(i + 1).forEach((b) => {
+      if (Math.hypot(a.x - b.x, a.y - b.y) <= RIESGO_UNIR) tramos.push(`M${(a.x - x0).toFixed(1)} ${(a.y - y0).toFixed(1)}L${(b.x - x0).toFixed(1)} ${(b.y - y0).toFixed(1)}`);
+    }));
+    return { x0, y0, w, h, ps: ps.map((p) => ({ x: p.x - x0, y: p.y - y0 })), d: tramos.join('') };
+  }, [lugares]);
+  if (!dibujo) return null;
+  const { x0, y0, w, h, ps, d } = dibujo;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: x0, top: y0, width: w, height: h }}>
+      {CAPAS.map((f) => (
+        <View key={f} needsOffscreenAlphaCompositing style={[StyleSheet.absoluteFill, { opacity: 0.09 }]}>
+          <Svg width={w} height={h}>
+            {d ? <Path d={d} stroke={ROJO_RIESGO} strokeWidth={RIESGO_RADIO * f * 2} strokeLinecap="round" strokeLinejoin="round" fill="none" /> : null}
+            {ps.map((p, i) => <Circle key={i} cx={p.x} cy={p.y} r={RIESGO_RADIO * f} fill={ROJO_RIESGO} />)}
+          </Svg>
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -245,8 +290,10 @@ const e = StyleSheet.create({
   margen: { position: 'absolute', backgroundColor: 'rgba(28,110,190,0.2)' },
   punto: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#1C6EBE', borderWidth: 3, borderColor: '#FFFFFF', boxShadow: '0px 1px 4px rgba(0,0,0,0.35)' },
   marcador: { position: 'absolute', left: -60, width: 120, alignItems: 'center', gap: 3 },
-  pin: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.papel, boxShadow: '0px 2px 6px rgba(0,0,0,0.3)' },
-  pinFoto: { width: 52, height: 52, borderRadius: 16, borderWidth: 2.5, borderColor: color.papel, boxShadow: '0px 2px 6px rgba(0,0,0,0.3)' },
+  cuadro: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: color.hoja, borderWidth: 2, borderColor: color.papel, boxShadow: '0px 2px 6px rgba(0,0,0,0.3)' },
+  cuadroLogo: { backgroundColor: color.papel, borderColor: color.papel },
+  puntito: { width: 16, height: 16, borderRadius: 8, borderWidth: 2.5, borderColor: color.papel, boxShadow: '0px 1px 4px rgba(0,0,0,0.4)' },
+  puntitoElegido: { transform: [{ scale: 1.35 }], borderColor: color.cielo },
   elegido: { borderColor: color.cielo, borderWidth: 3.5, transform: [{ scale: 1.08 }] },
   rotulo: { paddingHorizontal: 4, fontSize: 13, lineHeight: 17, fontWeight: '700', textAlign: 'center', color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } },
   oceano: { fontSize: 14, letterSpacing: 3, fontWeight: '500', color: 'rgba(255,255,255,0.85)', textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 3 },
