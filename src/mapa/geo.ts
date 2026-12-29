@@ -20,6 +20,12 @@ export function proyectar(p: Punto): XY {
   return { x: x - ORIGEN.x, y: y - ORIGEN.y };
 }
 
+/** Lo contrario de `proyectar`: de unidades del mapa a [longitud, latitud]. */
+export function desproyectar({ x, y }: XY): Punto {
+  const X = x + ORIGEN.x, Y = y + ORIGEN.y;
+  return [(X / MUNDO) * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - (2 * Y) / MUNDO))) / RAD];
+}
+
 export const UNIDADES_POR_METRO = MUNDO / (2 * Math.PI * 6378137 * Math.cos(15.967 * RAD));
 
 export function distancia(a: Punto, b: Punto): number {
@@ -34,5 +40,6 @@ export function camino(puntos: Punto[], cerrar = false): string {
 }
 
 export function textoDistancia(m: number): string {
-  return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km`;
+  // Espacio que no se corta: el número y la unidad quedan siempre en la misma línea.
+  return m < 1000 ? `${Math.round(m)}\u00A0m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)}\u00A0km`;
 }

@@ -35,6 +35,8 @@ export type Lugar = {
   /** Opcional en puntos de interés: enlaza con la ficha de la especie. */
   especie?: IdEspecie;
   precision?: number; fecha?: string;
+  /** Se acomodó a mano arrastrándolo en el mapa: la precisión del GPS ya no aplica. */
+  ajustado?: boolean;
 };
 
 const r6 = ([lon, lat]: Punto): Punto => [Math.round(lon * 1e6) / 1e6, Math.round(lat * 1e6) / 1e6];
@@ -68,7 +70,7 @@ export function normalizar(p: Record<string, unknown>, punto: unknown, i = 0): L
   return {
     id: texto(p.id, `f${i}`), nombre: texto(p.nombre, 'Sin nombre'), notas: texto(p.notas), tipo, punto,
     ...(clase ? { clase } : {}), ...(especie ? { especie } : {}),
-    ...(typeof p.precision === 'number' ? { precision: p.precision } : {}), ...(typeof p.fecha === 'string' ? { fecha: p.fecha } : {}),
+    ...(typeof p.precision === 'number' ? { precision: p.precision } : {}), ...(typeof p.fecha === 'string' ? { fecha: p.fecha } : {}), ...(p.ajustado === true ? { ajustado: true } : {}),
   };
 }
 

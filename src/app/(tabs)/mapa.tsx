@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,11 +19,16 @@ import { BotonMapa, type MandoMapa, MapaReserva } from '../../mapa/MapaReserva';
 import { PUBLICADOS } from '../../mapa/publicados';
 import { useUbicacion } from '../../mapa/useUbicacion';
 import { useRegistro } from '../../registro/RegistroContexto';
+import { useMoverPunto } from '../../registro/useMoverPunto';
 
 const PUNTO_RESERVA: Punto = [-97.51, 15.967];
 
 export default function Mapa() {
   const { lugares: propios, senderos } = useRegistro();
+  // En la versión de prueba, los puntos marcados en este teléfono se pueden arrastrar aquí también
+  // (las zonas de riesgo solo en el registro, para no tapar el degradado).
+  const { onMover } = useMoverPunto();
+  const moviles = useMemo(() => (REGISTRO_ACTIVO ? new Set(propios.filter((l) => l.tipo !== 'riesgo').map((l) => l.id)) : undefined), [propios]);
   const t = useTextos();
   const { top } = useSafeAreaInsets();
   const { ubicacion, estado, activar } = useUbicacion();
@@ -53,7 +59,7 @@ export default function Mapa() {
 
   return (
     <View style={{ flex: 1 }}>
-      <MapaReserva mando={mapa} lugares={lugares} ubicacion={dentro ? ubicacion : null} elegido={elegido} onElegir={(id) => setElegido(id === elegido ? null : id)} arriba={top + 64} trazos={REGISTRO_ACTIVO ? senderos : []}>
+      <MapaReserva mando={mapa} lugares={lugares} ubicacion={dentro ? ubicacion : null} elegido={elegido} onElegir={(id) => setElegido(id === elegido ? null : id)} arriba={top + 64} trazos={REGISTRO_ACTIVO ? senderos : []} moviles={moviles} onMover={onMover}>
         <BotonMapa icono={listo ? 'locate' : 'locate-outline'} etiqueta={t.mapa.ver} activo={listo && dentro} onPress={() => (listo && ubicacion && dentro ? mapa.current?.centrar(ubicacion.punto) : activar())} />
       </MapaReserva>
       <View style={[e.arriba, { top: top + 12 }]} pointerEvents="box-none">
@@ -90,6 +96,7 @@ function Detalle({ lugar, aqui }: { lugar: Lugar; aqui: Punto | null }) {
   const cuerpo = (
     <>
       {especie ? <FotoEspecie especie={especie} style={{ width: 72, height: 72, borderRadius: 12 }} />
+        : lugar.clase === 'entrada' ? <View style={[e.icono, { backgroundColor: color.papel }]}><Image source={require('../../../assets/logo.png')} style={{ width: 44, height: 44 }} contentFit="contain" /></View>
         : <View style={[e.icono, tinte && { backgroundColor: tinte }]}><Ionicons name={icono} size={26} color={tinte ? color.papel : color.bosque} /></View>}
       <View style={e.datos}>
         {cerca && clase && clase !== lugar.nombre ? <Text style={e.clase}>{clase}</Text> : null}

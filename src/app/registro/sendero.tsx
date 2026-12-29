@@ -16,6 +16,7 @@ import { BotonMapa, type MandoMapa, MapaReserva, type Ubicacion } from '../../ma
 import { largo, type Sendero } from '../../mapa/senderos';
 import { cargarBorrador, guardarBorrador } from '../../registro/almacen';
 import { useRegistro } from '../../registro/RegistroContexto';
+import { useMoverPunto } from '../../registro/useMoverPunto';
 
 /** Lecturas peores que esto no se guardan: el punto caería lejos del sendero real. */
 const PRECISION_MAXIMA = 25;
@@ -30,7 +31,8 @@ type Estado = 'listo' | 'grabando' | 'pausa';
  */
 export default function GrabarSendero() {
   useKeepAwake();
-  const { guardarSendero } = useRegistro();
+  const { guardarSendero, lugares } = useRegistro();
+  const { moviles, onMover } = useMoverPunto();
   const { mostrar } = useMensajes();
   const { bottom } = useSafeAreaInsets();
   const mapa = useRef<MandoMapa>(null);
@@ -123,9 +125,14 @@ export default function GrabarSendero() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={{ flex: 1 }}>
-        <MapaReserva mando={mapa} ubicacion={aqui} trazos={[{ id: 'vivo', puntos, vivo: true }]}>
+        <MapaReserva mando={mapa} ubicacion={aqui} lugares={lugares} moviles={moviles} onMover={onMover} trazos={[{ id: 'vivo', puntos, vivo: true }]}>
           <BotonMapa icono="locate" etiqueta="Centrar en mí" onPress={() => aqui && mapa.current?.centrar(aqui.punto)} />
         </MapaReserva>
+        {/* Agregar puntos sin dejar de grabar: el formulario se abre encima y el GPS sigue. */}
+        <Pressable accessibilityRole="button" onPress={() => router.push('/registro/lugar')} style={({ pressed }) => [e.agregar, pressed && { backgroundColor: color.salvia }]}>
+          <Ionicons name="add" size={22} color={color.bosque} />
+          <Text style={e.agregarTexto}>Agregar punto</Text>
+        </Pressable>
         {grabando ? (
           <Animated.View entering={FadeIn.duration(200)} style={e.grabando} accessibilityLiveRegion="polite">
             <View style={e.puntoRojo} />
@@ -171,6 +178,8 @@ function Dato({ valor, etiqueta, alerta }: { valor: string; etiqueta: string; al
 }
 
 const e = StyleSheet.create({
+  agregar: { position: 'absolute', right: 16, bottom: 40, height: 52, paddingHorizontal: 18, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: color.cielo, boxShadow: '0px 2px 8px rgba(0,0,0,0.25)' },
+  agregarTexto: { fontSize: 15, fontFamily: letra.medio, color: color.bosque },
   grabando: { position: 'absolute', top: 14, left: 14, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, height: 34, borderRadius: 17, backgroundColor: 'rgba(25,28,26,0.85)' },
   puntoRojo: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#E2462F' },
   grabandoTexto: { color: '#FFFFFF', fontSize: 14, fontFamily: letra.medio },

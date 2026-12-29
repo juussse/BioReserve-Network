@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
-import { memo, type ReactNode, type Ref, useImperativeHandle, useEffect, useMemo, useState } from 'react';
+import { memo, type ReactNode, type Ref, useCallback, useImperativeHandle, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
 import Animated, { FadeIn, type SharedValue, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -9,7 +10,7 @@ import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg'
 
 import { useTextos } from '../idioma/IdiomaContexto';
 import { color, sombra } from '../lib/tema';
-import { proyectar, type Punto, UNIDADES_POR_METRO } from './geo';
+import { desproyectar, proyectar, type Punto, UNIDADES_POR_METRO } from './geo';
 import { iconoLugar, type Lugar } from './lugares';
 import { ALTO, ANCHO, GENERAL, TESELA, TESELAS } from './teselas';
 
@@ -58,11 +59,13 @@ type Props = {
   mando?: Ref<MandoMapa>; children?: ReactNode;
   /** Senderos en bruto: cada punto grabado se ve. El último del que se graba, resaltado. */
   trazos?: { id: string; puntos: Punto[]; vivo?: boolean }[];
+  /** Puntos que se pueden arrastrar (los marcados en este teléfono) y qué hacer al soltarlos. */
+  moviles?: ReadonlySet<string>; onMover?: (id: string, punto: Punto) => void;
   /** Espacio que ocupan otros elementos arriba del mapa. */
   arriba?: number;
 };
 
-export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando, children, arriba = 14, trazos = [] }: Props) {
+export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando, children, arriba = 14, trazos = [], moviles, onMover }: Props) {
   const t = useTextos();
   const [marco, setMarco] = useState({ ancho: 0, alto: 0 });
   const [vista, setVista] = useState<Vista>({ ...CENTRO, k: K_INICIAL });
@@ -152,7 +155,10 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
                   <View style={e.punto} />
                 </Fijo>
               ) : null}
-              {lugares.filter((l) => l.tipo !== 'riesgo').map((l) => <Marcador key={l.id} lugar={l} x={x} y={y} k={k} centro={centro} elegido={l.id === elegido} onPress={onElegir ? () => onElegir(l.id) : undefined} />)}
+              {lugares.filter((l) => l.tipo !== 'riesgo' || moviles?.has(l.id)).map((l) => (
+                <Marcador key={l.id} lugar={l} x={x} y={y} k={k} centro={centro} elegido={l.id === elegido} onPress={onElegir ? () => onElegir(l.id) : undefined}
+                  onMover={onMover && moviles?.has(l.id) ? (punto) => onMover(l.id, punto) : undefined} />
+              ))}
             </>
           ) : null}
         </View>
@@ -211,10 +217,24 @@ function Haz({ rumbo }: { rumbo: number }) {
 }
 
 /** Un punto del mapa. Conserva su tamaño al acercar o alejar. Las zonas de riesgo no pasan por aquí. */
-function Marcador({ lugar, x, y, k, centro, elegido, onPress }: Posicion & { lugar: Lugar; elegido: boolean; onPress?: () => void }) {
+function Marcador({ lugar, x, y, k, centro, elegido, onPress, onMover }: Posicion & { lugar: Lugar; elegido: boolean; onPress?: () => void; onMover?: (p: Punto) => void }) {
   const p = proyectar(lugar.punto);
-  const estilo = useAnimatedStyle(() => ({ transform: [{ translateX: (p.x - x.get()) * k.get() }, { translateY: (p.y - y.get()) * k.get() }] }), [p.x, p.y]);
-  const chico = lugar.tipo === 'flora' || lugar.tipo === 'interes';
+  // Arrastre: se mantiene presionado, vibra apenas y se mueve con el dedo. Al soltar, esa es la
+  // nueva posición. dx y dy están en unidades del mapa y vuelven a 0 cuando llega la posición nueva.
+  const dx = useSharedValue(0), dy = useSharedValue(0), alzado = useSharedValue(0);
+  useEffect(() => { dx.set(0); dy.set(0); }, [p.x, p.y, dx, dy]);
+  const vibrar = useCallback(() => { Haptics.selectionAsync().catch(() => {}); }, []);
+  const soltar = useCallback((nx: number, ny: number) => onMover?.(desproyectar({ x: nx, y: ny })), [onMover]);
+  const tomar = usePanGesture({
+    enabled: !!onMover,
+    activateAfterLongPress: 380,
+    onActivate: () => { 'worklet'; alzado.set(withSpring(1, { damping: 14, stiffness: 220 })); scheduleOnRN(vibrar); },
+    onUpdate: (ev) => { 'worklet'; dx.set(ev.translationX / k.get()); dy.set(ev.translationY / k.get()); },
+    onDeactivate: () => { 'worklet'; alzado.set(withSpring(0, { damping: 14, stiffness: 220 })); scheduleOnRN(soltar, p.x + dx.get(), p.y + dy.get()); },
+  });
+  const estilo = useAnimatedStyle(() => ({ transform: [{ translateX: (p.x + dx.get() - x.get()) * k.get() }, { translateY: (p.y + dy.get() - y.get()) * k.get() }] }), [p.x, p.y]);
+  const levantado = useAnimatedStyle(() => ({ transform: [{ translateY: -10 * alzado.get() }, { scale: 1 + 0.3 * alzado.get() }], opacity: 1 - 0.1 * alzado.get() }));
+  const chico = lugar.tipo === 'flora' || lugar.tipo === 'interes' || lugar.tipo === 'riesgo';
   const medio = chico ? 5 : 20;
   // Crece con un pequeño rebote al elegirlo y vuelve suave al soltarlo.
   const quieto = useReducedMotion();
@@ -226,7 +246,7 @@ function Marcador({ lugar, x, y, k, centro, elegido, onPress }: Posicion & { lug
   const crece = useAnimatedStyle(() => ({ transform: [{ scale: tam.get() }] }));
   let marca: ReactNode;
   if (chico) {
-    marca = <Animated.View style={[e.puntito, { backgroundColor: lugar.tipo === 'flora' ? VERDE_FLORA : AMBAR_INTERES }, elegido && e.puntitoElegido, crece]} />;
+    marca = <Animated.View style={[e.puntito, { backgroundColor: lugar.tipo === 'flora' ? VERDE_FLORA : lugar.tipo === 'riesgo' ? ROJO_RIESGO : AMBAR_INTERES }, elegido && e.puntitoElegido, crece]} />;
   } else if (lugar.clase === 'entrada') {
     marca = <Animated.View style={[e.cuadro, e.cuadroLogo, elegido && e.elegido, crece]}><Image source={LOGO} style={{ width: 32, height: 32 }} contentFit="contain" /></Animated.View>;
   } else {
@@ -234,10 +254,14 @@ function Marcador({ lugar, x, y, k, centro, elegido, onPress }: Posicion & { lug
   }
   return (
     <Animated.View style={[{ position: 'absolute', ...centro, zIndex: elegido ? 2 : chico ? 0 : 1 }, estilo]} pointerEvents="box-none">
-      <Pressable accessibilityRole="button" accessibilityLabel={lugar.nombre} accessibilityState={{ selected: elegido }} disabled={!onPress} onPress={onPress} hitSlop={chico ? 18 : 8} style={[e.marcador, { top: -medio }]}>
-        {marca}
-        {elegido && !chico ? <Animated.Text entering={FadeIn.duration(160)} style={e.rotulo} numberOfLines={2}>{lugar.nombre}</Animated.Text> : null}
-      </Pressable>
+      <GestureDetector gesture={tomar}>
+        <Animated.View style={[e.marcador, { top: -medio }, levantado]} collapsable={false}>
+          <Pressable accessibilityRole="button" accessibilityLabel={lugar.nombre} accessibilityHint={onMover ? 'Mantén presionado para arrastrarlo' : undefined} accessibilityState={{ selected: elegido }} disabled={!onPress} onPress={onPress} hitSlop={chico ? 18 : 8} style={{ alignItems: 'center' }}>
+            {marca}
+            {elegido && !chico ? <Animated.Text entering={FadeIn.duration(160)} style={e.rotulo} numberOfLines={2}>{lugar.nombre}</Animated.Text> : null}
+          </Pressable>
+        </Animated.View>
+      </GestureDetector>
     </Animated.View>
   );
 }

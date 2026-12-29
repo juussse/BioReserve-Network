@@ -10,6 +10,7 @@ import { color } from '../../lib/tema';
 import { MapaReserva } from '../../mapa/MapaReserva';
 import { type ClaseZona, CLASES_ZONA, type TipoLugar, TIPOS_LUGAR } from '../../mapa/lugares';
 import { useUbicacion } from '../../mapa/useUbicacion';
+import { useMoverPunto } from '../../registro/useMoverPunto';
 
 const AYUDA: Record<TipoLugar, string> = {
   flora: 'Un punto verde chico. De lejos solo dice que es flora; quien se acerque a menos de 40 m ve el nombre y la información.',
@@ -21,6 +22,7 @@ const AYUDA: Record<TipoLugar, string> = {
 export default function MarcarLugar() {
   const { lugares, guardar: guardarLugar } = useRegistro();
   const { ubicacion, estado } = useUbicacion();
+  const { moviles, onMover } = useMoverPunto();
   const [tipo, setTipo] = useState<TipoLugar>('flora');
   const [clase, setClase] = useState<ClaseZona>('entrada');
   const [nombre, setNombre] = useState('');
@@ -47,7 +49,7 @@ export default function MarcarLugar() {
 
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-      <View style={{ height: 240 }}><MapaReserva ubicacion={ubicacion} lugares={lugares} /></View>
+      <View style={{ height: 240 }}><MapaReserva ubicacion={ubicacion} lugares={lugares} moviles={moviles} onMover={onMover} /></View>
       <View style={e.cuerpo}>
         {estado === 'negado' ? <Aviso icono="location-outline" texto="La app no tiene permiso de ubicación. Actívalo en los ajustes del teléfono." />
           : <Text style={e.texto}>{ubicacion ? `Párate justo en el lugar. Precisión actual: ±${Math.round(ubicacion.precision)} m.` : 'Buscando señal GPS…'}</Text>}
