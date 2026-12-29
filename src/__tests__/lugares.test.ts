@@ -1,5 +1,5 @@
 import { distancia, proyectar, type Punto, UNIDADES_POR_METRO } from '../mapa/geo';
-import { aGeoJson, deGeoJson, type Lugar } from '../mapa/lugares';
+import { aGeoJson, codigoDe, deGeoJson, type Lugar } from '../mapa/lugares';
 import { PUBLICADOS } from '../mapa/publicados';
 import { aGeoJsonTodo, largo } from '../mapa/senderos';
 
