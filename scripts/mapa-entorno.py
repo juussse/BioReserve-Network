@@ -1,34 +1,43 @@
 """
-Alrededores de la reserva para el mapa sin internet (assets/mapa/entorno.jpg).
+Alrededores de la reserva para el mapa sin internet, con el mismo estilo que la reserva
+(scripts/mapa-realista.py): colores de Sentinel-2 y encima copas de árboles, arena, oleaje y
+caminos dibujados.
 
 Entradas (scripts/datos/entorno/):
-  sat14.png   teselas z14 de EOX Sentinel-2 cloudless 2020, columnas 3752-3755, filas 7452-7456
-  osm15.png   teselas z15 de OpenStreetMap, columnas 7506-7509, filas 14907-14911
-  ruta15.npy  ruta de llegada (fila, columna) en píxeles de osm15.png
-  reserva/    las teselas de la reserva tal como las deja mapa-realista.py
+  sat14.png       teselas z14 de EOX Sentinel-2 cloudless 2020, columnas 3752-3755, filas 7452-7456
+  caminos15.json  caminos y carretera de OpenStreetMap (líneas en píxeles z15 de osm15.png,
+                  columnas 7506-7509, filas 14907-14911)
+  ruta15.npy      ruta de llegada (fila, columna) en píxeles z15 de osm15.png
+  reserva/        las teselas de la reserva tal como las deja mapa-realista.py
 
-Hace tres cosas:
-  1. La imagen satelital con los caminos y la ruta amarilla, alineadas con la reserva.
-  2. Un margen alrededor que se difumina y se oscurece, para poder moverse más allá del borde.
-  3. Las orillas de la imagen de la reserva se funden con la satelital, sin corte.
+Salidas:
+  assets/mapa/entorno/F-C.jpg   teselas de 512 unidades a 1 px por unidad
+  assets/mapa/entorno.jpg       vista general (2.67 unidades por px)
+  assets/mapa/F-C.jpg, general.jpg   las de la reserva, con las orillas fundidas en los alrededores
+  src/mapa/teselasEntorno.ts
 
-Imprime los valores que van en src/mapa/geo.ts (ORIGEN) y src/mapa/entorno.ts.
+Imprime los valores para src/mapa/geo.ts (ORIGEN) y src/mapa/entorno.ts.
 Correr después de mapa-realista.py (si este se vuelve a correr, copiar sus teselas a datos/entorno/reserva).
 """
 import json, math, os
-import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
-from scipy.ndimage import gaussian_filter, gaussian_filter1d
+import numpy as np, cv2
+from PIL import Image
+from scipy.ndimage import gaussian_filter1d
 
-AQUI = os.path.dirname(__file__)
+AQUI = os.path.dirname(os.path.abspath(__file__))
 D = os.path.join(AQUI, 'datos', 'entorno')
 SALIDA = os.path.join(AQUI, '..', 'assets', 'mapa')
 MUNDO = 256 * 2 ** 17
 X15, Y15 = 7506 * 256, 14907 * 256          # esquina de osm15.png en píxeles z15
-ARRIBA = 120                                 # px z15 de imagen real por encima de osm15.png
-M = 160                                      # margen difuminado, px z15
-S = 1.5                                      # px de salida por px z15 (1 px = 4/S unidades)
-TESELA, ESCALA_RES = 256, 3
+ARRIBA, M = 120, 160                         # px z15: imagen nítida sobre osm15 y margen difuminado
+x0, y0, x1, y1 = -M, -ARRIBA - M, 1024 + M, 1280 + M
+ANCHO, ALTO = (x1 - x0) * 4, (y1 - y0) * 4  # unidades
+ORIGEN = ((X15 + x0) * 4, (Y15 + y0) * 4)
+UTIL = (M * 4, M * 4, (M + 1024) * 4, (M + ARRIBA + 1280) * 4)
+T, PAD = 512, 128                            # unidades por tesela; borde extra al procesar
+G = 0.5                                      # px por unidad de las capas globales
+VISTA = 4 / 1.5                              # unidades por px de entorno.jpg
+TES_RES, ESC_RES, FUNDIDO = 256, 3, 300
 
 
 def crudo(lon, lat):
@@ -39,48 +48,78 @@ def inv(x, y):
     return (x / MUNDO * 360 - 180, math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * y / MUNDO)))))
 
 
-# Rectángulo de salida en px z15 relativos a osm15.png
-x0, y0, x1, y1 = -M, -ARRIBA - M, 1024 + M, 1280 + M
-W, H = int((x1 - x0) * S), int((y1 - y0) * S)
-ORIGEN = ((X15 + x0) * 4, (Y15 + y0) * 4)    # en unidades z17
+R = crudo(-97.524364, 15.971832)
+RX, RY = R[0] - ORIGEN[0], R[1] - ORIGEN[1]
+RAN, RAL = 2371, 937
 
-# --- 1. satélite: esquina de sat14 en px z15 relativos a osm15.png
-SX, SY = 3752 * 512 - X15, 7452 * 512 - Y15
-sat = Image.open(os.path.join(D, 'sat14.png')).convert('RGB')
-sat = sat.resize((int(sat.width * 2 * S), int(sat.height * 2 * S)), Image.LANCZOS)
-sat = ImageEnhance.Color(sat).enhance(1.12)
-lienzo = np.zeros((H, W, 3), float)
-conocido = np.zeros((H, W), bool)
-sx, sy = int((SX - x0) * S), int((SY - y0) * S)  # dónde cae la esquina de sat14 en el lienzo
-sa = np.asarray(sat).astype(float)
-ya, yb, xa, xb = max(0, sy), min(H, sy + sa.shape[0]), max(0, sx), min(W, sx + sa.shape[1])
-lienzo[ya:yb, xa:xb] = sa[ya - sy:yb - sy, xa - sx:xb - sx]
-conocido[ya:yb, xa:xb] = True
-ox = int(-x0 * S)  # esquina de osm15.png en el lienzo
+# ---------------------------------------------------------------- capas globales (2 unidades por px)
+sat = cv2.cvtColor(cv2.imread(os.path.join(D, 'sat14.png')), cv2.COLOR_BGR2RGB).astype(np.float32)
+# esquina de sat14 en unidades del mapa (cada px de z14 mide 8 unidades)
+SUX, SUY = (3752 * 512 - X15 - x0) * 4, (7452 * 512 - Y15 - y0) * 4
+GW, GH = int(ANCHO * G), int(ALTO * G)
+aG = np.float32([[8 * G, 0, SUX * G], [0, 8 * G, SUY * G]])
+llevar = lambda a, interp=cv2.INTER_CUBIC: cv2.warpAffine(a, aG, (GW, GH), flags=interp, borderMode=cv2.BORDER_REFLECT)
 
-# --- 2. margen: fuera de lo conocido se refleja la imagen; luego todo el borde se difumina
-ys, xs = np.nonzero(conocido)
-cy0, cy1, cx0, cx1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-nucleo = lienzo[cy0:cy1, cx0:cx1]
-lienzo = np.pad(nucleo, ((cy0, H - cy1), (cx0, W - cx1), (0, 0)), mode='reflect')
-yy, xx = np.mgrid[0:H, 0:W]
-# distancia hacia afuera del área útil (la de osm15 más lo de arriba)
-ux0, uy0, ux1, uy1 = -x0 * S, (-y0 - ARRIBA) * S, (1024 - x0) * S, (1280 - y0) * S
-fuera = np.hypot(np.maximum(0, np.maximum(ux0 - xx, xx - ux1)), np.maximum(0, np.maximum(uy0 - yy, yy - uy1)))
-suave = lambda t: (lambda c: c * c * (3 - 2 * c))(np.clip(t, 0, 1))
-wb = suave(fuera / (M * S * 0.45))[..., None]       # se vuelve borroso pronto
-wo = suave(fuera / (M * S))[..., None]              # y se apaga poco a poco hasta la orilla
-borroso = np.stack([gaussian_filter(lienzo[..., c], 10 * S) for c in range(3)], -1)
-lienzo = lienzo * (1 - wb) + borroso * wb
-gris = lienzo.mean(2, keepdims=True)
-lienzo = lienzo + (gris - lienzo) * 0.5 * wo        # menos color
-lienzo = lienzo * (1 - 0.38 * wo)                   # y más oscuro
-
-terreno = Image.fromarray(lienzo.clip(0, 255).astype(np.uint8))
-UPP = 4 / S                                              # unidades por px de entorno
+# Clases a partir del color: agua (mar y laguna), arena, vegetación verde; lo demás es tierra con matorral.
+L0 = sat.mean(2)
+media = cv2.blur(L0, (15, 15))
+desv = np.sqrt(np.maximum(cv2.blur(L0 * L0, (15, 15)) - media * media, 0))
+s = cv2.GaussianBlur(sat, (0, 0), 1.2)
+r, g, b = s[..., 0], s[..., 1], s[..., 2]
+L = s.mean(2)
+agua = ((b > r + 8) & (b >= g - 4) & (L < 90)) | ((L < 30) & (g - r < 14) & (desv < 3)) | ((desv < 1.3) & (L < 35))
+agua |= (b > 0.72 * g) & (r < 45) & (g < 110)          # mar poco profundo junto a la playa (verde azulado)
+arena = (L > 95) & (r >= 0.9 * b) & ~agua
+veg = (g > r + 5) & (g > b + 8) & ~agua & ~arena
+satG = llevar(sat)
+mascG = {k: np.clip(llevar(cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.7), cv2.INTER_LINEAR), 0, 1)
+         for k, m in (('agua', agua), ('arena', arena), ('veg', veg))}
+distG = cv2.distanceTransform((mascG['agua'] > 0.5).astype(np.uint8), cv2.DIST_L2, 5) / G  # unidades
 
 
-# --- caminos como líneas (de caminos15.json, sacado de osm15.png) y la ruta, en unidades del mapa
+def ruido_global(tam, semilla):
+    """Rejilla de valores al azar cada `tam` unidades; se lee con muestra() (interpolación cúbica)."""
+    return np.random.default_rng(semilla).random((int(ALTO / tam) + 4, int(ANCHO / tam) + 4)).astype(np.float32), tam
+
+
+RUIDOS = {k: ruido_global(t, k) for k, t in ((4, 3), (5, 18), (6, 1), (7, 20), (8, 2), (12, 30))}
+
+
+def muestra(capa, tx, ty, n, ppu_capa, interp=cv2.INTER_CUBIC):
+    """Recorte de una capa global para el cuadro de n×n unidades que empieza en (tx, ty), a 1 px por unidad."""
+    u = (np.arange(n, dtype=np.float32) + tx + 0.5) * ppu_capa - 0.5
+    v = (np.arange(n, dtype=np.float32) + ty + 0.5) * ppu_capa - 0.5
+    mx, my = np.meshgrid(u, v)
+    return cv2.remap(capa, mx, my, interp, borderMode=cv2.BORDER_REFLECT)
+
+
+def ruido(k, tx, ty, n):
+    rej, tam = RUIDOS[k]
+    return muestra(rej, tx + tam, ty + tam, n, 1 / tam)
+
+
+# Árboles: mismas copas que en la reserva (radio 2.2 a 5.5 unidades) y algunos sueltos en el matorral.
+rng = np.random.default_rng(11)
+
+
+def plantar(zona, densidad, rmin, rmax):
+    ys, xs = np.nonzero(zona)
+    n = rng.random(len(xs)) < densidad
+    xs, ys = xs[n], ys[n]
+    return np.stack([(xs + rng.random(len(xs))) / G, (ys + rng.random(len(xs))) / G,
+                     rng.uniform(rmin, rmax, len(xs)), rng.uniform(0.55, 1.0, len(xs))], 1).astype(np.float32)
+
+
+dens = muestra(RUIDOS[12][0], RUIDOS[12][1], RUIDOS[12][1], 1, 1)  # forma de llamada; abajo la capa completa
+gy_, gx_ = np.mgrid[0:GH, 0:GW].astype(np.float32)
+dens = cv2.remap(RUIDOS[12][0], (gx_ + 0.5) / G / 30 + 1 - 0.5, (gy_ + 0.5) / G / 30 + 1 - 0.5, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+ARBOLES = np.vstack([
+    plantar(mascG['veg'] > 0.5, 0.11, 2.2, 5.5),
+    plantar((mascG['veg'] < 0.12) & (mascG['arena'] < 0.12) & (mascG['agua'] < 0.12) & (dens > 0.62), 0.03, 1.6, 3.8),
+])
+del gy_, gx_
+
+# ---------------------------------------------------------------- caminos y ruta (en unidades del mapa)
 def a_unidades(xy):
     return [((x - x0) * 4, (y - y0) * 4) for x, y in xy]
 
@@ -89,133 +128,183 @@ def alisar(c, sigma):
     c = np.asarray(c, float)
     if len(c) < 5:
         return c
-    r = np.stack([gaussian_filter1d(c[:, 0], sigma, mode='nearest'), gaussian_filter1d(c[:, 1], sigma, mode='nearest')], 1)
-    r[0], r[-1] = c[0], c[-1]
-    return r
+    r_ = np.stack([gaussian_filter1d(c[:, 0], sigma, mode='nearest'), gaussian_filter1d(c[:, 1], sigma, mode='nearest')], 1)
+    r_[0], r_[-1] = c[0], c[-1]
+    return r_
 
 
 def rdp(c, tol):
     c = np.asarray(c, float)
     if len(c) < 3:
         return c
-    a, b = c[0], c[-1]
-    ab = b - a
+    a, b_ = c[0], c[-1]
+    ab = b_ - a
     n = np.hypot(*ab) or 1e-9
     d = np.abs(ab[0] * (c[:, 1] - a[1]) - ab[1] * (c[:, 0] - a[0])) / n
     i = int(d.argmax())
     if d[i] <= tol:
-        return np.array([a, b])
+        return np.array([a, b_])
     return np.vstack([rdp(c[:i + 1], tol)[:-1], rdp(c[i:], tol)])
 
 
 cam = json.load(open(os.path.join(D, 'caminos15.json')))
-CAMINOS = [a_unidades(rdp(alisar(c, 1.5), 1.1).tolist()) for c in cam['caminos']]  # calles rectas
+CAMINOS = [a_unidades(rdp(alisar(c, 1.5), 1.1).tolist()) for c in cam['caminos']]
 CARRETERA = [a_unidades(rdp(alisar(c, 2.5), 0.6).tolist()) for c in cam['carretera']]
 p = np.load(os.path.join(D, 'ruta15.npy'))
-# termina donde sale el camino que baja a la reserva
-ex, ey = crudo(-97.5148, 15.9692)
+ex, ey = crudo(-97.5148, 15.9692)            # termina donde sale el camino que baja a la reserva
 ex, ey = ex / 4 - X15, ey / 4 - Y15
 p = p[:np.argmin((p[:, 1] - ex) ** 2 + (p[:, 0] - ey) ** 2) + 1]
-r = alisar(p[:, ::-1], 3)
-RUTA = a_unidades(r[::3].tolist() + [r[-1].tolist()])
-puntos = [(x / UPP, y / UPP) for x, y in RUTA]          # en px de entorno.jpg
+rr = alisar(p[:, ::-1], 3)
+RUTA = a_unidades(rr[::3].tolist() + [rr[-1].tolist()])
 
 
-def dibujar(fondo, ux, uy, ppu, ss=2):
-    """Dibuja caminos, carretera y ruta sobre `fondo` (que empieza en ux, uy y tiene ppu px por unidad)."""
-    w, h = fondo.size
-    capa = Image.new('RGBA', (w * ss, h * ss), (0, 0, 0, 0))
-    d = ImageDraw.Draw(capa)
-    f = ppu * ss
-    P = lambda ls: [((x - ux) * f, (y - uy) * f) for x, y in ls]
-    grosor = lambda u, minimo: max(minimo, round(u * f))
+def lineas(img, tx, ty, ppu):
+    """Caminos con los colores de la reserva y la carretera federal en gris. La ruta la dibuja la app (vector)."""
+    f = 16 * ppu
+    P = lambda ls: (np.array([((x - tx) * f, (y - ty) * f) for x, y in ls])).astype(np.int32)
+    w = lambda u: max(1, int(round(u * ppu)))
     for ls in CAMINOS:
-        d.line(P(ls), fill=(45, 40, 30, 110), width=grosor(7, 2 * ss), joint='curve')
+        cv2.polylines(img, [P(ls)], False, (150, 128, 92), w(5), cv2.LINE_AA, 4)
     for ls in CAMINOS:
-        d.line(P(ls), fill=(240, 236, 224, 225), width=grosor(4.2, ss), joint='curve')
+        cv2.polylines(img, [P(ls)], False, (196, 176, 136), w(3.2), cv2.LINE_AA, 4)
     for ls in CARRETERA:
-        d.line(P(ls), fill=(70, 35, 15, 140), width=grosor(12, 3 * ss), joint='curve')
+        cv2.polylines(img, [P(ls)], False, (88, 86, 80), w(12), cv2.LINE_AA, 4)
     for ls in CARRETERA:
-        d.line(P(ls), fill=(242, 152, 88, 240), width=grosor(8, 2 * ss), joint='curve')
-    d.line(P(RUTA), fill=(40, 30, 10, 235), width=grosor(9, 4 * ss), joint='curve')
-    d.line(P(RUTA), fill=(255, 200, 60, 255), width=grosor(5.5, 2 * ss), joint='curve')
-    capa = capa.resize((w, h), Image.LANCZOS)
-    return Image.alpha_composite(fondo.convert('RGBA'), capa).convert('RGB')
+        cv2.polylines(img, [P(ls)], False, (132, 130, 124), w(9), cv2.LINE_AA, 4)
 
 
-img = dibujar(terreno, 0, 0, 1 / UPP)
-img.save(os.path.join(SALIDA, 'entorno.jpg'), quality=82, optimize=True)
+# ---------------------------------------------------------------- dibujo de un cuadro (como mapa-realista.py)
+tono = lambda c: np.array(c, np.float32)
 
-# --- 3. la reserva se funde con el satélite en sus orillas
-R = crudo(-97.524364, 15.971832)
-RX, RY = R[0] - ORIGEN[0], R[1] - ORIGEN[1]              # unidades
-AN, AL, FUNDIDO = 2371, 937, 300                         # unidades
-base = img.crop((int(RX / UPP) - 2, int(RY / UPP) - 2, int((RX + AN) / UPP) + 120, int((RY + AL) / UPP) + 120))
-bx0, by0 = (int(RX / UPP) - 2) * UPP, (int(RY / UPP) - 2) * UPP
+
+def dibujar(tx, ty):
+    n = T + 2 * PAD
+    ox, oy = tx - PAD, ty - PAD
+    img = muestra(satG, ox, oy, n, G)
+    img = cv2.GaussianBlur(img, (0, 0), 0.8)
+    img = np.clip((np.clip(img, 0, 255) / 255) ** 0.78 * 255 * 1.12, 0, 255)
+    suave = lambda k, sg: cv2.GaussianBlur(np.clip(muestra(mascG[k], ox, oy, n, G, cv2.INTER_LINEAR), 0, 1), (0, 0), sg)[..., None]
+    mV, mP, mM = suave('veg', 2.5), suave('arena', 1.2), suave('agua', 1.5)
+    mT = np.clip(1 - mV - mP - mM, 0, 1)
+
+    altura = np.zeros((n, n), np.float32)
+    sel = ARBOLES[(ARBOLES[:, 0] > ox - 8) & (ARBOLES[:, 0] < ox + n + 8) & (ARBOLES[:, 1] > oy - 8) & (ARBOLES[:, 1] < oy + n + 8)]
+    for x, y, rad, h in sel:
+        cv2.circle(altura, (int((x - ox) * 16), int((y - oy) * 16)), int(rad * 16), float(h), -1, cv2.LINE_AA, 4)
+    altura = cv2.GaussianBlur(altura, (0, 0), 0.9)
+    relieve = cv2.filter2D(altura, -1, np.array([[1, 0.5, 0], [0.5, 0, -0.5], [0, -0.5, -1]], np.float32))
+    sombra = cv2.GaussianBlur(np.roll(np.roll(altura, 2, 0), 2, 1), (0, 0), 1) - altura
+    luzV = np.clip(0.74 + 0.36 * altura + 1.5 * relieve - 0.22 * np.clip(sombra, 0, 1), 0.52, 1.35)
+    arboles = np.clip(altura * 1.6, 0, 1)[..., None]
+    luzT = 0.9 + 0.12 * ruido(4, ox, oy, n) + 0.08 * ruido(5, ox, oy, n)
+    luzP = 0.96 + 0.06 * ruido(6, ox, oy, n)
+    marB = (mM[..., 0] > 0.5).astype(np.uint8) * 255
+    hum = cv2.GaussianBlur(((cv2.dilate(marB, np.ones((7, 7), np.uint8)) > 0) & (mP[..., 0] > 0.5)).astype(np.float32), (0, 0), 3)[..., None]
+    dist = muestra(distG, ox, oy, n, G, cv2.INTER_LINEAR)
+    ola = (np.sin(dist * 0.55 + ruido(7, ox, oy, n) * 6) * 0.5 + 0.5) * np.exp(-dist / 45)
+    espuma = (np.exp(-dist / 4.0) * (0.55 + 0.45 * ruido(8, ox, oy, n)))[..., None] * (mM > 0.3)
+
+    out = img.copy()
+    out = out * (1 - mV) + (out * 0.55 + tono([46, 82, 44]) * 0.45) * luzV[..., None] * mV
+    out = out * (1 - mT) + (out * 0.7 + tono([150, 140, 96]) * 0.3) * luzT[..., None] * mT
+    sueltos = arboles * mT
+    out = out * (1 - sueltos) + (tono([52, 84, 46]) * np.clip(luzV, 0.4, 1.4)[..., None]) * sueltos
+    out = out * (1 - 0.25 * np.clip(sombra, 0, 1)[..., None] * mT)
+    are = (out * 0.35 + tono([228, 212, 170]) * 0.65) * luzP[..., None]
+    are = are * (1 - hum * 0.35) + tono([170, 150, 110]) * hum * 0.35
+    out = out * (1 - mP) + are * mP
+    agu = out * 0.5 + tono([34, 96, 122]) * 0.5
+    agu = agu * (0.94 + 0.1 * ola[..., None]) + tono([230, 240, 238]) * espuma * 0.7
+    out = out * (1 - mM) + np.clip(agu, 0, 255) * mM
+
+    out = np.ascontiguousarray(out.astype(np.float32))
+    lineas(out, ox, oy, 1)
+    out = cv2.addWeighted(out, 1.35, cv2.GaussianBlur(out, (0, 0), 2.0), -0.35, 0)
+
+    # margen: fuera de la parte útil se vuelve borroso pronto y se apaga poco a poco
+    u = np.arange(n, dtype=np.float32) + ox
+    v = np.arange(n, dtype=np.float32) + oy
+    fx = np.maximum(0, np.maximum(UTIL[0] - u, u - UTIL[2]))[None, :]
+    fy = np.maximum(0, np.maximum(UTIL[1] - v, v - UTIL[3]))[:, None]
+    fuera = np.hypot(fx, fy)
+    if fuera.max() > 0:
+        sv = lambda t: (lambda c: c * c * (3 - 2 * c))(np.clip(t, 0, 1))
+        wb, wo = sv(fuera / (M * 4 * 0.45))[..., None], sv(fuera / (M * 4))[..., None]
+        out = out * (1 - wb) + cv2.GaussianBlur(out, (0, 0), 36) * wb
+        gris = out.mean(2, keepdims=True)
+        out = out + (gris - out) * 0.5 * wo
+        out = out * (1 - 0.38 * wo)
+    return np.clip(out[PAD:PAD + T, PAD:PAD + T], 0, 255).astype(np.uint8)
+
+
+# ---------------------------------------------------------------- todas las teselas y la vista general
+carpeta = os.path.join(SALIDA, 'entorno')
+os.makedirs(carpeta, exist_ok=True)
+for viejo in os.listdir(carpeta):
+    os.remove(os.path.join(carpeta, viejo))
+filas, cols = math.ceil(ALTO / T), math.ceil(ANCHO / T)
+VW, VH = round(ANCHO / VISTA), round(ALTO / VISTA)
+vista = np.zeros((math.ceil(filas * T / VISTA) + 2, math.ceil(cols * T / VISTA) + 2, 3), np.uint8)
+lista, cerca = [], {}
+for f in range(filas):
+    for c in range(cols):
+        tx, ty = c * T, f * T
+        t = dibujar(tx, ty)
+        lado = round(T / VISTA)
+        vista[round(ty / VISTA):round(ty / VISTA) + lado, round(tx / VISTA):round(tx / VISTA) + lado] = cv2.resize(t, (lado, lado), interpolation=cv2.INTER_AREA)
+        if tx + T > RX - 20 and tx < RX + RAN + 20 and ty + T > RY - 20 and ty < RY + RAL + 20:
+            cerca[(f, c)] = t
+        # tapada por la parte opaca de la reserva: no hace falta en la app
+        if RX + FUNDIDO <= tx and tx + T <= RX + RAN - FUNDIDO and RY + FUNDIDO <= ty and ty + T <= RY + RAL - FUNDIDO:
+            continue
+        cv2.imwrite(os.path.join(carpeta, f'{f}-{c}.jpg'), cv2.cvtColor(t, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 74, cv2.IMWRITE_JPEG_PROGRESSIVE, 1])
+        lista.append((f, c))
+    print('fila', f + 1, 'de', filas, flush=True)
+Image.fromarray(vista[:VH, :VW]).save(os.path.join(SALIDA, 'entorno.jpg'), quality=82, optimize=True)
+
+with open(os.path.join(AQUI, '..', 'src', 'mapa', 'teselasEntorno.ts'), 'w') as ts:
+    ts.write('/** Generado por scripts/mapa-entorno.py. No editar a mano. */\n')
+    ts.write(f'export const TESELA_ENTORNO = {T};\n')
+    ts.write('export const TESELAS_ENTORNO: { fila: number; col: number; fuente: number }[] = [\n')
+    for f, c in lista:
+        ts.write(f"  {{ fila: {f}, col: {c}, fuente: require('../../assets/mapa/entorno/{f}-{c}.jpg') }},\n")
+    ts.write('];\n')
+
+# ---------------------------------------------------------------- la reserva se funde con los alrededores
+fs, cs = [k[0] for k in cerca], [k[1] for k in cerca]
+MX, MY = min(cs) * T, min(fs) * T
+mosaico = np.zeros(((max(fs) - min(fs) + 1) * T, (max(cs) - min(cs) + 1) * T, 3), np.uint8)
+for (f, c), t in cerca.items():
+    mosaico[(f - min(fs)) * T:(f - min(fs) + 1) * T, (c - min(cs)) * T:(c - min(cs) + 1) * T] = t
+mosaico = Image.fromarray(mosaico)
 
 
 def fundir(nombre, ux, uy, uw, uh, esc):
     t = Image.open(os.path.join(D, 'reserva', nombre)).convert('RGB')
     tw, th = t.size
-    # el satélite de esa misma zona, a la resolución de la tesela
-    caja = ((RX + ux - bx0) / UPP, (RY + uy - by0) / UPP, (RX + ux + uw - bx0) / UPP, (RY + uy + uh - by0) / UPP)
-    s = np.asarray(base.resize((tw, th), Image.BICUBIC, box=caja)).astype(float)
+    caja = (RX + ux - MX, RY + uy - MY, RX + ux + uw - MX, RY + uy + uh - MY)
+    s_ = np.asarray(mosaico.resize((tw, th), Image.BICUBIC, box=caja)).astype(np.float32)
     gy, gx = np.mgrid[0:th, 0:tw]
     u, v = ux + (gx + 0.5) / esc, uy + (gy + 0.5) / esc
-    d = np.minimum(np.minimum(u, AN - u), np.minimum(v, AL - v))
+    d = np.minimum(np.minimum(u, RAN - u), np.minimum(v, RAL - v))
     a = np.clip(d / FUNDIDO, 0, 1)
     a = (a * a * (3 - 2 * a))[..., None]
-    r = np.asarray(t).astype(float) * a + s * (1 - a)
-    r = Image.fromarray(r.clip(0, 255).astype(np.uint8))
-    # la ruta amarilla sigue sobre la reserva hasta la entrada
-    q = [((px * UPP - RX - ux) * esc, (py * UPP - RY - uy) * esc) for px, py in puntos]
-    d = ImageDraw.Draw(r)
-    d.line(q, fill=(40, 30, 10), width=max(2, round(4.2 * esc)), joint='curve')
-    d.line(q, fill=(255, 200, 60), width=max(1, round(2.6 * esc)), joint='curve')
-    r.save(os.path.join(SALIDA, nombre), quality=86, optimize=True)
+    out = np.ascontiguousarray(np.asarray(t).astype(np.float32) * a + s_ * (1 - a))
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(os.path.join(SALIDA, nombre), quality=86, optimize=True)
 
 
 for nombre in sorted(os.listdir(os.path.join(D, 'reserva'))):
+    tt = Image.open(os.path.join(D, 'reserva', nombre))
     if nombre == 'general.jpg':
-        g = Image.open(os.path.join(D, 'reserva', nombre))
-        fundir(nombre, 0, 0, AN, AL, g.width / AN)
+        fundir(nombre, 0, 0, RAN, RAL, tt.width / RAN)
     else:
         f, c = map(int, nombre[:-4].split('-'))
-        t = Image.open(os.path.join(D, 'reserva', nombre))
-        fundir(nombre, c * TESELA, f * TESELA, t.width / ESCALA_RES, t.height / ESCALA_RES, ESCALA_RES)
+        fundir(nombre, c * TES_RES, f * TES_RES, tt.width / ESC_RES, tt.height / ESC_RES, ESC_RES)
 
-# --- 4. teselas nítidas de los alrededores (solo donde hay caminos), 1 px por unidad
-T4, PPU4 = 512, 1
-carpeta = os.path.join(SALIDA, 'entorno')
-os.makedirs(carpeta, exist_ok=True)
-for viejo in os.listdir(carpeta):
-    os.remove(os.path.join(carpeta, viejo))
-uxa, uya, uxb, uyb = ux0 * UPP, uy0 * UPP, ux1 * UPP, uy1 * UPP
-con = set()
-for ls in CAMINOS + CARRETERA + [RUTA]:
-    for (xa_, ya_), (xb_, yb_) in zip(ls, ls[1:]):
-        for t in np.linspace(0, 1, max(2, int(math.hypot(xb_ - xa_, yb_ - ya_) / 50) + 2)):
-            x, y = xa_ + (xb_ - xa_) * t, ya_ + (yb_ - ya_) * t
-            if uxa <= x <= uxb and uya <= y <= uyb:
-                con.add((int(y // T4), int(x // T4)))
-lista = []
-for f, c in sorted(con):
-    tx, ty = c * T4, f * T4
-    if RX + 40 <= tx and tx + T4 <= RX + AN - 40 and RY + 40 <= ty and ty + T4 <= RY + AL - 40:
-        continue                                          # tapada por la imagen de la reserva
-    fondo = terreno.resize((T4 * PPU4, T4 * PPU4), Image.LANCZOS, box=(tx / UPP, ty / UPP, (tx + T4) / UPP, (ty + T4) / UPP))
-    fondo = fondo.filter(ImageFilter.UnsharpMask(radius=4, percent=35, threshold=2))
-    dibujar(fondo, tx, ty, PPU4).save(os.path.join(carpeta, f'{f}-{c}.jpg'), quality=80, optimize=True)
-    lista.append((f, c))
-with open(os.path.join(AQUI, '..', 'src', 'mapa', 'teselasEntorno.ts'), 'w') as ts:
-    ts.write('/** Generado por scripts/mapa-entorno.py. No editar a mano. */\n')
-    ts.write(f'export const TESELA_ENTORNO = {T4};\n')
-    ts.write('export const TESELAS_ENTORNO: { fila: number; col: number; fuente: number }[] = [\n')
-    for f, c in lista:
-        ts.write(f"  {{ fila: {f}, col: {c}, fuente: require('../../assets/mapa/entorno/{f}-{c}.jpg') }},\n")
-    ts.write('];\n')
-print(len(lista), 'teselas nítidas')
+# la ruta en [longitud, latitud] para que la app la dibuje como vector (nítida a cualquier acercamiento)
+ruta = rdp(np.array(RUTA), 0.8)
+with open(os.path.join(AQUI, '..', 'src', 'contenido', 'rutaLlegada.json'), 'w') as fr:
+    json.dump([[round(v, 7) for v in inv(x + ORIGEN[0], y + ORIGEN[1])] for x, y in ruta], fr)
 
-uw, uh = W * UPP, H * UPP
-nucleo_u = (ux0 * UPP, uy0 * UPP, ux1 * UPP, uy1 * UPP)
-print(json.dumps({'origen': inv(*ORIGEN), 'ancho': uw, 'alto': uh, 'reserva': [RX, RY], 'util': nucleo_u, 'px': [W, H]}))
+print(json.dumps({'puntosRuta': len(ruta), 'origen': inv(*ORIGEN), 'ancho': ANCHO, 'alto': ALTO, 'reserva': [RX, RY], 'util': UTIL,
+                  'teselas': len(lista), 'arboles': len(ARBOLES)}))

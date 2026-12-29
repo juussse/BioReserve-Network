@@ -17,6 +17,9 @@ import { ALTO, ANCHO, GENERAL, TESELA, TESELAS } from './teselas';
 import { TESELA_ENTORNO, TESELAS_ENTORNO } from './teselasEntorno';
 
 const LOGO = require('../../assets/logo.png');
+const RUTA_LLEGADA = require('../contenido/rutaLlegada.json') as Punto[];
+/** La ruta de llegada en unidades del mapa: [x0, y0, x1, y1, …]. */
+const RUTA_XY = RUTA_LLEGADA.flatMap((p) => { const { x, y } = proyectar(p); return [x, y]; });
 
 /** rumbo: hacia dónde mira el teléfono, en grados desde el norte (null si no hay brújula). */
 export type Ubicacion = { punto: Punto; precision: number; rumbo?: number | null };
@@ -169,6 +172,7 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
             <ZonasRiesgo lugares={lugares} />
             {trazos.map((t) => <Trazo key={t.id} puntos={t.puntos} vivo={t.vivo} publicado={t.publicado} />)}
           </Animated.View>
+          {marco.ancho ? <RutaVectorial vista={vista} marco={marco} x={x} y={y} k={k} /> : null}
           {marco.ancho ? (
             <>
               <Fijo p={OCEANO} x={x} y={y} k={k} centro={centro}><Text style={e.oceano}>{t.mapa.oceano}</Text></Fijo>
@@ -201,6 +205,37 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
     </View>
   );
 }
+
+/**
+ * La ruta amarilla de llegada, como vector en coordenadas de pantalla: al detenerse el mapa se vuelve a
+ * trazar con el acercamiento actual, así se ve nítida (y suavizada) a cualquier zoom y su grosor no
+ * cambia. Mientras se arrastra o pellizca, solo sigue al mapa.
+ */
+const RutaVectorial = memo(function RutaVectorial({ vista, marco, x, y, k }: { vista: Vista; marco: { ancho: number; alto: number }; x: SharedValue<number>; y: SharedValue<number>; k: SharedValue<number> }) {
+  const d = useMemo(() => {
+    const cx = marco.ancho / 2 - vista.x * vista.k, cy = marco.alto / 2 - vista.y * vista.k;
+    let r = '';
+    for (let i = 0; i < RUTA_XY.length; i += 2) {
+      r += (i ? 'L' : 'M') + (cx + RUTA_XY[i] * vista.k).toFixed(1) + ' ' + (cy + RUTA_XY[i + 1] * vista.k).toFixed(1);
+    }
+    return r;
+  }, [vista, marco]);
+  const sigue = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: (vista.x - x.get()) * k.get() },
+      { translateY: (vista.y - y.get()) * k.get() },
+      { scale: k.get() / vista.k },
+    ],
+  }), [vista]);
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, sigue]} pointerEvents="none">
+      <Svg width={marco.ancho} height={marco.alto}>
+        <Path d={d} stroke="rgba(60,44,12,0.9)" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <Path d={d} stroke="#FFC83C" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </Svg>
+    </Animated.View>
+  );
+});
 
 type Posicion = { x: SharedValue<number>; y: SharedValue<number>; k: SharedValue<number>; centro: { left: number; top: number } };
 
