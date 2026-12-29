@@ -1,0 +1,10 @@
+{
+  "name": "traductor",
+  "version": "0.1.0",
+  "description": "Traducción en el teléfono con Google ML Kit, sin servidor.",
+  "main": "index.ts",
+  "private": true,
+  "license": "MIT",
+  "author": "BioReserve Network",
+  "homepage": "https://github.com/juussse/BioReserve-Network"
+}

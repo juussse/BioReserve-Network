@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { useTextos } from '../idioma/IdiomaContexto';
+import { useIdioma } from '../idioma/IdiomaContexto';
+import { useEntradaTraducida } from '../lib/traduccion';
 import { color, letra, radio } from '../lib/tema';
 import { fechaLarga } from '../lib/texto';
 import type { Entrada } from '../lib/tipos';
@@ -14,7 +15,9 @@ import { entrada as aparecer, Tocable } from './ui';
  * con la foto arriba y el texto abajo, para Inicio.
  */
 export function CuadroEntrada({ entrada, grande = false, alto, compacta, i = 0 }: { entrada: Entrada; grande?: boolean; alto?: number; compacta?: boolean; i?: number }) {
-  const t = useTextos();
+  const { t, idioma } = useIdioma();
+  // Las tarjetas muestran el título en el idioma de la persona en cuanto está traducido.
+  const titulo = useEntradaTraducida(entrada, idioma, false).entrada?.titulo ?? entrada.titulo;
   const abrir = () => router.push({ pathname: '/entrada/[id]', params: { id: entrada.id } });
   if (compacta) {
     return (
@@ -22,7 +25,7 @@ export function CuadroEntrada({ entrada, grande = false, alto, compacta, i = 0 }
         <FotoBlog url={entrada.imagen} style={e.fotoCompacta} ajuste="cover" respaldo />
         <View style={e.textoCompacto}>
           <Text style={e.fechaCompacta}>{fechaLarga(entrada.fecha, t)}</Text>
-          <Text style={e.tituloCompacto} numberOfLines={3}>{entrada.titulo}</Text>
+          <Text style={e.tituloCompacto} numberOfLines={3}>{titulo}</Text>
         </View>
       </Tocable>
     );
@@ -33,7 +36,7 @@ export function CuadroEntrada({ entrada, grande = false, alto, compacta, i = 0 }
       <Degradado tono="#04261C" fuerza={0.9} desde={0.2} />
       <View style={e.texto}>
         <Text style={e.fecha}>{fechaLarga(entrada.fecha, t)}</Text>
-        <Text style={[e.titulo, grande && { fontSize: 32, lineHeight: 38 }]} numberOfLines={3}>{entrada.titulo}</Text>
+        <Text style={[e.titulo, grande && { fontSize: 32, lineHeight: 38 }]} numberOfLines={3}>{titulo}</Text>
       </View>
     </Tocable>
   );

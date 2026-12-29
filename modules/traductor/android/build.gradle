@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.traductor'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.traductor"
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+  }
+}
+
+dependencies {
+  // Traducción en el teléfono; los modelos de cada idioma se descargan al usarlos.
+  implementation 'com.google.mlkit:translate:17.0.3'
+}

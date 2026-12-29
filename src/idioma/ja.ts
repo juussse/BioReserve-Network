@@ -14,6 +14,7 @@ export const ja: Textos = {
     apoyos: ['生息地', '教育', '研究', '不妊去勢'],
   },
   blog: {
+    traducido: '自動翻訳', verOriginal: '原文を見る', verTraduccion: '翻訳を見る', traduciendo: '翻訳中…', fallaTraduccion: '翻訳できませんでした。スペイン語で表示しています。',
     copia: (hace) => `オフラインです。${hace}に保存した内容を表示しています。電波が戻ると更新されます。`,
     vacio: 'オフラインです。初めてインターネットに接続したときに、ブログがここに保存されます。',
     fallaCopia: 'ブログを更新できませんでした。保存した内容を表示しています。', falla: 'ブログを読み込めませんでした。', reintentar: '再試行',

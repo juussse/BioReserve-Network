@@ -82,6 +82,7 @@ export const es = {
     apoyos: ['Hábitats', 'Educación', 'Investigación', 'Esterilización'],
   },
   blog: {
+    traducido: 'Traducción automática', verOriginal: 'Ver original', verTraduccion: 'Ver traducción', traduciendo: 'Traduciendo…', fallaTraduccion: 'No se pudo traducir. Se muestra en español.',
     copia: (hace: string) => `Sin conexión. Lees la copia guardada ${hace}; se actualizará al volver la señal.`,
     vacio: 'Sin conexión. El blog se guardará aquí la primera vez que tengas internet.',
     fallaCopia: 'No se pudo actualizar el blog. Lees la copia guardada.', falla: 'No se pudo cargar el blog.', reintentar: 'Reintentar',

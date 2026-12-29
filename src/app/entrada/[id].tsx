@@ -1,10 +1,13 @@
 import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { openBrowserAsync } from 'expo-web-browser';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { FotoBlog } from '../../componentes/FotoBlog';
 import { Boton } from '../../componentes/ui';
-import { useTextos } from '../../idioma/IdiomaContexto';
+import { useIdioma } from '../../idioma/IdiomaContexto';
+import { useEntradaTraducida } from '../../lib/traduccion';
 import { useBlog } from '../../lib/BlogContexto';
 import { color, letra } from '../../lib/tema';
 import { fechaLarga } from '../../lib/texto';
@@ -12,8 +15,10 @@ import { fechaLarga } from '../../lib/texto';
 export default function PantallaEntrada() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { entradas, cargando, conectado } = useBlog();
-  const t = useTextos();
-  const entrada = entradas.find((x) => x.id === id);
+  const { t, idioma } = useIdioma();
+  const [original, setOriginal] = useState(false);
+  const base = entradas.find((x) => x.id === id);
+  const { entrada, estado, traducible } = useEntradaTraducida(base, idioma, true, original);
 
   if (!entrada) {
     return cargando
@@ -26,6 +31,18 @@ export default function PantallaEntrada() {
       <FotoBlog url={entrada.imagen} style={e.foto} ajuste="contain" />
       <View style={e.cuerpo}>
         <Text style={e.fecha}>{fechaLarga(entrada.fecha, t)}</Text>
+        {traducible ? (
+          <Animated.View key={estado} entering={FadeIn.duration(220)} style={e.aviso}>
+            {estado === 'traduciendo' ? <ActivityIndicator size="small" color={color.hoja} /> : null}
+            <Text style={e.avisoTexto}>{estado === 'traduciendo' ? t.blog.traduciendo : estado === 'falla' ? t.blog.fallaTraduccion : estado === 'traducida' ? t.blog.traducido : ''}</Text>
+            {estado === 'traducida' || estado === 'original' ? (
+              <Pressable accessibilityRole="button" hitSlop={10} onPress={() => setOriginal((o) => !o)}>
+                <Text style={e.avisoAccion}>{original ? t.blog.verTraduccion : t.blog.verOriginal}</Text>
+              </Pressable>
+            ) : null}
+          </Animated.View>
+        ) : null}
+        <Animated.View key={`${estado}-${original}`} entering={FadeIn.duration(260)} style={{ gap: 14 }}>
         <Text style={e.titulo} accessibilityRole="header" selectable>{entrada.titulo}</Text>
         {entrada.cuerpo
           ? entrada.cuerpo.map((b, i) => (
@@ -34,6 +51,7 @@ export default function PantallaEntrada() {
               </Text>
             ))
           : <Text style={e.texto} selectable>{entrada.resumen}</Text>}
+        </Animated.View>
         {conectado
           ? <Boton texto={t.blog.pagina} icono="open-outline" onPress={() => openBrowserAsync(entrada.enlace)} />
           : <Text style={e.fecha}>{t.blog.enlaces}</Text>}
@@ -49,4 +67,7 @@ const e = StyleSheet.create({
   titulo: { fontSize: 27, lineHeight: 33, fontFamily: letra.titulo, color: color.bosque },
   subtitulo: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: color.tinta, marginTop: 6 },
   texto: { fontSize: 17, lineHeight: 26, color: color.tinta },
+  aviso: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  avisoTexto: { fontSize: 13, color: color.tenue },
+  avisoAccion: { fontSize: 13, fontFamily: letra.medio, color: color.hoja },
 });

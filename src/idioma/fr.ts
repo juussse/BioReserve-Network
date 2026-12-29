@@ -14,6 +14,7 @@ export const fr: Textos = {
     apoyos: ['Habitats', 'Éducation', 'Recherche', 'Stérilisation'],
   },
   blog: {
+    traducido: 'Traduction automatique', verOriginal: "Voir l'original", verTraduccion: 'Voir la traduction', traduciendo: 'Traduction…', fallaTraduccion: 'Traduction impossible. Affiché en espagnol.',
     copia: (hace) => `Hors connexion. Copie enregistrée ${hace} ; elle sera mise à jour au retour du réseau.`,
     vacio: 'Hors connexion. Le blog sera enregistré ici dès votre première connexion.',
     fallaCopia: 'Impossible de mettre à jour le blog. Vous lisez la copie enregistrée.', falla: 'Impossible de charger le blog.', reintentar: 'Réessayer',

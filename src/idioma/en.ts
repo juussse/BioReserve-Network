@@ -14,6 +14,7 @@ export const en: Textos = {
     apoyos: ['Habitats', 'Education', 'Research', 'Spay and neuter'],
   },
   blog: {
+    traducido: 'Automatic translation', verOriginal: 'See original', verTraduccion: 'See translation', traduciendo: 'Translating…', fallaTraduccion: 'Could not translate. Shown in Spanish.',
     copia: (hace) => `You're offline. This copy was saved ${hace}; it will update when the signal returns.`,
     vacio: "You're offline. The blog will be saved here the first time you have internet.",
     fallaCopia: "The blog couldn't be updated. You're reading the saved copy.", falla: "The blog couldn't be loaded.", reintentar: 'Try again',

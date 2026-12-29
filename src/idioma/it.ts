@@ -14,6 +14,7 @@ export const it: Textos = {
     apoyos: ['Habitat', 'Educazione', 'Ricerca', 'Sterilizzazione'],
   },
   blog: {
+    traducido: 'Traduzione automatica', verOriginal: 'Vedi originale', verTraduccion: 'Vedi traduzione', traduciendo: 'Traduzione in corso…', fallaTraduccion: 'Impossibile tradurre. Mostrato in spagnolo.',
     copia: (hace) => `Sei offline. Copia salvata ${hace}; si aggiornerà al ritorno del segnale.`,
     vacio: 'Sei offline. Il blog verrà salvato qui la prima volta che avrai internet.',
     fallaCopia: 'Impossibile aggiornare il blog. Stai leggendo la copia salvata.', falla: 'Impossibile caricare il blog.', reintentar: 'Riprova',

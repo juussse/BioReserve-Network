@@ -8,6 +8,7 @@ App de la BioReserva Cerro Hermoso (Oaxaca, México) para iOS y Android. Hecha c
 - **Al abrir:** el logo de la reserva al centro, que se desvanece cuando la app está lista.
 - **Pestañas:** Inicio, Fauna, Cámara, Mapa y La reserva, con transición suave al cambiar.
 - **Inicio:** la cabaña o el enlace a Airbnb, las últimas noticias del blog y donar.
+- **Traducción del blog:** las noticias vienen en español de la página y se traducen en el propio teléfono con Google ML Kit (módulo local `modules/traductor`). La primera vez para cada idioma se descarga su modelo (unos 30 MB) y después funciona sin internet; cada traducción se guarda. La entrada dice *Traducción automática* y permite ver el original. El cantonés usa el modelo de chino simplificado. En la web y en Expo Go se muestra en español.
 - **Blog:** lee las entradas de [bioreservesnetwork.org](https://www.bioreservesnetwork.org/blog) y las guarda en el teléfono.
 - **Fauna:** fichas de las especies, incluidas en la app, y un cuaderno con los avistamientos y fotos de cada persona.
 - **Cámara:** toma fotos para el cuaderno y lee el QR de cada cabaña. El reconocimiento automático aún no está incluido.

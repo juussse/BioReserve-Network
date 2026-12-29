@@ -15,6 +15,7 @@ export const yue: Textos = {
     apoyos: ['棲息地', '教育', '科研', '動物絕育'],
   },
   blog: {
+    traducido: '自動翻譯（簡體）', verOriginal: '睇原文', verTraduccion: '睇翻譯', traduciendo: '翻譯緊…', fallaTraduccion: '翻譯唔到，顯示西班牙文原文。',
     copia: (hace) => `現時離線。你正在閱讀${hace}儲存的內容，恢復訊號後會自動更新。`,
     vacio: '現時離線。首次上網時，網誌會儲存在這裏。',
     fallaCopia: '無法更新網誌。你正在閱讀已儲存的內容。', falla: '無法載入網誌。', reintentar: '重試',

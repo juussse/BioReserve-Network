@@ -14,6 +14,7 @@ export const pt: Textos = {
     apoyos: ['Habitats', 'Educação', 'Pesquisa', 'Castração'],
   },
   blog: {
+    traducido: 'Tradução automática', verOriginal: 'Ver original', verTraduccion: 'Ver tradução', traduciendo: 'Traduzindo…', fallaTraduccion: 'Não foi possível traduzir. Exibido em espanhol.',
     copia: (hace) => `Sem conexão. Esta cópia foi salva ${hace}; será atualizada quando o sinal voltar.`,
     vacio: 'Sem conexão. O blog será salvo aqui na primeira vez que você tiver internet.',
     fallaCopia: 'Não foi possível atualizar o blog. Você está lendo a cópia salva.', falla: 'Não foi possível carregar o blog.', reintentar: 'Tentar de novo',

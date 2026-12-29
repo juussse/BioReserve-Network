@@ -15,6 +15,7 @@ export const zh: Textos = {
     apoyos: ['栖息地', '教育', '科研', '动物绝育'],
   },
   blog: {
+    traducido: '自动翻译', verOriginal: '查看原文', verTraduccion: '查看译文', traduciendo: '正在翻译…', fallaTraduccion: '无法翻译，显示西班牙语原文。',
     copia: (hace) => `当前离线。您正在阅读${hace}保存的内容，恢复信号后会自动更新。`,
     vacio: '当前离线。首次联网时，博客会保存到这里。',
     fallaCopia: '无法更新博客。您正在阅读已保存的内容。', falla: '无法加载博客。', reintentar: '重试',
