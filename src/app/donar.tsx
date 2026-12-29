@@ -3,7 +3,7 @@ import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BotonVolver, FotoSuave } from '../componentes/Portada';
 import { useMensajes } from '../componentes/Mensajes';
-import { Boton, type Icono, Tarjeta } from '../componentes/ui';
+import { Aparece, Boton, type Icono, Tarjeta } from '../componentes/ui';
 import { useTextos } from '../idioma/IdiomaContexto';
 import { useBlog } from '../lib/BlogContexto';
 import { DONAR } from '../lib/config';
@@ -20,11 +20,11 @@ export default function Donar() {
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
         <FotoSuave foto="coaties" alto={350} encuadre={{ left: '46%', top: '60%' }} />
         <View style={e.cuerpo}>
-          <Text style={e.titulo} accessibilityRole="header">{t.donar.titulo}</Text>
-          <Text style={e.texto}>{t.donar.texto}</Text>
+          <Aparece><Text style={e.titulo} accessibilityRole="header">{t.donar.titulo}</Text></Aparece>
+          <Aparece i={1}><Text style={e.texto}>{t.donar.texto}</Text></Aparece>
           <View style={e.cuadricula}>
             {t.donar.apoyos.map((a, i) => (
-              <Tarjeta key={a} style={e.apoyo}>
+              <Tarjeta key={a} i={i + 2} style={e.apoyo}>
                 <Ionicons name={ICONOS[i]} size={24} color={color.hoja} />
                 <Text style={e.apoyoTexto}>{a}</Text>
               </Tarjeta>

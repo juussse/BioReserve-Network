@@ -1,6 +1,7 @@
 import { distancia, proyectar, type Punto, UNIDADES_POR_METRO } from '../mapa/geo';
 import { aGeoJson, deGeoJson, type Lugar } from '../mapa/lugares';
 import { PUBLICADOS } from '../mapa/publicados';
+import { aGeoJsonTodo, largo } from '../mapa/senderos';
 
 const BASE: Punto = [-97.51, 15.967];
 /** Punto a tantos metros al este y al norte de BASE. */
@@ -40,4 +41,14 @@ it('descarta lo dañado e ignora rutas', () => {
 it('lugares.json es válido y cae en la zona', () => {
   expect(PUBLICADOS.length).toBeGreaterThan(0);
   for (const l of PUBLICADOS) expect(distancia(l.punto, BASE)).toBeLessThan(5000);
+});
+
+it('exporta los senderos como líneas sin mezclarlos con los puntos', () => {
+  const sendero = { id: 's', nombre: 'Manglar', puntos: [a(0), a(30), a(30, 40)], precisiones: [4, 5, 6], fecha: '2026-12-28' };
+  const datos = JSON.parse(aGeoJsonTodo([{ id: 'l', nombre: 'Baños', tipo: 'zona', clase: 'banos', notas: '', punto: a(0) }], [sendero]));
+  const linea = datos.features.find((f: { geometry: { type: string } }) => f.geometry.type === 'LineString');
+  expect(linea.properties).toMatchObject({ tipo: 'sendero', nombre: 'Manglar', metros: 70 });
+  expect(linea.geometry.coordinates).toHaveLength(3);
+  expect(deGeoJson(datos)).toHaveLength(1);
+  expect(largo(sendero.puntos)).toBeCloseTo(70, 0);
 });

@@ -43,6 +43,14 @@ Para marcarlos:
 4. Toca **Exportar** y guarda el archivo `.geojson`. También se abre en Google Earth.
 5. Reemplaza `src/contenido/lugares.json` con ese archivo, ejecuta `npm test` y publica una versión.
 
+### Senderos
+
+1. En **Marcar puntos del mapa**, toca **Grabar sendero**, ponle nombre y toca **Empezar a grabar**. La pantalla se queda encendida.
+2. Camina el sendero. Cada lectura del GPS se guarda en bruto y se dibuja en el mapa como un punto, con el último en rojo. No se guardan las lecturas con más de ±25 m ni las que caen a menos de 2 m de la anterior.
+3. Si un punto cae mal, toca **Pausar** y **Borrar último punto** las veces necesarias, y luego **Seguir grabando**.
+4. Toca **Terminar**. Si la app se cierra a medio camino, al volver a entrar se recupera lo grabado.
+5. **Exportar** lleva los senderos en el mismo `.geojson`, como líneas (`tipo: sendero`) con la precisión de cada punto. El suavizado se hace al publicarlos.
+
 Una zona marcada reemplaza la aproximada que trae la app (por ejemplo, las cabañas). Los puntos de versiones anteriores (fauna, baños, peligro…) se convierten solos a los tipos nuevos.
 
 No marques nidos, madrigueras ni plantas que puedan saquear: el mapa es público.

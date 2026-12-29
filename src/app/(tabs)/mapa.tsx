@@ -3,7 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Filtros, type Icono } from '../../componentes/ui';
@@ -22,7 +22,7 @@ import { useRegistro } from '../../registro/RegistroContexto';
 const PUNTO_RESERVA: Punto = [-97.51, 15.967];
 
 export default function Mapa() {
-  const { lugares: propios } = useRegistro();
+  const { lugares: propios, senderos } = useRegistro();
   const t = useTextos();
   const { top } = useSafeAreaInsets();
   const { ubicacion, estado, activar } = useUbicacion();
@@ -53,21 +53,21 @@ export default function Mapa() {
 
   return (
     <View style={{ flex: 1 }}>
-      <MapaReserva mando={mapa} lugares={lugares} ubicacion={dentro ? ubicacion : null} elegido={elegido} onElegir={(id) => setElegido(id === elegido ? null : id)} arriba={top + 64}>
+      <MapaReserva mando={mapa} lugares={lugares} ubicacion={dentro ? ubicacion : null} elegido={elegido} onElegir={(id) => setElegido(id === elegido ? null : id)} arriba={top + 64} trazos={REGISTRO_ACTIVO ? senderos : []}>
         <BotonMapa icono={listo ? 'locate' : 'locate-outline'} etiqueta={t.mapa.ver} activo={listo && dentro} onPress={() => (listo && ubicacion && dentro ? mapa.current?.centrar(ubicacion.punto) : activar())} />
       </MapaReserva>
       <View style={[e.arriba, { top: top + 12 }]} pointerEvents="box-none">
         <Filtros opciones={[['todo', t.fauna.todo], ['flora', t.mapa.filtroFlora], ['interes', t.mapa.filtroInteres], ['zona', t.mapa.filtroZonas]]} valor={filtro} onCambio={setFiltro} />
         {mensaje ? <Text style={e.mensaje} accessibilityLiveRegion="polite">{mensaje}</Text> : null}
       </View>
-      <View style={e.pie}>
+      <Animated.View layout={LinearTransition.duration(240)} style={e.pie}>
         <View style={e.asa} />
-        {lugar ? <Animated.View key={lugar.id} entering={FadeInDown.duration(220)}><Detalle lugar={lugar} aqui={listo && ubicacion ? ubicacion.punto : null} /></Animated.View> : <Text style={e.vacio}>{lugares.length ? t.mapa.toca : t.mapa.sinLugares}</Text>}
+        {lugar ? <Animated.View key={lugar.id} entering={FadeInDown.duration(220)}><Detalle lugar={lugar} aqui={listo && ubicacion ? ubicacion.punto : null} /></Animated.View> : <Animated.Text entering={FadeIn.duration(220)} style={e.vacio}>{lugares.length ? t.mapa.toca : t.mapa.sinLugares}</Animated.Text>}
         <View style={e.fuentes}>
           <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openBrowserAsync('https://www.openstreetmap.org/copyright')}><Text style={e.fuente}>© OpenStreetMap</Text></Pressable>
           <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openBrowserAsync('https://s2maps.eu')}><Text style={e.fuente}>Sentinel-2 cloudless by EOX (Copernicus 2016)</Text></Pressable>
         </View>
-      </View>
+      </Animated.View>
     </View>
   );
 }

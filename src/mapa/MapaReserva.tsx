@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { memo, type ReactNode, type Ref, useImperativeHandle, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
-import Animated, { FadeIn, type SharedValue, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, type SharedValue, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
@@ -56,11 +56,13 @@ const Imagen = memo(function Imagen({ vista, marco }: { vista: Vista; marco: { a
 type Props = {
   lugares?: Lugar[]; ubicacion?: Ubicacion | null; elegido?: string | null; onElegir?: (id: string) => void;
   mando?: Ref<MandoMapa>; children?: ReactNode;
+  /** Senderos en bruto: cada punto grabado se ve. El último del que se graba, resaltado. */
+  trazos?: { id: string; puntos: Punto[]; vivo?: boolean }[];
   /** Espacio que ocupan otros elementos arriba del mapa. */
   arriba?: number;
 };
 
-export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando, children, arriba = 14 }: Props) {
+export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando, children, arriba = 14, trazos = [] }: Props) {
   const t = useTextos();
   const [marco, setMarco] = useState({ ancho: 0, alto: 0 });
   const [vista, setVista] = useState<Vista>({ ...CENTRO, k: K_INICIAL });
@@ -138,6 +140,7 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
           <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO }, estiloMapa]}>
             <Imagen vista={vista} marco={marco} />
             <ZonasRiesgo lugares={lugares} />
+            {trazos.map((t) => <Trazo key={t.id} puntos={t.puntos} vivo={t.vivo} />)}
           </Animated.View>
           {marco.ancho ? (
             <>
@@ -213,13 +216,21 @@ function Marcador({ lugar, x, y, k, centro, elegido, onPress }: Posicion & { lug
   const estilo = useAnimatedStyle(() => ({ transform: [{ translateX: (p.x - x.get()) * k.get() }, { translateY: (p.y - y.get()) * k.get() }] }), [p.x, p.y]);
   const chico = lugar.tipo === 'flora' || lugar.tipo === 'interes';
   const medio = chico ? 5 : 20;
+  // Crece con un pequeño rebote al elegirlo y vuelve suave al soltarlo.
+  const quieto = useReducedMotion();
+  const tam = useSharedValue(1);
+  useEffect(() => {
+    const meta = elegido ? (chico ? 1.7 : 1.12) : 1;
+    tam.set(quieto ? meta : withSpring(meta, { damping: 13, stiffness: 180, mass: 0.7 }));
+  }, [elegido, chico, quieto, tam]);
+  const crece = useAnimatedStyle(() => ({ transform: [{ scale: tam.get() }] }));
   let marca: ReactNode;
   if (chico) {
-    marca = <View style={[e.puntito, { backgroundColor: lugar.tipo === 'flora' ? VERDE_FLORA : AMBAR_INTERES }, elegido && e.puntitoElegido]} />;
+    marca = <Animated.View style={[e.puntito, { backgroundColor: lugar.tipo === 'flora' ? VERDE_FLORA : AMBAR_INTERES }, elegido && e.puntitoElegido, crece]} />;
   } else if (lugar.clase === 'entrada') {
-    marca = <View style={[e.cuadro, e.cuadroLogo, elegido && e.elegido]}><Image source={LOGO} style={{ width: 32, height: 32 }} contentFit="contain" /></View>;
+    marca = <Animated.View style={[e.cuadro, e.cuadroLogo, elegido && e.elegido, crece]}><Image source={LOGO} style={{ width: 32, height: 32 }} contentFit="contain" /></Animated.View>;
   } else {
-    marca = <View style={[e.cuadro, elegido && e.elegido]}><Ionicons name={iconoLugar(lugar)} size={21} color={color.papel} /></View>;
+    marca = <Animated.View style={[e.cuadro, elegido && e.elegido, crece]}><Ionicons name={iconoLugar(lugar)} size={21} color={color.papel} /></Animated.View>;
   }
   return (
     <Animated.View style={[{ position: 'absolute', ...centro, zIndex: elegido ? 2 : chico ? 0 : 1 }, estilo]} pointerEvents="box-none">
@@ -228,6 +239,33 @@ function Marcador({ lugar, x, y, k, centro, elegido, onPress }: Posicion & { lug
         {elegido && !chico ? <Animated.Text entering={FadeIn.duration(160)} style={e.rotulo} numberOfLines={2}>{lugar.nombre}</Animated.Text> : null}
       </Pressable>
     </Animated.View>
+  );
+}
+
+/**
+ * Sendero sin suavizar: la línea y cada punto grabado, para revisar dónde brincó el GPS.
+ * Se dibuja en las unidades del mapa, así que engrosa al acercar.
+ */
+function Trazo({ puntos, vivo }: { puntos: Punto[]; vivo?: boolean }) {
+  const d = useMemo(() => {
+    if (!puntos.length) return null;
+    const ps = puntos.map(proyectar);
+    const m = 4;
+    const x0 = Math.min(...ps.map((p) => p.x)) - m, y0 = Math.min(...ps.map((p) => p.y)) - m;
+    const w = Math.max(...ps.map((p) => p.x)) + m - x0, h = Math.max(...ps.map((p) => p.y)) + m - y0;
+    const rel = ps.map((p) => ({ x: p.x - x0, y: p.y - y0 }));
+    return { x0, y0, w, h, rel, linea: rel.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join('') };
+  }, [puntos]);
+  if (!d) return null;
+  const ultimo = d.rel[d.rel.length - 1];
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: d.x0, top: d.y0, width: d.w, height: d.h }}>
+      <Svg width={d.w} height={d.h}>
+        <Path d={d.linea} stroke={vivo ? '#FFD54A' : '#FFF3C4'} strokeWidth={0.7} strokeLinejoin="round" strokeLinecap="round" fill="none" />
+        {d.rel.map((p, i) => <Circle key={i} cx={p.x} cy={p.y} r={0.75} fill="#FFFFFF" stroke="#3A2E00" strokeWidth={0.25} />)}
+        {vivo ? <Circle cx={ultimo.x} cy={ultimo.y} r={1.4} fill="#E2462F" stroke="#FFFFFF" strokeWidth={0.4} /> : null}
+      </Svg>
+    </View>
   );
 }
 
@@ -293,8 +331,8 @@ const e = StyleSheet.create({
   cuadro: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: color.hoja, borderWidth: 2, borderColor: color.papel, boxShadow: '0px 2px 6px rgba(0,0,0,0.3)' },
   cuadroLogo: { backgroundColor: color.papel, borderColor: color.papel },
   puntito: { width: 10, height: 10, borderRadius: 5, borderWidth: 1.5, borderColor: color.papel, boxShadow: '0px 1px 2px rgba(0,0,0,0.45)' },
-  puntitoElegido: { transform: [{ scale: 1.5 }], borderColor: color.cielo },
-  elegido: { borderColor: color.cielo, borderWidth: 3.5, transform: [{ scale: 1.08 }] },
+  puntitoElegido: { borderColor: color.cielo },
+  elegido: { borderColor: color.cielo, borderWidth: 3 },
   rotulo: { paddingHorizontal: 4, fontSize: 13, lineHeight: 17, fontWeight: '700', textAlign: 'center', color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } },
   oceano: { fontSize: 14, letterSpacing: 3, fontWeight: '500', color: 'rgba(255,255,255,0.85)', textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 3 },
 });

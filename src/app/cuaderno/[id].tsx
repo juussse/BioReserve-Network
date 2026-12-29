@@ -28,8 +28,8 @@ export default function Historial() {
         <Text style={e.nota}>{suyos.length ? t.fauna.veces(suyos.length) : t.fauna.nunca}</Text>
       </View>
       {especie ? <Boton tipo="contorno" texto={t.ficha.ciencia} onPress={() => router.push({ pathname: '/especie/[id]', params: { id: especie.id } })} /> : null}
-      {suyos.map((a) => (
-        <Tarjeta key={a.id} style={{ padding: 0, gap: 0 }}>
+      {suyos.map((a, i) => (
+        <Tarjeta key={a.id} i={i + 1} style={{ padding: 0, gap: 0 }}>
           {a.foto ? <Image source={{ uri: rutaFoto(a.foto) }} accessibilityLabel={t.camara.foto} style={{ width: '100%', aspectRatio: 4 / 3 }} contentFit="cover" /> : null}
           <View style={e.fila}>
             <View style={{ flex: 1 }}>

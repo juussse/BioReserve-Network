@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Aviso, type Icono, Renglon, Tocable } from '../componentes/ui';
+import { Aparece, Aviso, entrada, type Icono, Renglon, Tocable } from '../componentes/ui';
 import { useTextos } from '../idioma/IdiomaContexto';
 import { color, letra, radio } from '../lib/tema';
 
@@ -12,13 +12,13 @@ export default function Seguridad() {
   const t = useTextos();
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={e.pagina}>
-      <Tocable accessibilityRole="button" onPress={() => Linking.openURL('tel:911')} style={e.llamar}>
+      <Tocable entering={entrada()} accessibilityRole="button" onPress={() => Linking.openURL('tel:911')} style={e.llamar}>
         <Ionicons name="call" size={26} color={color.bosque} />
         <Text style={e.llamarTexto}>{t.emergencia.llamar}</Text>
       </Tocable>
-      <Text style={e.texto}>{t.emergencia.texto}</Text>
+      <Aparece i={1}><Text style={e.texto}>{t.emergencia.texto}</Text></Aparece>
       <View>
-        {t.consejosSeguridad.map((c, i) => <Renglon key={c.titulo} icono={ICONOS[i]} titulo={c.titulo} nota={c.nota} />)}
+        {t.consejosSeguridad.map((c, i) => <Aparece key={c.titulo} i={i + 2}><Renglon icono={ICONOS[i]} titulo={c.titulo} nota={c.nota} /></Aparece>)}
       </View>
       <Aviso icono="time-outline" texto={`${t.porConfirmar} ${t.emergencia.pendiente}`} />
     </ScrollView>

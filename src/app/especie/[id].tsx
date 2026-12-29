@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMensajes } from '../../componentes/Mensajes';
 import { BotonVolver, FotoSuave } from '../../componentes/Portada';
-import { Aviso, Boton, type Icono, Tarjeta } from '../../componentes/ui';
+import { Aparece, Aviso, Boton, type Icono, Tarjeta } from '../../componentes/ui';
 import { deEspecie } from '../../especies/avistamientos';
 import { useAvistamientos } from '../../especies/AvistamientosContexto';
 import { buscarEspecie } from '../../especies/catalogo';
@@ -38,18 +38,18 @@ export default function Ficha() {
       <ScrollView>
         {especie.foto ? <FotoSuave foto={especie.foto} alto={350} encuadre={especie.encuadre} /> : <FotoEspecie especie={especie} style={{ height: 250, marginBottom: 20 }} />}
         <View style={e.cuerpo}>
-          <View>
+          <Aparece>
             <Text style={e.titulo} accessibilityRole="header">{x.nombre}</Text>
             {especie.cientifico ? <Text style={e.cientifico}>{especie.cientifico}</Text> : <Text style={e.nota}>{t.fauna.uno[especie.grupo]}</Text>}
-          </View>
-          <Text style={e.texto}>{x.resumen}</Text>
-          <Tarjeta style={{ gap: 18 }}>
+          </Aparece>
+          <Aparece i={1}><Text style={e.texto}>{x.resumen}</Text></Aparece>
+          <Tarjeta i={2} style={{ gap: 18 }}>
             {x.donde ? <Dato icono="map-outline" titulo={t.ficha.donde} texto={x.donde} /> : null}
             {x.reconocer ? <Dato icono="eye-outline" titulo={t.ficha.reconocer} texto={x.reconocer} /> : null}
             <Dato icono="leaf-outline" titulo={t.ficha.cuidar} texto={especie.grupo === 'plantas' ? t.ficha.cuidarPlanta : t.ficha.cuidarTexto} />
           </Tarjeta>
           {conDato.length ? (
-            <Tarjeta style={{ gap: 0, paddingBottom: 6 }}>
+            <Tarjeta i={3} style={{ gap: 0, paddingBottom: 6 }}>
               <Text style={e.subtitulo} accessibilityRole="header">{t.ficha.ciencia}</Text>
               {conDato.map(([nombre, valor, cursiva], i) => (
                 <View key={nombre} style={[e.fila, i > 0 && e.linea]}>

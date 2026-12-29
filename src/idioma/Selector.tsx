@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FotoSuave } from '../componentes/Portada';
-import { Boton } from '../componentes/ui';
+import { Boton, entrada, Tocable } from '../componentes/ui';
 import { color, letra, radio } from '../lib/tema';
 import { type Idioma, IDIOMAS, useIdioma } from './IdiomaContexto';
 
@@ -36,10 +36,10 @@ export function PrimeraVez() {
           <Text style={e.nota}>{t.idioma.nota}</Text>
         </View>
         <View style={e.cuadricula} accessibilityRole="radiogroup">
-          {IDIOMAS.map(({ codigo, nombre }) => (
-            <Pressable key={codigo} accessibilityRole="radio" accessibilityState={{ checked: codigo === idioma }} accessibilityLabel={nombre} onPress={() => previsualizar(codigo)} style={[e.opcion, codigo === idioma && { backgroundColor: color.cielo }]}>
+          {IDIOMAS.map(({ codigo, nombre }, i) => (
+            <Tocable key={codigo} entering={entrada(i)} accessibilityRole="radio" accessibilityState={{ checked: codigo === idioma }} accessibilityLabel={nombre} onPress={() => previsualizar(codigo)} style={[e.opcion, codigo === idioma && { backgroundColor: color.cielo }]}>
               <Text style={[e.opcionTexto, codigo === idioma && { fontWeight: '700' }]}>{nombre.replace(/（.*）/, '')}</Text>
-            </Pressable>
+            </Tocable>
           ))}
           {IDIOMAS.length % 2 ? <View style={{ flexBasis: '46%', flexGrow: 1 }} /> : null}
         </View>

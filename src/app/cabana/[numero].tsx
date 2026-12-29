@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FotoSuave } from '../../componentes/Portada';
-import { Aviso, Boton, type Icono, Punto, Renglon, Tarjeta } from '../../componentes/ui';
+import { Aparece, Aviso, Boton, type Icono, Punto, Renglon, Tarjeta } from '../../componentes/ui';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { validarCabana } from '../../lib/qr';
 import { color, letra, radio } from '../../lib/tema';
@@ -49,10 +49,10 @@ export default function Bienvenida() {
           </View>
           <View style={e.cuadricula}>
             {t.cabana.reglas.map((r, i) => (
-              <View key={r} style={e.regla}>
+              <Aparece key={r} i={i} style={e.regla}>
                 <Ionicons name={ICONOS_REGLA[i]} size={30} color={color.hoja} />
                 <Text style={e.reglaTexto}>{r}</Text>
-              </View>
+              </Aparece>
             ))}
           </View>
           {estancia.pendiente ? <Aviso icono="time-outline" texto={`${t.porConfirmar} ${estancia.pendiente}`} /> : null}

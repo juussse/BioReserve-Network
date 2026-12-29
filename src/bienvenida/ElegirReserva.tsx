@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FOTOS } from '../contenido/fotos';
 import { RESERVAS } from '../contenido/reservas';
 import { useTextos } from '../idioma/IdiomaContexto';
+import { entrada, Tocable } from '../componentes/ui';
 import { color, letra, radio } from '../lib/tema';
 
 export function ElegirReserva({ onElegir }: { onElegir: (id: string) => void }) {
@@ -14,8 +15,8 @@ export function ElegirReserva({ onElegir }: { onElegir: (id: string) => void }) 
   return (
     <ScrollView style={{ backgroundColor: color.fondo }} contentContainerStyle={[e.pagina, { paddingTop: top + 40, paddingBottom: bottom + 24 }]}>
       <Text style={e.titulo} accessibilityRole="header">{t.reservas.titulo}</Text>
-      {RESERVAS.map((r) => (
-        <Pressable key={r.id} accessibilityRole="button" accessibilityLabel={`${t.inicio.sobre} ${r.nombre}, ${r.lugar}`} onPress={() => onElegir(r.id)} style={({ pressed }) => [e.tarjeta, pressed && { opacity: 0.85 }]}>
+      {RESERVAS.map((r, i) => (
+        <Tocable key={r.id} entering={entrada(i + 1)} accessibilityRole="button" accessibilityLabel={`${t.inicio.sobre} ${r.nombre}, ${r.lugar}`} onPress={() => onElegir(r.id)} style={e.tarjeta}>
           <Image source={FOTOS[r.foto]} style={{ height: 210 }} contentFit="cover" contentPosition={{ left: '38%', top: '50%' }} />
           <View style={e.fila}>
             <View style={{ flex: 1 }}>
@@ -25,7 +26,7 @@ export function ElegirReserva({ onElegir }: { onElegir: (id: string) => void }) 
             </View>
             <Ionicons name="chevron-forward" size={24} color={color.hoja} />
           </View>
-        </Pressable>
+        </Tocable>
       ))}
       {RESERVAS.length === 1 ? <Text style={[e.nota, { textAlign: 'center' }]}>{t.reservas.nota}</Text> : null}
     </ScrollView>

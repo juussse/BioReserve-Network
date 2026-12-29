@@ -19,7 +19,7 @@ export default function Blog() {
     <FlatList
       data={entradas}
       keyExtractor={(x) => x.id}
-      renderItem={({ item, index }) => <CuadroEntrada entrada={item} grande={index === 0} />}
+      renderItem={({ item, index }) => <CuadroEntrada entrada={item} grande={index === 0} i={index} />}
       contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingTop: top + 56, paddingBottom: 24 }}
       refreshControl={<RefreshControl refreshing={actualizando} onRefresh={actualizar} tintColor={color.hoja} progressViewOffset={top} />}
       ListHeaderComponent={<View style={{ gap: 12, paddingBottom: 4 }}><Text style={e.titulo} accessibilityRole="header">{t.inicio.noticias}</Text>{hayAviso(blog) ? <EstadoBlog /> : null}</View>}

@@ -23,18 +23,18 @@ export function Recomendaciones({ boton, onListo }: { boton: string; onListo: ()
           <Text style={e.subtitulo} accessibilityRole="header">{t.consejos.llevar}</Text>
           <View style={e.cuadricula}>
             {t.consejos.cosas.map((c, i) => (
-              <Tarjeta key={c} style={e.cosa}>
+              <Tarjeta key={c} i={i} style={e.cosa}>
                 <Ionicons name={ICONOS[i]} size={28} color={color.hoja} />
                 <Text style={e.cosaTexto}>{c}</Text>
               </Tarjeta>
             ))}
           </View>
           <Text style={e.subtitulo} accessibilityRole="header">{t.consejos.aqui}</Text>
-          <Tarjeta>
+          <Tarjeta i={3}>
             {t.visita.consejos.map((c) => <Punto key={c} texto={c} />)}
           </Tarjeta>
-          {CONSEJOS.map((id) => (
-            <Tarjeta key={id}>
+          {CONSEJOS.map((id, j) => (
+            <Tarjeta key={id} i={4 + j}>
               <Text style={e.tema} accessibilityRole="header">{t.secciones[id].titulo}</Text>
               {t.secciones[id].puntos?.map((c) => <Punto key={c} texto={c} />)}
             </Tarjeta>

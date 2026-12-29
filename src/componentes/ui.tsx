@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps, PropsWithChildren } from 'react';
 import { Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
 
 import { color, letra, radio, sombra } from '../lib/tema';
 
@@ -9,12 +9,23 @@ export type Icono = ComponentProps<typeof Ionicons>['name'];
 
 const PressableAnimado = Animated.createAnimatedComponent(Pressable);
 
+/**
+ * Entrada suave: sube unos píxeles mientras aparece. Con `i`, cada elemento de una lista entra un
+ * poco después del anterior. Reducir movimiento del sistema la apaga sola.
+ */
+export const entrada = (i = 0) => FadeInDown.delay(Math.min(i, 10) * 55).duration(380).easing(Easing.out(Easing.cubic));
+
+export function Aparece({ i = 0, style, children }: PropsWithChildren<{ i?: number; style?: StyleProp<ViewStyle> }>) {
+  return <Animated.View entering={entrada(i)} style={style}>{children}</Animated.View>;
+}
+
 /** Se encoge un poco al tocarlo, como los botones de iOS y Android. */
-export function Tocable({ style, children, ...p }: ComponentProps<typeof Pressable> & { style?: StyleProp<ViewStyle> }) {
+type Entrada = ComponentProps<typeof Animated.View>['entering'];
+export function Tocable({ style, children, entering, ...p }: ComponentProps<typeof Pressable> & { style?: StyleProp<ViewStyle>; entering?: Entrada }) {
   const escala = useSharedValue(1);
   const estilo = useAnimatedStyle(() => ({ transform: [{ scale: escala.get() }] }));
   return (
-    <PressableAnimado {...p} style={[style, estilo]}
+    <PressableAnimado {...p} entering={entering} style={[style, estilo]}
       onPressIn={(ev) => { escala.set(withTiming(0.97, { duration: 90 })); p.onPressIn?.(ev); }}
       onPressOut={(ev) => { escala.set(withTiming(1, { duration: 160 })); p.onPressOut?.(ev); }}>
       {children}
@@ -29,7 +40,7 @@ export function Tocable({ style, children, ...p }: ComponentProps<typeof Pressab
 export function Boton({ texto, icono, onPress, tipo = 'normal' }: { texto: string; icono?: Icono; onPress: () => void; tipo?: 'normal' | 'tonal' | 'contorno' | 'claro' }) {
   const tinta = tipo === 'normal' ? color.enHoja : tipo === 'tonal' ? color.bosque : color.hoja;
   return (
-    <Tocable accessibilityRole="button" onPress={onPress} style={[e.boton, e[tipo]]}>
+    <Tocable entering={entrada(1)} accessibilityRole="button" onPress={onPress} style={[e.boton, e[tipo]]}>
       {icono ? <Ionicons name={icono} size={18} color={tinta} /> : null}
       <Text style={[e.botonTexto, { color: tinta }]}>{texto}</Text>
     </Tocable>
@@ -37,8 +48,8 @@ export function Boton({ texto, icono, onPress, tipo = 'normal' }: { texto: strin
 }
 
 /** Tarjeta tonal, sin sombra, como en Material 3. */
-export function Tarjeta({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
-  return <View style={[e.tarjeta, style]}>{children}</View>;
+export function Tarjeta({ children, style, i = 0 }: PropsWithChildren<{ style?: StyleProp<ViewStyle>; i?: number }>) {
+  return <Animated.View entering={entrada(i)} style={[e.tarjeta, style]}>{children}</Animated.View>;
 }
 
 export function Punto({ texto }: { texto: string }) {
@@ -84,7 +95,7 @@ export function Renglon({ icono, titulo, nota, onPress }: { icono: Icono; titulo
 
 export function Aviso({ icono, texto, accion }: { icono: Icono; texto: string; accion?: { texto: string; onPress: () => void } }) {
   return (
-    <View style={e.aviso} accessibilityLiveRegion="polite">
+    <Animated.View entering={entrada()} style={e.aviso} accessibilityLiveRegion="polite">
       <Ionicons name={icono} size={20} color={color.bosque} />
       <Text style={e.avisoTexto}>{texto}</Text>
       {accion ? (
@@ -92,7 +103,7 @@ export function Aviso({ icono, texto, accion }: { icono: Icono; texto: string; a
           <Text style={e.avisoAccion}>{accion.texto}</Text>
         </Pressable>
       ) : null}
-    </View>
+    </Animated.View>
   );
 }
 

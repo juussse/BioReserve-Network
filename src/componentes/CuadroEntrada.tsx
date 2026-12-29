@@ -7,18 +7,18 @@ import { fechaLarga } from '../lib/texto';
 import type { Entrada } from '../lib/tipos';
 import { FotoBlog } from './FotoBlog';
 import { Degradado } from './Portada';
-import { Tocable } from './ui';
+import { entrada as aparecer, Tocable } from './ui';
 
 /**
  * Entrada del blog. Normal: foto con el título encima. `compacta`: tarjeta tonal de media anchura,
  * con la foto arriba y el texto abajo, para Inicio.
  */
-export function CuadroEntrada({ entrada, grande = false, alto, compacta }: { entrada: Entrada; grande?: boolean; alto?: number; compacta?: boolean }) {
+export function CuadroEntrada({ entrada, grande = false, alto, compacta, i = 0 }: { entrada: Entrada; grande?: boolean; alto?: number; compacta?: boolean; i?: number }) {
   const t = useTextos();
   const abrir = () => router.push({ pathname: '/entrada/[id]', params: { id: entrada.id } });
   if (compacta) {
     return (
-      <Tocable accessibilityRole="button" onPress={abrir} style={e.compacta}>
+      <Tocable entering={aparecer(i)} accessibilityRole="button" onPress={abrir} style={e.compacta}>
         <FotoBlog url={entrada.imagen} style={e.fotoCompacta} ajuste="cover" respaldo />
         <View style={e.textoCompacto}>
           <Text style={e.fechaCompacta}>{fechaLarga(entrada.fecha, t)}</Text>
@@ -28,7 +28,7 @@ export function CuadroEntrada({ entrada, grande = false, alto, compacta }: { ent
     );
   }
   return (
-    <Tocable accessibilityRole="button" onPress={abrir} style={[e.cuadro, { height: alto ?? (grande ? 400 : 210) }]}>
+    <Tocable entering={aparecer(i)} accessibilityRole="button" onPress={abrir} style={[e.cuadro, { height: alto ?? (grande ? 400 : 210) }]}>
       <FotoBlog url={entrada.imagen} style={StyleSheet.absoluteFill} ajuste="cover" respaldo />
       <Degradado tono="#04261C" fuerza={0.9} desde={0.2} />
       <View style={e.texto}>

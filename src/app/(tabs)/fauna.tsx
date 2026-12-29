@@ -5,7 +5,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMensajes } from '../../componentes/Mensajes';
-import { Filtros, Tocable } from '../../componentes/ui';
+import { entrada, Filtros, Tocable } from '../../componentes/ui';
 import { type Avistamiento, deEspecie, especiesVistas } from '../../especies/avistamientos';
 import { useAvistamientos } from '../../especies/AvistamientosContexto';
 import { type Especie, ESPECIES } from '../../especies/catalogo';
@@ -38,8 +38,8 @@ function Catalogo() {
   const t = useTextos();
   return (
     <View style={e.cuadricula}>
-      {ESPECIES.map((x) => (
-        <Tocable key={x.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/especie/[id]', params: { id: x.id } })} style={e.tarjeta}>
+      {ESPECIES.map((x, i) => (
+        <Tocable key={x.id} entering={entrada(i)} accessibilityRole="button" onPress={() => router.push({ pathname: '/especie/[id]', params: { id: x.id } })} style={e.tarjeta}>
           <FotoEspecie especie={x} style={e.foto} />
           <View style={{ paddingHorizontal: 4, paddingTop: 8, gap: 1 }}>
             <Text style={e.nombre}>{t.especies[x.id].nombre}</Text>

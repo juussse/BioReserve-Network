@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BotonVolver, FotoSuave } from '../../componentes/Portada';
-import { Aviso, Punto } from '../../componentes/ui';
+import { Aparece, Aviso, Punto } from '../../componentes/ui';
 import { esPagina, PAGINAS } from '../../contenido/secciones';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { color, letra } from '../../lib/tema';
@@ -18,16 +18,16 @@ export default function Informacion() {
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
         <FotoSuave foto={pagina.foto} alto={300} />
         <View style={e.cuerpo}>
-          <Text style={e.titulo} accessibilityRole="header">{t.grupos[id]}</Text>
-          {pagina.secciones.map((s) => {
+          <Aparece><Text style={e.titulo} accessibilityRole="header">{t.grupos[id]}</Text></Aparece>
+          {pagina.secciones.map((s, i) => {
             const x = t.secciones[s];
             return (
-              <View key={s} style={{ gap: 10 }}>
+              <Aparece key={s} i={i + 1} style={{ gap: 10 }}>
                 <Text style={e.subtitulo} accessibilityRole="header">{x.titulo}</Text>
                 {x.parrafos?.map((p) => <Text key={p} style={e.texto}>{p}</Text>)}
                 {x.puntos?.map((p) => <Punto key={p} texto={p} />)}
                 {x.pendiente ? <Aviso icono="time-outline" texto={`${t.porConfirmar} ${x.pendiente}`} /> : null}
-              </View>
+              </Aparece>
             );
           })}
         </View>

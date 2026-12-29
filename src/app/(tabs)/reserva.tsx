@@ -5,7 +5,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMensajes } from '../../componentes/Mensajes';
-import type { Icono } from '../../componentes/ui';
+import { Aparece, type Icono } from '../../componentes/ui';
 import { RESERVAS } from '../../contenido/reservas';
 import { IDIOMAS, useIdioma } from '../../idioma/IdiomaContexto';
 import { AIRBNB, REGISTRO_ACTIVO } from '../../lib/config';
@@ -48,15 +48,15 @@ export default function Reserva() {
 
   return (
     <ScrollView contentContainerStyle={[e.pagina, { paddingTop: top + 16 }]}>
-      <View style={e.cabecera}>
+      <Aparece style={e.cabecera}>
         <Image source={require('../../../assets/logo.png')} style={e.logo} contentFit="contain" accessible={false} />
         <View style={{ flex: 1 }}>
           <Text style={e.nombre} accessibilityRole="header">{t.inicio.sobre} {RESERVAS[0].nombre}</Text>
           <Text style={e.valor}>{RESERVAS[0].lugar}</Text>
         </View>
-      </View>
+      </Aparece>
       {grupos.map((g, i) => (
-        <View key={i} style={e.lista}>
+        <Aparece key={i} i={i + 1} style={e.lista}>
           {g.map((f) => (
             <Pressable key={f.titulo} accessibilityRole="button" onPress={f.ir} style={({ pressed }) => [e.fila, pressed && { backgroundColor: color.salvia }]}>
               <Ionicons name={f.icono} size={22} color={color.tenue} />
@@ -67,7 +67,7 @@ export default function Reserva() {
               </View>
             </Pressable>
           ))}
-        </View>
+        </Aparece>
       ))}
     </ScrollView>
   );

@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Icono } from '../componentes/ui';
 import { useTextos } from '../idioma/IdiomaContexto';
+import { entrada, Tocable } from '../componentes/ui';
 import { color, letra, radio } from '../lib/tema';
 
 export type Tipo = 'huesped' | 'visita';
@@ -16,15 +17,15 @@ export function OpcionesVisita({ actual, onElegir }: { actual: Tipo | null; onEl
   ];
   return (
     <View style={{ gap: 14 }}>
-      {opciones.map((o) => (
-        <Pressable key={o.tipo} accessibilityRole="button" accessibilityState={{ selected: o.tipo === actual }} onPress={() => onElegir(o.tipo)}
-          style={({ pressed }) => [e.opcion, (pressed || o.tipo === actual) && { backgroundColor: color.salvia }]}>
+      {opciones.map((o, i) => (
+        <Tocable key={o.tipo} entering={entrada(i + 1)} accessibilityRole="button" accessibilityState={{ selected: o.tipo === actual }} onPress={() => onElegir(o.tipo)}
+          style={[e.opcion, o.tipo === actual && { backgroundColor: color.cielo }]}>
           <Ionicons name={o.icono} size={30} color={color.hoja} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={e.opcionTitulo}>{o.titulo}</Text>
             <Text style={e.nota}>{o.nota}</Text>
           </View>
-        </Pressable>
+        </Tocable>
       ))}
     </View>
   );

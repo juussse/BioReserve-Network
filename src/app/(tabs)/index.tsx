@@ -7,7 +7,8 @@ import { BotonAirbnb } from '../../componentes/BotonAirbnb';
 import { CuadroEntrada } from '../../componentes/CuadroEntrada';
 import { EstadoBlog } from '../../componentes/EstadoBlog';
 import { BotonFlotante } from '../../componentes/Portada';
-import { Boton, Tarjeta } from '../../componentes/ui';
+import { Aparece, Boton, Tarjeta } from '../../componentes/ui';
+import Animated, { Easing, ZoomIn } from 'react-native-reanimated';
 import { FOTOS } from '../../contenido/fotos';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { useBlog } from '../../lib/BlogContexto';
@@ -25,11 +26,11 @@ export default function Inicio() {
       <View style={[e.portada, { paddingTop: margen.top + 56 }]}>
         <Image source={FOTOS.laguna} accessibilityLabel={t.fotos.laguna} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: '38%', top: '50%' }} />
         <View style={[StyleSheet.absoluteFill, e.velo]} />
-        <View style={e.sello}><Image source={require('../../../assets/logo.png')} style={e.logo} contentFit="contain" /></View>
-        <View style={{ alignItems: 'center' }}>
+        <Animated.View entering={ZoomIn.duration(500).easing(Easing.out(Easing.back(1.4)))} style={e.sello}><Image source={require('../../../assets/logo.png')} style={e.logo} contentFit="contain" /></Animated.View>
+        <Aparece i={1} style={{ alignItems: 'center' }}>
           <Text style={e.sobre}>{t.inicio.sobre}</Text>
           <Text style={e.nombre} accessibilityRole="header">Cerro Hermoso</Text>
-        </View>
+        </Aparece>
         {tipo === 'huesped'
           ? <Boton icono={cabana ? 'bed-outline' : 'qr-code-outline'} texto={cabana ? `${t.cabana.nombre} ${cabana}` : t.visita.leerQr}
               tipo="claro" onPress={() => (cabana ? router.push({ pathname: '/cabana/[numero]', params: { numero: String(cabana) } }) : router.navigate({ pathname: '/camara', params: { modo: 'qr' } }))} />
@@ -37,24 +38,24 @@ export default function Inicio() {
         <BotonFlotante icono="globe-outline" etiqueta={t.idioma.cambiar} onPress={() => router.push('/idioma')} lado="derecha" />
       </View>
 
-      <View style={e.seccion}>
+      <Aparece i={2} style={e.seccion}>
         <Text style={e.titulo} accessibilityRole="header">{t.inicio.noticias}</Text>
         <Pressable accessibilityRole="link" hitSlop={12} onPress={() => router.push('/blog')}><Text style={e.enlace}>{t.inicio.todo}</Text></Pressable>
-      </View>
+      </Aparece>
       <View style={{ paddingHorizontal: 16 }}><EstadoBlog /></View>
       <View style={e.noticias}>
-        {entradas.slice(0, 2).map((x) => <CuadroEntrada key={x.id} entrada={x} compacta />)}
+        {entradas.slice(0, 2).map((x, i) => <CuadroEntrada key={x.id} entrada={x} compacta i={i + 1} />)}
       </View>
 
       <View style={e.cuerpo}>
         {tipo === 'huesped' ? (
-          <Tarjeta>
+          <Tarjeta i={3}>
             <Text style={e.titulo} accessibilityRole="header">{t.airbnb.titulo}</Text>
             <Text style={e.texto}>{t.airbnb.texto}</Text>
             <BotonAirbnb />
           </Tarjeta>
         ) : null}
-        <Tarjeta>
+        <Tarjeta i={4}>
           <Text style={e.titulo} accessibilityRole="header">{t.donar.titulo}</Text>
           <Text style={e.texto}>{t.donar.corto}</Text>
           <Boton tipo="tonal" icono="heart-outline" texto={t.donar.boton} onPress={() => router.push('/donar')} />
