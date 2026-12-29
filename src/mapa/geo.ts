@@ -12,8 +12,8 @@ const crudo = ([lon, lat]: Punto): XY => ({
   y: ((1 - Math.asinh(Math.tan(lat * RAD)) / Math.PI) / 2) * MUNDO,
 });
 
-/** Esquina noroeste de los alrededores (entorno.ts), al norte de la carretera 200. */
-const ORIGEN = crudo([-97.53662109375, 16.008360924602435]);
+/** Esquina noroeste de los alrededores con su margen (entorno.ts). Lo da scripts/mapa-entorno.py. */
+const ORIGEN = crudo([-97.54348754882812, 16.02568565580905]);
 
 /** Proyección Web Mercator con origen en la esquina noroeste del mapa completo. */
 export function proyectar(p: Punto): XY {
