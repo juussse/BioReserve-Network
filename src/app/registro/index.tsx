@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { BotonBorrar } from '../../componentes/formulario';
 import { Boton } from '../../componentes/ui';
@@ -12,10 +12,13 @@ import { aGeoJsonTodo, largo } from '../../mapa/senderos';
 import { PUBLICADOS } from '../../mapa/publicados';
 import { exportar } from '../../registro/exportar';
 import { useRegistro } from '../../registro/RegistroContexto';
+import { cambiarPrueba, reubicar } from '../../mapa/simulacion';
+import { useMensajes } from '../../componentes/Mensajes';
 
 /** Herramienta interna, solo en español. No aparece en la versión para las tiendas. */
 export default function Registro() {
-  const { lugares, quitar, senderos, quitarSendero } = useRegistro();
+  const { lugares, quitar, senderos, quitarSendero, prueba, borrarPrueba } = useRegistro();
+  const { mostrar } = useMensajes();
   const [error, setError] = useState('');
 
   const enviar = async () => {
@@ -24,7 +27,7 @@ export default function Registro() {
     // Una zona marcada aquí reemplaza la aproximada que trae la app (por ejemplo, las cabañas).
     const marcadas = new Set(lugares.flatMap((l) => (l.tipo === 'zona' && l.clase ? [l.clase] : [])));
     try {
-      await exportar(`lugares-${new Date().toISOString().slice(0, 10)}.geojson`, aGeoJsonTodo([...PUBLICADOS.filter((x) => !nuevos.has(x.id) && !(x.clase && marcadas.has(x.clase))), ...lugares], senderos));
+      await exportar(`${prueba ? 'prueba-' : ''}lugares-${new Date().toISOString().slice(0, 10)}.geojson`, aGeoJsonTodo([...PUBLICADOS.filter((x) => !nuevos.has(x.id) && !(x.clase && marcadas.has(x.clase))), ...lugares], senderos));
     } catch {
       setError('No se pudo exportar. Intenta de nuevo.');
     }
@@ -32,6 +35,25 @@ export default function Registro() {
 
   return (
     <ScrollView contentContainerStyle={e.pagina}>
+      <View style={[e.prueba, prueba && e.pruebaActiva]}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Ionicons name="flask-outline" size={22} color={prueba ? '#3D2A00' : color.tenue} />
+          <Text style={[e.nombre, { flex: 1 }]}>Modo prueba</Text>
+          <Switch value={prueba} onValueChange={(v) => { cambiarPrueba(v); mostrar(v ? 'Modo prueba activado: apareces en las cabañas.' : 'Modo prueba desactivado.'); }}
+            trackColor={{ true: color.hoja, false: color.borde }} thumbColor={color.papel} accessibilityLabel="Modo prueba" />
+        </View>
+        <Text style={e.detalle}>
+          {prueba
+            ? 'Tu posición está trasladada a la reserva: empiezas frente a las cabañas y te mueves igual que caminas. Lo que marques ahora se guarda aparte y no se mezcla con lo real.'
+            : 'Para probar desde donde estés: te coloca en las cabañas de la reserva y te mueve conforme caminas. Lo que marques en este modo se guarda aparte.'}
+        </Text>
+        {prueba ? (
+          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+            <Boton tipo="contorno" icono="refresh" texto="Volver a las cabañas" onPress={() => { reubicar(); mostrar('Con la siguiente lectura del GPS vuelves a las cabañas.'); }} />
+            <BotonBorrar texto="Borrar todo lo de prueba" confirmar="Toca otra vez para borrar" onPress={() => { borrarPrueba().then(() => mostrar('Se borró lo de prueba.')).catch(() => setError('No se pudo borrar.')); }} />
+          </View>
+        ) : null}
+      </View>
       <Boton icono="location" texto="Marcar punto" onPress={() => router.push('/registro/lugar')} />
       <Boton tipo="tonal" icono="walk-outline" texto="Grabar sendero" onPress={() => router.push('/registro/sendero')} />
       {senderos.length ? (
@@ -86,4 +108,6 @@ const e = StyleSheet.create({
   nombre: { fontSize: 17, color: color.tinta },
   detalle: { fontSize: 14, lineHeight: 20, color: color.tenue },
   error: { fontSize: 15, color: '#9A2F22' },
+  prueba: { gap: 8, padding: 14, borderRadius: radio, backgroundColor: color.hielo },
+  pruebaActiva: { backgroundColor: '#FFEFC9' },
 });

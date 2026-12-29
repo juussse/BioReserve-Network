@@ -22,6 +22,8 @@ import { PUBLICADOS } from '../../mapa/publicados';
 import { useUbicacion } from '../../mapa/useUbicacion';
 import { useRegistro } from '../../registro/RegistroContexto';
 import { useMoverPunto } from '../../registro/useMoverPunto';
+import { usePrueba } from '../../mapa/simulacion';
+import { AvisoPrueba } from '../../registro/AvisoPrueba';
 
 const PUNTO_RESERVA: Punto = [-97.51, 15.967];
 
@@ -30,6 +32,7 @@ export default function Mapa() {
   // En la versión de prueba, los puntos marcados en este teléfono se pueden arrastrar aquí también
   // (las zonas de riesgo solo en el registro, para no tapar el degradado).
   const { onMover } = useMoverPunto();
+  const prueba = usePrueba();
   const moviles = useMemo(() => (REGISTRO_ACTIVO ? new Set(propios.filter((l) => l.tipo !== 'riesgo').map((l) => l.id)) : undefined), [propios]);
   const t = useTextos();
   const { top } = useSafeAreaInsets();
@@ -66,6 +69,7 @@ export default function Mapa() {
       </MapaReserva>
       <View style={[e.arriba, { top: top + 12 }]} pointerEvents="box-none">
         <Filtros opciones={[['todo', t.fauna.todo], ['flora', t.mapa.filtroFlora], ['interes', t.mapa.filtroInteres], ['zona', t.mapa.filtroZonas]]} valor={filtro} onCambio={setFiltro} />
+        {prueba ? <AvisoPrueba style={{ alignSelf: 'flex-start' }} /> : null}
         {mensaje ? <Text style={e.mensaje} accessibilityLiveRegion="polite">{mensaje}</Text> : null}
       </View>
       <Animated.View layout={LinearTransition.duration(240)} style={e.pie}>

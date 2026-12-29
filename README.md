@@ -43,6 +43,10 @@ Para marcarlos:
 4. Toca **Exportar** y guarda el archivo `.geojson`. También se abre en Google Earth.
 5. Reemplaza `src/contenido/lugares.json` con ese archivo, ejecuta `npm test` y publica una versión.
 
+### Modo prueba
+
+En **Puntos y senderos**, el interruptor **Modo prueba** traslada tu posición real a la reserva: la primera lectura del GPS cae frente a las cabañas y después te mueves igual que caminas. Sirve para probar el registro de puntos y senderos desde cualquier lugar. Lo que marques en este modo se guarda aparte, se exporta con `prueba-` en el nombre y se borra con **Borrar todo lo de prueba**. **Volver a las cabañas** te recoloca. Los mapas muestran la etiqueta *Modo prueba* mientras está activo.
+
 ### Fotos de los puntos
 
 Cada planta y punto de interés tiene un ID corto (`FL-…` o `PI-…`) que aparece en el registro, al guardar y en el archivo exportado (`codigo`). Para ponerle foto, guárdala en `assets/puntos/` con el nombre del ID y agrégala en `src/contenido/fotosPuntos.ts`. La foto aparece abajo de la tarjeta, fundida con un degradado, cuando la persona está cerca. En la versión de prueba, los puntos sin foto muestran el espacio con su ID.

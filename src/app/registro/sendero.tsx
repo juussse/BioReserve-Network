@@ -17,6 +17,8 @@ import { largo, type Sendero } from '../../mapa/senderos';
 import { cargarBorrador, guardarBorrador } from '../../registro/almacen';
 import { useRegistro } from '../../registro/RegistroContexto';
 import { useMoverPunto } from '../../registro/useMoverPunto';
+import { simular, usePrueba } from '../../mapa/simulacion';
+import { AvisoPrueba } from '../../registro/AvisoPrueba';
 
 /** Lecturas peores que esto no se guardan: el punto caería lejos del sendero real. */
 const PRECISION_MAXIMA = 25;
@@ -36,6 +38,7 @@ export default function GrabarSendero() {
   const { mostrar } = useMensajes();
   const { bottom } = useSafeAreaInsets();
   const mapa = useRef<MandoMapa>(null);
+  const prueba = usePrueba();
   const [estado, setEstado] = useState<Estado>('listo');
   const [nombre, setNombre] = useState('');
   const [puntos, setPuntos] = useState<Punto[]>([]);
@@ -52,19 +55,19 @@ export default function GrabarSendero() {
 
   // Recupera un sendero que se estaba grabando si la app se cerró.
   useEffect(() => {
-    cargarBorrador().then((b) => {
+    cargarBorrador(prueba).then((b) => {
       if (!b || !b.puntos.length) return;
       id.current = b.id; inicio.current = b.fecha;
       setNombre(b.nombre); setPuntos(b.puntos); setPrecisiones(b.precisiones); setEstado('pausa');
       mostrar('Se recuperó el sendero que estabas grabando. Toca Seguir para continuar.');
     }).catch(() => {});
-  }, [mostrar]);
+  }, [mostrar, prueba]);
 
   // Guarda el avance con cada cambio.
   useEffect(() => {
     if (!puntos.length) return;
-    guardarBorrador({ id: id.current, nombre: nombre.trim() || 'Sendero', puntos, precisiones, fecha: inicio.current }).catch(() => {});
-  }, [puntos, precisiones, nombre]);
+    guardarBorrador({ id: id.current, nombre: nombre.trim() || 'Sendero', puntos, precisiones, fecha: inicio.current }, prueba).catch(() => {});
+  }, [puntos, precisiones, nombre, prueba]);
 
   useEffect(() => {
     let sub: Location.LocationSubscription | null = null;
@@ -76,7 +79,7 @@ export default function GrabarSendero() {
       if (!granted) return;
       sub = await Location.watchPositionAsync({ accuracy: Location.Accuracy.BestForNavigation, distanceInterval: 1, timeInterval: 1500 }, ({ coords }) => {
         if (!vivo) return;
-        const punto: Punto = [coords.longitude, coords.latitude];
+        const punto: Punto = simular([coords.longitude, coords.latitude]);
         const precision = coords.accuracy ?? 99;
         setAqui({ punto, precision });
         if (!centrado.current) { centrado.current = true; mapa.current?.centrar(punto); }
@@ -103,7 +106,7 @@ export default function GrabarSendero() {
     const sendero: Sendero = { id: id.current, nombre: nombre.trim() || 'Sendero', puntos, precisiones, fecha: inicio.current };
     try {
       await guardarSendero(sendero);
-      await guardarBorrador(null);
+      await guardarBorrador(null, prueba);
       mostrar(`Sendero guardado: ${puntos.length} puntos, ${textoDistancia(largo(puntos))}.`);
       router.back();
     } catch {
@@ -112,7 +115,7 @@ export default function GrabarSendero() {
   };
 
   const descartar = async () => {
-    await guardarBorrador(null).catch(() => {});
+    await guardarBorrador(null, prueba).catch(() => {});
     router.back();
   };
 
@@ -133,8 +136,9 @@ export default function GrabarSendero() {
           <Ionicons name="add" size={22} color={color.bosque} />
           <Text style={e.agregarTexto}>Agregar punto</Text>
         </Pressable>
+        {prueba ? <AvisoPrueba style={{ position: 'absolute', top: 14, left: 14 }} /> : null}
         {grabando ? (
-          <Animated.View entering={FadeIn.duration(200)} style={e.grabando} accessibilityLiveRegion="polite">
+          <Animated.View entering={FadeIn.duration(200)} style={[e.grabando, prueba && { top: 56 }]} accessibilityLiveRegion="polite">
             <View style={e.puntoRojo} />
             <Text style={e.grabandoTexto}>Grabando</Text>
           </Animated.View>

@@ -3,6 +3,7 @@ import * as Location from 'expo-location';
 import { useCallback, useRef, useState } from 'react';
 
 import type { Ubicacion } from './MapaReserva';
+import { simular } from './simulacion';
 
 export type EstadoGps = 'apagado' | 'buscando' | 'listo' | 'negado' | 'error';
 
@@ -40,7 +41,7 @@ export function useUbicacion() {
     const falla = () => { if (vivo) setEstado('error'); };
     Location.watchPositionAsync({ accuracy: Location.Accuracy.High, distanceInterval: 2, timeInterval: 2000 }, ({ coords }) => {
       if (!vivo) return;
-      setUbicacion({ punto: [coords.longitude, coords.latitude], precision: coords.accuracy ?? 50 });
+      setUbicacion({ punto: simular([coords.longitude, coords.latitude]), precision: coords.accuracy ?? 50 });
       setEstado('listo');
     }, falla).then(guardar).catch(falla);
     // La brújula es opcional: si el teléfono no la tiene, el punto se muestra sin dirección.
