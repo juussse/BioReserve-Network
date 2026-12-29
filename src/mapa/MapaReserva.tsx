@@ -4,7 +4,7 @@ import { memo, type ReactNode, type Ref, useCallback, useImperativeHandle, useEf
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
-import Animated, { Easing, FadeIn, type SharedValue, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, type SharedValue, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
@@ -20,6 +20,7 @@ const LOGO = require('../../assets/logo.png');
 const RUTA_LLEGADA = require('../contenido/rutaLlegada.json') as Punto[];
 /** La ruta de llegada en unidades del mapa: [x0, y0, x1, y1, …]. */
 const RUTA_XY = RUTA_LLEGADA.flatMap((p) => { const { x, y } = proyectar(p); return [x, y]; });
+const PathAnimado = Animated.createAnimatedComponent(Path);
 
 /** rumbo: hacia dónde mira el teléfono, en grados desde el norte (null si no hay brújula). */
 export type Ubicacion = { punto: Punto; precision: number; rumbo?: number | null };
@@ -211,6 +212,8 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
  * trazar con el acercamiento actual, así se ve nítida (y suavizada) a cualquier zoom y su grosor no
  * cambia. Mientras se arrastra o pellizca, solo sigue al mapa.
  */
+/** Separación de los puntitos y de cada ola de brillo, en píxeles de pantalla. */
+const PASO_PUNTOS = 14, PASO_OLA = 420;
 const RutaVectorial = memo(function RutaVectorial({ vista, marco, x, y, k }: { vista: Vista; marco: { ancho: number; alto: number }; x: SharedValue<number>; y: SharedValue<number>; k: SharedValue<number> }) {
   const d = useMemo(() => {
     const cx = marco.ancho / 2 - vista.x * vista.k, cy = marco.alto / 2 - vista.y * vista.k;
@@ -227,11 +230,22 @@ const RutaVectorial = memo(function RutaVectorial({ vista, marco, x, y, k }: { v
       { scale: k.get() / vista.k },
     ],
   }), [vista]);
+  // Puntitos que avanzan por la ruta y, encima, un brillo suave que pasa como ola.
+  const quieto = useReducedMotion();
+  const avance = useSharedValue(0);
+  useEffect(() => {
+    if (quieto) return;
+    avance.set(withRepeat(withTiming(1, { duration: 9000, easing: Easing.linear }), -1, false));
+  }, [avance, quieto]);
+  const puntitos = useAnimatedProps(() => ({ strokeDashoffset: -avance.get() * PASO_PUNTOS * 40 }));
+  const ola = useAnimatedProps(() => ({ strokeDashoffset: -avance.get() * PASO_OLA * 3 }));
   return (
     <Animated.View style={[StyleSheet.absoluteFill, sigue]} pointerEvents="none">
       <Svg width={marco.ancho} height={marco.alto}>
-        <Path d={d} stroke="rgba(60,44,12,0.9)" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <Path d={d} stroke="#FFC83C" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <Path d={d} stroke="rgba(60,44,12,0.45)" strokeWidth={4.6} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <Path d={d} stroke="#FFC83C" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <PathAnimado d={d} animatedProps={puntitos} stroke="rgba(255,253,240,0.9)" strokeWidth={1.8} strokeDasharray={`0.1 ${PASO_PUNTOS}`} strokeLinecap="round" fill="none" />
+        {quieto ? null : <PathAnimado d={d} animatedProps={ola} stroke="rgba(255,255,255,0.4)" strokeWidth={5} strokeDasharray={`70 ${PASO_OLA - 70}`} strokeLinecap="round" strokeLinejoin="round" fill="none" />}
       </Svg>
     </Animated.View>
   );

@@ -71,6 +71,12 @@ agua = ((b > r + 8) & (b >= g - 4) & (L < 90)) | ((L < 30) & (g - r < 14) & (des
 agua |= (b > 0.72 * g) & (r < 45) & (g < 110)          # mar poco profundo junto a la playa (verde azulado)
 arena = (L > 95) & (r >= 0.9 * b) & ~agua
 veg = (g > r + 5) & (g > b + 8) & ~agua & ~arena
+# La rompiente junto al mar sale verdosa: si está pegada al agua y no es verde puro, es agua o arena, no selva.
+cerca_mar = cv2.distanceTransform((~agua).astype(np.uint8), cv2.DIST_L2, 5) < 6
+rompiente = veg & cerca_mar & (b > 0.55 * g)
+agua |= rompiente & (L < 70)
+arena |= rompiente & (L >= 70)
+veg &= ~rompiente
 satG = llevar(sat)
 mascG = {k: np.clip(llevar(cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.7), cv2.INTER_LINEAR), 0, 1)
          for k, m in (('agua', agua), ('arena', arena), ('veg', veg))}
