@@ -27,7 +27,7 @@ export const yue: Textos = {
     descripcion: '保護區地圖，顯示道路、植被、沙灘和海洋', oceano: '太平洋', carretera: '公路',
     aqui: '你在這裏', ver: '顯示我的位置', acercar: '放大', alejar: '縮小',
     negado: '請在手機設定開啟定位權限，以查看你的位置。', error: '沒有 GPS 訊號。請到空曠地方再試。',
-    buscando: '正在尋找你的位置…', lejos: (d) => `你距離保護區 ${d}。`,
+    buscando: '正在尋找你的位置…', cruce: 'El Zapotalito 路口', sigue: (d) => `你距離保護區 ${d}。請沿黃色路線行。`, lejos: (d) => `你距離保護區 ${d}。`,
     sinLugares: '保護區標記嘅地點會喺度顯示。',
     toca: '撳一個地點了解更多。',
     flora: '植物興趣點', interes: '興趣點',

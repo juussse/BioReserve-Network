@@ -96,7 +96,7 @@ export const es = {
     descripcion: 'Mapa de la reserva con caminos, vegetación, playa y mar', oceano: 'Océano Pacífico', carretera: 'Carretera',
     aqui: 'Estás aquí', ver: 'Ver dónde estoy', acercar: 'Acercar', alejar: 'Alejar',
     negado: 'Activa el permiso de ubicación en los ajustes del teléfono para ver dónde estás.', error: 'No hay señal GPS. Intenta en un lugar despejado.',
-    buscando: 'Buscando tu ubicación…', lejos: (d: string) => `Estás a ${d} de la reserva.`,
+    buscando: 'Buscando tu ubicación…', cruce: 'Crucero El Zapotalito', sigue: (d: string) => `Estás a ${d} de la reserva. Sigue la línea amarilla.`, lejos: (d: string) => `Estás a ${d} de la reserva.`,
     sinLugares: 'Aquí aparecerán los puntos que marque la reserva.',
     toca: 'Toca un punto para saber más.',
     flora: 'Punto de interés de flora', interes: 'Punto de interés',

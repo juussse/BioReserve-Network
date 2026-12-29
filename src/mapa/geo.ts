@@ -12,9 +12,10 @@ const crudo = ([lon, lat]: Punto): XY => ({
   y: ((1 - Math.asinh(Math.tan(lat * RAD)) / Math.PI) / 2) * MUNDO,
 });
 
-const ORIGEN = crudo([-97.524364, 15.971832]);
+/** Esquina noroeste de los alrededores (entorno.ts), al norte de la carretera 200. */
+const ORIGEN = crudo([-97.53662109375, 16.008360924602435]);
 
-/** Proyección Web Mercator con origen en la esquina noroeste del mapa base. */
+/** Proyección Web Mercator con origen en la esquina noroeste del mapa completo. */
 export function proyectar(p: Punto): XY {
   const { x, y } = crudo(p);
   return { x: x - ORIGEN.x, y: y - ORIGEN.y };

@@ -26,7 +26,7 @@ export const ja: Textos = {
     descripcion: '道路、植生、砂浜、海を示した保護区の地図', oceano: '太平洋', carretera: '道路',
     aqui: '現在地', ver: '現在地を表示', acercar: '拡大', alejar: '縮小',
     negado: '現在地を表示するには、スマートフォンの設定で位置情報を許可してください。', error: 'GPS の信号がありません。開けた場所でお試しください。',
-    buscando: '現在地を検索中…', lejos: (d) => `保護区から ${d} 離れています。`,
+    buscando: '現在地を検索中…', cruce: 'エル・サポタリート交差点', sigue: (d) => `保護区まで${d}です。黄色い線に沿って進んでください。`, lejos: (d) => `保護区から ${d} 離れています。`,
     sinLugares: '保護区が登録した場所がここに表示されます。',
     toca: '場所をタップすると詳細が表示されます。',
     flora: '植物の見どころ', interes: '見どころ',

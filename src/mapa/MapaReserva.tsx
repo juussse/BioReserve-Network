@@ -12,13 +12,14 @@ import { useTextos } from '../idioma/IdiomaContexto';
 import { color, sombra } from '../lib/tema';
 import { desproyectar, proyectar, type Punto, UNIDADES_POR_METRO } from './geo';
 import { iconoLugar, type Lugar } from './lugares';
+import { ALTO_TOTAL, ANCHO_TOTAL, ENTORNO, RESERVA, ROTULOS } from './entorno';
 import { ALTO, ANCHO, GENERAL, TESELA, TESELAS } from './teselas';
 
 const LOGO = require('../../assets/logo.png');
 
 /** rumbo: hacia dónde mira el teléfono, en grados desde el norte (null si no hay brújula). */
 export type Ubicacion = { punto: Punto; precision: number; rumbo?: number | null };
-export type MandoMapa = { centrar: (p: Punto) => void };
+export type MandoMapa = { centrar: (p: Punto, acercamiento?: number) => void };
 type Vista = { x: number; y: number; k: number };
 
 /** Las cabañas y los baños, al abrir el mapa. */
@@ -45,16 +46,17 @@ const Imagen = memo(function Imagen({ vista, marco }: { vista: Vista; marco: { a
     if (vista.k < K_DETALLE || !marco.ancho) return [];
     const mx = marco.ancho / 2 / vista.k + TESELA / 2, my = marco.alto / 2 / vista.k + TESELA / 2;
     return TESELAS.filter(({ fila, col }) => {
-      const x = col * TESELA, y = fila * TESELA;
+      const x = RESERVA.x + col * TESELA, y = RESERVA.y + fila * TESELA;
       return x + TESELA > vista.x - mx && x < vista.x + mx && y + TESELA > vista.y - my && y < vista.y + my;
     });
   }, [vista, marco]);
   return (
     <>
-      <Image source={GENERAL} style={{ position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO }} contentFit="fill" allowDownscaling={false} accessible={false} />
+      <Image source={ENTORNO} style={{ position: 'absolute', left: 0, top: 0, width: ANCHO_TOTAL, height: ALTO_TOTAL }} contentFit="fill" />
+      <Image source={GENERAL} style={{ position: 'absolute', left: RESERVA.x, top: RESERVA.y, width: ANCHO, height: ALTO }} contentFit="fill" />
       {visibles.map((t) => (
-        <Image key={`${t.fila}-${t.col}`} source={t.fuente} transition={180} allowDownscaling={false} contentFit="fill" accessible={false}
-          style={{ position: 'absolute', left: t.col * TESELA, top: t.fila * TESELA, width: TESELA, height: TESELA }} />
+        <Image key={`${t.fila}-${t.col}`} source={t.fuente} transition={180} contentFit="fill"
+          style={{ position: 'absolute', left: RESERVA.x + t.col * TESELA, top: RESERVA.y + t.fila * TESELA, width: TESELA, height: TESELA }} />
       ))}
     </>
   );
@@ -84,9 +86,9 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
   /** Mantiene el mapa llenando la pantalla: no se ve nada fuera de sus bordes. */
   const ajustar = (v: Vista): Vista => {
     'worklet';
-    const kk = Math.min(K_MAX, Math.max(Math.max(mw.get() / ANCHO, mh.get() / ALTO), v.k));
+    const kk = Math.min(K_MAX, Math.max(Math.max(mw.get() / ANCHO_TOTAL, mh.get() / ALTO_TOTAL), v.k));
     const hx = mw.get() / 2 / kk, hy = mh.get() / 2 / kk;
-    return { k: kk, x: Math.min(ANCHO - hx, Math.max(hx, v.x)), y: Math.min(ALTO - hy, Math.max(hy, v.y)) };
+    return { k: kk, x: Math.min(ANCHO_TOTAL - hx, Math.max(hx, v.x)), y: Math.min(ALTO_TOTAL - hy, Math.max(hy, v.y)) };
   };
   const asentar = () => {
     'worklet';
@@ -99,7 +101,7 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
     k.set(withTiming(n.k, { duration: 320 }, (fin) => { 'worklet'; if (fin) asentar(); }));
   };
 
-  useImperativeHandle(mando, () => ({ centrar: (p) => mover({ ...proyectar(p), k: Math.max(K_INICIAL, k.get()) }) }));
+  useImperativeHandle(mando, () => ({ centrar: (p, kk) => mover({ ...proyectar(p), k: kk ?? Math.max(K_INICIAL, k.get()) }) }));
 
   const arrastre = usePanGesture({
     onUpdate: (e) => {
@@ -126,8 +128,8 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
   // centro + traslado + k · (p − mitad). Se despeja el traslado para que (x, y) quede al centro.
   const estiloMapa = useAnimatedStyle(() => ({
     transform: [
-      { translateX: mw.get() / 2 - ANCHO / 2 - (x.get() - ANCHO / 2) * k.get() },
-      { translateY: mh.get() / 2 - ALTO / 2 - (y.get() - ALTO / 2) * k.get() },
+      { translateX: mw.get() / 2 - ANCHO_TOTAL / 2 - (x.get() - ANCHO_TOTAL / 2) * k.get() },
+      { translateY: mh.get() / 2 - ALTO_TOTAL / 2 - (y.get() - ALTO_TOTAL / 2) * k.get() },
       { scale: k.get() },
     ],
   }));
@@ -146,7 +148,7 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
     }}>
       <GestureDetector gesture={gesto}>
         <View style={StyleSheet.absoluteFill} collapsable={false} accessibilityLabel={t.mapa.descripcion}>
-          <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO }, estiloMapa]}>
+          <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: ANCHO_TOTAL, height: ALTO_TOTAL }, estiloMapa]}>
             <Imagen vista={vista} marco={marco} />
             <ZonasRiesgo lugares={lugares} />
             {trazos.map((t) => <Trazo key={t.id} puntos={t.puntos} vivo={t.vivo} publicado={t.publicado} />)}
@@ -154,6 +156,12 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
           {marco.ancho ? (
             <>
               <Fijo p={OCEANO} x={x} y={y} k={k} centro={centro}><Text style={e.oceano}>{t.mapa.oceano}</Text></Fijo>
+              <Fijo p={ROTULOS.pinotepa} x={x} y={y} k={k} centro={centro}><Text style={[e.rotulo, e.rotuloAncho]}>← Pinotepa</Text></Fijo>
+              <Fijo p={ROTULOS.puerto} x={x} y={y} k={k} centro={centro}><Text style={[e.rotulo, e.rotuloAncho]}>Puerto Escondido →</Text></Fijo>
+              <Fijo p={ROTULOS.pueblo} x={x} y={y} k={k} centro={centro}><Text style={[e.rotulo, e.rotuloAncho]}>Cerro Hermoso</Text></Fijo>
+              <Fijo p={ROTULOS.cruce} x={x} y={y} k={k} centro={centro} etiqueta={t.mapa.cruce}>
+                <View style={e.cruce} /><Text style={[e.rotulo, e.rotuloAncho, e.rotuloCruce]}>{t.mapa.cruce}</Text>
+              </Fijo>
               {aqui ? (
                 <FijoSuave p={aqui} x={x} y={y} k={k} centro={centro} etiqueta={t.mapa.aqui}>
                   <Margen radio={margen} k={k} />
@@ -389,5 +397,8 @@ const e = StyleSheet.create({
   puntitoElegido: { borderColor: color.cielo },
   elegido: { borderColor: color.cielo, borderWidth: 3 },
   rotulo: { paddingHorizontal: 4, fontSize: 13, lineHeight: 17, fontWeight: '700', textAlign: 'center', color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } },
+  rotuloAncho: { width: 180 },
+  rotuloCruce: { marginTop: 4, color: '#FFE08A' },
+  cruce: { width: 12, height: 12, borderRadius: 6, backgroundColor: '#FFC93C', borderWidth: 2, borderColor: '#FFFFFF' },
   oceano: { fontSize: 14, letterSpacing: 3, fontWeight: '500', color: 'rgba(255,255,255,0.85)', textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 3 },
 });

@@ -49,7 +49,7 @@ export default function Reserva() {
   return (
     <ScrollView contentContainerStyle={[e.pagina, { paddingTop: top + 16 }]}>
       <Aparece style={e.cabecera}>
-        <Image source={require('../../../assets/logo.png')} style={e.logo} contentFit="contain" accessible={false} />
+        <Image source={require('../../../assets/logo.png')} style={e.logo} contentFit="contain" />
         <View style={{ flex: 1 }}>
           <Text style={e.nombre} accessibilityRole="header">{t.inicio.sobre} {RESERVAS[0].nombre}</Text>
           <Text style={e.valor}>{RESERVAS[0].lugar}</Text>

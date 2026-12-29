@@ -26,7 +26,7 @@ export const it: Textos = {
     descripcion: 'Mappa della riserva con strade, vegetazione, spiaggia e mare', oceano: 'Oceano Pacifico', carretera: 'Strada',
     aqui: 'Sei qui', ver: 'Mostra dove sono', acercar: 'Ingrandisci', alejar: 'Riduci',
     negado: 'Attiva il permesso di localizzazione nelle impostazioni del telefono per vedere dove sei.', error: 'Nessun segnale GPS. Prova in un luogo aperto.',
-    buscando: 'Ricerca della posizione…', lejos: (d) => `Sei a ${d} dalla riserva.`,
+    buscando: 'Ricerca della posizione…', cruce: 'Incrocio di El Zapotalito', sigue: (d) => `Sei a ${d} dalla riserva. Segui la linea gialla.`, lejos: (d) => `Sei a ${d} dalla riserva.`,
     sinLugares: 'Qui appariranno i punti segnati dalla riserva.',
     toca: 'Tocca un punto per saperne di più.',
     flora: 'Punto di interesse botanico', interes: 'Punto di interesse',

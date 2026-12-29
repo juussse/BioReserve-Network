@@ -26,7 +26,7 @@ export const pt: Textos = {
     descripcion: 'Mapa da reserva com caminhos, vegetação, praia e mar', oceano: 'Oceano Pacífico', carretera: 'Estrada',
     aqui: 'Você está aqui', ver: 'Ver onde estou', acercar: 'Aproximar', alejar: 'Afastar',
     negado: 'Ative a permissão de localização nos ajustes do telefone para ver onde você está.', error: 'Sem sinal de GPS. Tente em um lugar aberto.',
-    buscando: 'Buscando sua localização…', lejos: (d) => `Você está a ${d} da reserva.`,
+    buscando: 'Buscando sua localização…', cruce: 'Cruzamento El Zapotalito', sigue: (d) => `Você está a ${d} da reserva. Siga a linha amarela.`, lejos: (d) => `Você está a ${d} da reserva.`,
     sinLugares: 'Os pontos marcados pela reserva aparecerão aqui.',
     toca: 'Toque em um ponto para saber mais.',
     flora: 'Ponto de interesse de flora', interes: 'Ponto de interesse',

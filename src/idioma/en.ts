@@ -26,7 +26,7 @@ export const en: Textos = {
     descripcion: 'Map of the reserve with roads, vegetation, beach and sea', oceano: 'Pacific Ocean', carretera: 'Road',
     aqui: 'You are here', ver: 'Show where I am', acercar: 'Zoom in', alejar: 'Zoom out',
     negado: 'Turn on location permission in your phone settings to see where you are.', error: 'No GPS signal. Try an open area.',
-    buscando: 'Finding your location…', lejos: (d) => `You are ${d} from the reserve.`,
+    buscando: 'Finding your location…', cruce: 'El Zapotalito junction', sigue: (d) => `You are ${d} from the reserve. Follow the yellow line.`, lejos: (d) => `You are ${d} from the reserve.`,
     sinLugares: 'Places marked by the reserve will appear here.',
     toca: 'Tap a point to learn more.',
     flora: 'Plant point of interest', interes: 'Point of interest',

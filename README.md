@@ -173,3 +173,7 @@ npx eas-cli@latest build --profile prueba --platform android   # APK para probar
 npx eas-cli@latest build --profile production --platform all
 npx eas-cli@latest submit --platform all
 ```
+
+## Cómo llegar sin internet
+
+El mapa incluye los alrededores, desde el crucero de El Zapotalito en la carretera federal 200 hasta la costa (`src/mapa/entorno.ts`, imagen `assets/mapa/entorno.jpg`: Sentinel-2 cloudless 2020 de EOX con los caminos de OpenStreetMap). La ruta de llegada está marcada en amarillo dentro de la imagen. Si la persona está dentro de esa zona, ve su punto azul y el aviso "Sigue la línea amarilla". Nada del mapa, las fotos de fauna ni la cámara necesita internet; solo el blog (y, una sola vez, el modelo de traducción).

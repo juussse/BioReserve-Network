@@ -27,7 +27,7 @@ export const zh: Textos = {
     descripcion: '保护区地图，显示道路、植被、沙滩和海洋', oceano: '太平洋', carretera: '公路',
     aqui: '您在这里', ver: '显示我的位置', acercar: '放大', alejar: '缩小',
     negado: '请在手机设置中开启定位权限，以查看您的位置。', error: '没有 GPS 信号。请到开阔的地方再试。',
-    buscando: '正在查找您的位置…', lejos: (d) => `您距离保护区 ${d}。`,
+    buscando: '正在查找您的位置…', cruce: 'El Zapotalito 路口', sigue: (d) => `您距离保护区 ${d}。请沿黄色线路前进。`, lejos: (d) => `您距离保护区 ${d}。`,
     sinLugares: '保护区标记的地点将显示在这里。',
     toca: '点按地点了解更多。',
     flora: '植物兴趣点', interes: '兴趣点',

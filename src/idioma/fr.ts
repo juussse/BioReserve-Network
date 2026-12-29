@@ -26,7 +26,7 @@ export const fr: Textos = {
     descripcion: 'Carte de la réserve avec chemins, végétation, plage et mer', oceano: 'Océan Pacifique', carretera: 'Route',
     aqui: 'Vous êtes ici', ver: 'Voir ma position', acercar: 'Zoom avant', alejar: 'Zoom arrière',
     negado: 'Activez l’autorisation de localisation dans les réglages du téléphone pour voir votre position.', error: 'Pas de signal GPS. Essayez dans un endroit dégagé.',
-    buscando: 'Recherche de votre position…', lejos: (d) => `Vous êtes à ${d} de la réserve.`,
+    buscando: 'Recherche de votre position…', cruce: 'Carrefour d’El Zapotalito', sigue: (d) => `Vous êtes à ${d} de la réserve. Suivez la ligne jaune.`, lejos: (d) => `Vous êtes à ${d} de la réserve.`,
     sinLugares: 'Les lieux indiqués par la réserve apparaîtront ici.',
     toca: 'Touchez un point pour en savoir plus.',
     flora: "Point d'intérêt botanique", interes: "Point d'intérêt",

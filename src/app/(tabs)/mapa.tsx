@@ -23,6 +23,7 @@ import { useUbicacion } from '../../mapa/useUbicacion';
 import { useRegistro } from '../../registro/RegistroContexto';
 import { useMoverPunto } from '../../registro/useMoverPunto';
 import { usePrueba } from '../../mapa/simulacion';
+import { enMapa } from '../../mapa/entorno';
 import { sesgar } from '../../mapa/sesgo';
 import { LINEAS_CAMINABLES, SENDEROS } from '../../mapa/senderosPublicados';
 import { AvisoPrueba } from '../../registro/AvisoPrueba';
@@ -47,7 +48,8 @@ export default function Mapa() {
   const lugares = todos.filter((l) => filtro === 'todo' || l.tipo === filtro || l.tipo === 'riesgo');
   const lugar = lugares.find((l) => l.id === elegido);
   const lejos = ubicacion ? distancia(ubicacion.punto, PUNTO_RESERVA) : 0;
-  const dentro = lejos < 2500;
+  // Dentro del mapa (alrededores incluidos): se ve el punto azul y la ruta para llegar.
+  const dentro = !!ubicacion && enMapa(ubicacion.punto);
   // El punto azul se dibuja ligeramente inclinado hacia el sendero o camino más cercano, para
   // disimular el ruido del GPS. La distancia a los puntos usa la posición real.
   const lineas = useMemo(() => (REGISTRO_ACTIVO ? [...LINEAS_CAMINABLES, ...senderos.map((x) => x.puntos)] : LINEAS_CAMINABLES), [senderos]);
@@ -61,18 +63,20 @@ export default function Mapa() {
   useEffect(() => {
     if (centrado.current || !listo || !ubicacion || !dentro) return;
     centrado.current = true;
-    mapa.current?.centrar(ubicacion.punto);
+    // De camino a la reserva se ve más amplio, para seguir la ruta amarilla.
+    mapa.current?.centrar(ubicacion.punto, lejos > 1500 ? 0.45 : undefined);
   });
 
   const mensaje = estado === 'negado' ? t.mapa.negado
     : estado === 'error' ? t.mapa.error
       : estado === 'buscando' ? t.mapa.buscando
-        : listo && !dentro ? t.mapa.lejos(textoDistancia(lejos)) : null;
+        : listo && !dentro ? t.mapa.lejos(textoDistancia(lejos))
+          : listo && lejos > 1500 ? t.mapa.sigue(textoDistancia(lejos)) : null;
 
   return (
     <View style={{ flex: 1 }}>
       <MapaReserva mando={mapa} lugares={lugares} ubicacion={mostrada} elegido={elegido} onElegir={(id) => setElegido(id === elegido ? null : id)} arriba={top + 64} trazos={trazos} moviles={moviles} onMover={onMover}>
-        <BotonMapa icono={listo ? 'locate' : 'locate-outline'} etiqueta={t.mapa.ver} activo={listo && dentro} onPress={() => (listo && ubicacion && dentro ? mapa.current?.centrar(ubicacion.punto) : activar())} />
+        <BotonMapa icono={listo ? 'locate' : 'locate-outline'} etiqueta={t.mapa.ver} activo={listo && dentro} onPress={() => (listo && ubicacion && dentro ? mapa.current?.centrar(ubicacion.punto, lejos > 1500 ? 0.45 : undefined) : activar())} />
       </MapaReserva>
       <View style={[e.arriba, { top: top + 12 }]} pointerEvents="box-none">
         <Filtros opciones={[['todo', t.fauna.todo], ['flora', t.mapa.filtroFlora], ['interes', t.mapa.filtroInteres], ['zona', t.mapa.filtroZonas]]} valor={filtro} onCambio={setFiltro} />
@@ -84,7 +88,7 @@ export default function Mapa() {
         {lugar ? <Animated.View key={lugar.id} entering={FadeInDown.duration(220)}><Detalle lugar={lugar} aqui={listo && ubicacion ? ubicacion.punto : null} /></Animated.View> : <Animated.Text entering={FadeIn.duration(220)} style={e.vacio}>{lugares.length ? t.mapa.toca : t.mapa.sinLugares}</Animated.Text>}
         <View style={e.fuentes}>
           <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openBrowserAsync('https://www.openstreetmap.org/copyright')}><Text style={e.fuente}>© OpenStreetMap</Text></Pressable>
-          <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openBrowserAsync('https://s2maps.eu')}><Text style={e.fuente}>Sentinel-2 cloudless by EOX (Copernicus 2016)</Text></Pressable>
+          <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openBrowserAsync('https://s2maps.eu')}><Text style={e.fuente}>Sentinel-2 cloudless by EOX (Copernicus 2016 y 2020)</Text></Pressable>
         </View>
       </Animated.View>
     </View>
