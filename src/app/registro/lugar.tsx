@@ -48,7 +48,7 @@ export default function MarcarLugar() {
       else {
         const codigo = codigoDe({ id, tipo });
         if (codigo) mostrar(`Punto guardado con el ID ${codigo}. Usa ese ID para mandar su foto.`);
-        router.back();
+        if (router.canGoBack()) router.back(); else router.replace('/registro');
       }
     } catch {
       setError('No se pudo guardar. Revisa el espacio del teléfono.');

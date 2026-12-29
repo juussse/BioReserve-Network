@@ -4,7 +4,7 @@ import { memo, type ReactNode, type Ref, useCallback, useImperativeHandle, useEf
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
-import Animated, { FadeIn, type SharedValue, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, type SharedValue, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
@@ -64,7 +64,7 @@ type Props = {
   lugares?: Lugar[]; ubicacion?: Ubicacion | null; elegido?: string | null; onElegir?: (id: string) => void;
   mando?: Ref<MandoMapa>; children?: ReactNode;
   /** Senderos en bruto: cada punto grabado se ve. El último del que se graba, resaltado. */
-  trazos?: { id: string; puntos: Punto[]; vivo?: boolean }[];
+  trazos?: { id: string; puntos: Punto[]; vivo?: boolean; publicado?: boolean }[];
   /** Puntos que se pueden arrastrar (los marcados en este teléfono) y qué hacer al soltarlos. */
   moviles?: ReadonlySet<string>; onMover?: (id: string, punto: Punto) => void;
   /** Espacio que ocupan otros elementos arriba del mapa. */
@@ -149,17 +149,17 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
           <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO }, estiloMapa]}>
             <Imagen vista={vista} marco={marco} />
             <ZonasRiesgo lugares={lugares} />
-            {trazos.map((t) => <Trazo key={t.id} puntos={t.puntos} vivo={t.vivo} />)}
+            {trazos.map((t) => <Trazo key={t.id} puntos={t.puntos} vivo={t.vivo} publicado={t.publicado} />)}
           </Animated.View>
           {marco.ancho ? (
             <>
               <Fijo p={OCEANO} x={x} y={y} k={k} centro={centro}><Text style={e.oceano}>{t.mapa.oceano}</Text></Fijo>
               {aqui ? (
-                <Fijo p={aqui} x={x} y={y} k={k} centro={centro} etiqueta={t.mapa.aqui}>
+                <FijoSuave p={aqui} x={x} y={y} k={k} centro={centro} etiqueta={t.mapa.aqui}>
                   <Margen radio={margen} k={k} />
                   {ubicacion?.rumbo != null ? <Haz rumbo={ubicacion.rumbo} /> : null}
                   <View style={e.punto} />
-                </Fijo>
+                </FijoSuave>
               ) : null}
               {lugares.filter((l) => l.tipo !== 'riesgo' || moviles?.has(l.id)).map((l) => (
                 <Marcador key={l.id} lugar={l} x={x} y={y} k={k} centro={centro} elegido={l.id === elegido} onPress={onElegir ? () => onElegir(l.id) : undefined}
@@ -183,6 +183,27 @@ type Posicion = { x: SharedValue<number>; y: SharedValue<number>; k: SharedValue
 /** Algo que sigue a un punto del mapa sin cambiar de tamaño al acercar. */
 function Fijo({ p, x, y, k, centro, etiqueta, children }: Posicion & { p: { x: number; y: number }; etiqueta?: string; children: ReactNode }) {
   const estilo = useAnimatedStyle(() => ({ transform: [{ translateX: (p.x - x.get()) * k.get() }, { translateY: (p.y - y.get()) * k.get() }] }), [p.x, p.y]);
+  return (
+    <Animated.View pointerEvents="none" accessible={!!etiqueta} accessibilityLabel={etiqueta} style={[{ position: 'absolute', ...centro, alignItems: 'center' }, estilo]}>
+      <View style={{ position: 'absolute', alignItems: 'center', transform: [{ translateY: -10 }] }}>{children}</View>
+    </Animated.View>
+  );
+}
+
+/**
+ * Como Fijo, pero al cambiar de posición se desliza hasta la nueva en vez de saltar: el punto
+ * azul se mueve suave entre una lectura del GPS y la siguiente.
+ */
+function FijoSuave({ p, x, y, k, centro, etiqueta, children }: Posicion & { p: { x: number; y: number }; etiqueta?: string; children: ReactNode }) {
+  const quieto = useReducedMotion();
+  const px = useSharedValue(p.x), py = useSharedValue(p.y);
+  useEffect(() => {
+    // Un salto grande (por ejemplo al activar la ubicación) no se anima.
+    const lejos = Math.hypot(p.x - px.get(), p.y - py.get()) > 80;
+    const ir = (v: number) => (quieto || lejos ? v : withTiming(v, { duration: 900, easing: Easing.out(Easing.quad) }));
+    px.set(ir(p.x)); py.set(ir(p.y));
+  }, [p.x, p.y, px, py, quieto]);
+  const estilo = useAnimatedStyle(() => ({ transform: [{ translateX: (px.get() - x.get()) * k.get() }, { translateY: (py.get() - y.get()) * k.get() }] }));
   return (
     <Animated.View pointerEvents="none" accessible={!!etiqueta} accessibilityLabel={etiqueta} style={[{ position: 'absolute', ...centro, alignItems: 'center' }, estilo]}>
       <View style={{ position: 'absolute', alignItems: 'center', transform: [{ translateY: -10 }] }}>{children}</View>
@@ -276,7 +297,7 @@ function Marcador({ lugar, x, y, k, centro, elegido, onPress, onMover }: Posicio
  * Sendero sin suavizar: la línea y cada punto grabado, para revisar dónde brincó el GPS.
  * Se dibuja en las unidades del mapa, así que engrosa al acercar.
  */
-function Trazo({ puntos, vivo }: { puntos: Punto[]; vivo?: boolean }) {
+function Trazo({ puntos, vivo, publicado }: { puntos: Punto[]; vivo?: boolean; publicado?: boolean }) {
   const d = useMemo(() => {
     if (!puntos.length) return null;
     const ps = puntos.map(proyectar);
@@ -291,8 +312,12 @@ function Trazo({ puntos, vivo }: { puntos: Punto[]; vivo?: boolean }) {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: d.x0, top: d.y0, width: d.w, height: d.h }}>
       <Svg width={d.w} height={d.h}>
-        <Path d={d.linea} stroke={vivo ? '#FFD54A' : '#FFF3C4'} strokeWidth={0.7} strokeLinejoin="round" strokeLinecap="round" fill="none" />
-        {d.rel.map((p, i) => <Circle key={i} cx={p.x} cy={p.y} r={0.75} fill="#FFFFFF" stroke="#3A2E00" strokeWidth={0.25} />)}
+        {publicado ? (
+          // Sendero publicado (ya suavizado): línea punteada clara, sin puntos.
+          <Path d={d.linea} stroke="#FFF8E1" strokeOpacity={0.95} strokeWidth={1.1} strokeDasharray="2.2 1.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        ) : null}
+        {publicado ? null : <Path d={d.linea} stroke={vivo ? '#FFD54A' : '#FFF3C4'} strokeWidth={0.7} strokeLinejoin="round" strokeLinecap="round" fill="none" />}
+        {publicado ? null : d.rel.map((p, i) => <Circle key={i} cx={p.x} cy={p.y} r={0.75} fill="#FFFFFF" stroke="#3A2E00" strokeWidth={0.25} />)}
         {vivo ? <Circle cx={ultimo.x} cy={ultimo.y} r={1.4} fill="#E2462F" stroke="#FFFFFF" strokeWidth={0.4} /> : null}
       </Svg>
     </View>

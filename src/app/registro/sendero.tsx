@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -13,12 +13,16 @@ import { Boton } from '../../componentes/ui';
 import { color, letra, radio } from '../../lib/tema';
 import { distancia, type Punto, textoDistancia } from '../../mapa/geo';
 import { BotonMapa, type MandoMapa, MapaReserva, type Ubicacion } from '../../mapa/MapaReserva';
-import { largo, type Sendero } from '../../mapa/senderos';
+import { largo, normalizarNombre, type Sendero } from '../../mapa/senderos';
 import { cargarBorrador, guardarBorrador } from '../../registro/almacen';
 import { useRegistro } from '../../registro/RegistroContexto';
 import { useMoverPunto } from '../../registro/useMoverPunto';
 import { simular, usePrueba } from '../../mapa/simulacion';
 import { AvisoPrueba } from '../../registro/AvisoPrueba';
+
+/** Teléfono con que se grabó: al combinar grabaciones sirve para comparar teléfonos. */
+const constantes = (Platform.constants ?? {}) as { Brand?: string; Model?: string };
+const DISPOSITIVO = [Platform.OS, constantes.Brand, constantes.Model].filter(Boolean).join(' ');
 
 /** Lecturas peores que esto no se guardan: el punto caería lejos del sendero real. */
 const PRECISION_MAXIMA = 25;
@@ -40,7 +44,9 @@ export default function GrabarSendero() {
   const mapa = useRef<MandoMapa>(null);
   const prueba = usePrueba();
   const [estado, setEstado] = useState<Estado>('listo');
-  const [nombre, setNombre] = useState('');
+  // "Grabar otra vez" llega con el nombre y el grupo del sendero: esta grabación se suma a las anteriores.
+  const otraVez = useLocalSearchParams<{ nombre?: string; grupo?: string }>();
+  const [nombre, setNombre] = useState(otraVez.nombre ?? '');
   const [puntos, setPuntos] = useState<Punto[]>([]);
   const [precisiones, setPrecisiones] = useState<number[]>([]);
   const [aqui, setAqui] = useState<Ubicacion | null>(null);
@@ -103,12 +109,13 @@ export default function GrabarSendero() {
 
   const terminar = async () => {
     if (puntos.length < 2) { mostrar('Graba al menos dos puntos para guardar el sendero.'); return; }
-    const sendero: Sendero = { id: id.current, nombre: nombre.trim() || 'Sendero', puntos, precisiones, fecha: inicio.current };
+    const limpio = nombre.trim() || 'Sendero';
+    const sendero: Sendero = { id: id.current, nombre: limpio, puntos, precisiones, fecha: inicio.current, grupo: otraVez.grupo ?? normalizarNombre(limpio), dispositivo: DISPOSITIVO };
     try {
       await guardarSendero(sendero);
       await guardarBorrador(null, prueba);
       mostrar(`Sendero guardado: ${puntos.length} puntos, ${textoDistancia(largo(puntos))}.`);
-      router.back();
+      if (router.canGoBack()) router.back(); else router.replace('/registro');
     } catch {
       mostrar('No se pudo guardar. Revisa el espacio del teléfono.');
     }
@@ -116,7 +123,7 @@ export default function GrabarSendero() {
 
   const descartar = async () => {
     await guardarBorrador(null, prueba).catch(() => {});
-    router.back();
+    if (router.canGoBack()) router.back(); else router.replace('/registro');
   };
 
   const metros = largo(puntos);

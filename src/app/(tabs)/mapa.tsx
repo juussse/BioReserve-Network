@@ -23,6 +23,8 @@ import { useUbicacion } from '../../mapa/useUbicacion';
 import { useRegistro } from '../../registro/RegistroContexto';
 import { useMoverPunto } from '../../registro/useMoverPunto';
 import { usePrueba } from '../../mapa/simulacion';
+import { sesgar } from '../../mapa/sesgo';
+import { LINEAS_CAMINABLES, SENDEROS } from '../../mapa/senderosPublicados';
 import { AvisoPrueba } from '../../registro/AvisoPrueba';
 
 const PUNTO_RESERVA: Punto = [-97.51, 15.967];
@@ -46,6 +48,11 @@ export default function Mapa() {
   const lugar = lugares.find((l) => l.id === elegido);
   const lejos = ubicacion ? distancia(ubicacion.punto, PUNTO_RESERVA) : 0;
   const dentro = lejos < 2500;
+  // El punto azul se dibuja ligeramente inclinado hacia el sendero o camino más cercano, para
+  // disimular el ruido del GPS. La distancia a los puntos usa la posición real.
+  const lineas = useMemo(() => (REGISTRO_ACTIVO ? [...LINEAS_CAMINABLES, ...senderos.map((x) => x.puntos)] : LINEAS_CAMINABLES), [senderos]);
+  const mostrada = useMemo(() => (ubicacion && dentro ? { ...ubicacion, punto: sesgar(ubicacion.punto, lineas, ubicacion.precision) } : null), [ubicacion, dentro, lineas]);
+  const trazos = useMemo(() => [...SENDEROS.map((x) => ({ id: x.id, puntos: x.puntos, publicado: true })), ...(REGISTRO_ACTIVO ? senderos : [])], [senderos]);
   const listo = estado === 'listo';
 
   // Al entrar al mapa se centra en la persona: con la primera lectura del GPS y cada vez que se vuelve a la pestaña.
@@ -64,7 +71,7 @@ export default function Mapa() {
 
   return (
     <View style={{ flex: 1 }}>
-      <MapaReserva mando={mapa} lugares={lugares} ubicacion={dentro ? ubicacion : null} elegido={elegido} onElegir={(id) => setElegido(id === elegido ? null : id)} arriba={top + 64} trazos={REGISTRO_ACTIVO ? senderos : []} moviles={moviles} onMover={onMover}>
+      <MapaReserva mando={mapa} lugares={lugares} ubicacion={mostrada} elegido={elegido} onElegir={(id) => setElegido(id === elegido ? null : id)} arriba={top + 64} trazos={trazos} moviles={moviles} onMover={onMover}>
         <BotonMapa icono={listo ? 'locate' : 'locate-outline'} etiqueta={t.mapa.ver} activo={listo && dentro} onPress={() => (listo && ubicacion && dentro ? mapa.current?.centrar(ubicacion.punto) : activar())} />
       </MapaReserva>
       <View style={[e.arriba, { top: top + 12 }]} pointerEvents="box-none">

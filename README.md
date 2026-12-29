@@ -64,6 +64,19 @@ Los puntos marcados en este teléfono se pueden arrastrar: mantenlo presionado h
 4. Para agregar puntos sin dejar de grabar, toca **Agregar punto** en el mapa: el formulario se abre encima y el GPS sigue grabando.
 5. Toca **Terminar**. Si la app se cierra a medio camino, al volver a entrar se recupera lo grabado.
 6. **Exportar** lleva los senderos en el mismo `.geojson`, como líneas (`tipo: sendero`) con la precisión de cada punto. El suavizado se hace al publicarlos.
+7. Graba cada sendero **varias veces**, de ser posible con distintos teléfonos: en la lista, **Grabar otra vez** suma una grabación al mismo sendero (se agrupan por nombre, también entre teléfonos).
+
+Para publicar, junta los `.geojson` exportados de todos los teléfonos y ejecuta:
+
+```
+python3 scripts/fusionar-senderos.py lugares-*.geojson
+```
+
+El script combina las grabaciones de cada sendero ponderando cada punto por la precisión que reportó el GPS (las lecturas buenas pesan más, de cualquier teléfono), ignora los tramos donde una grabación se desvió, suaviza y simplifica, y escribe `src/contenido/senderos.json`. En una prueba con 5 grabaciones simuladas (error de 4 a 10 m cada una), el resultado quedó a 3.3 m del trazo real. Los senderos publicados se dibujan punteados en el mapa.
+
+### Punto azul
+
+El punto azul se desliza suave entre una lectura del GPS y la siguiente. Si la persona va por un sendero publicado o un camino, el punto se dibuja ligeramente inclinado hacia la línea (hasta un 60 % de la distancia cuando está muy cerca, nada a más de 12 a 30 m según la precisión), sin pegarse a ella. Las distancias a los puntos usan la posición real.
 
 Una zona marcada reemplaza la aproximada que trae la app (por ejemplo, las cabañas). Los puntos de versiones anteriores (fauna, baños, peligro…) se convierten solos a los tipos nuevos.
 
