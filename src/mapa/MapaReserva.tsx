@@ -14,6 +14,7 @@ import { desproyectar, proyectar, type Punto, UNIDADES_POR_METRO } from './geo';
 import { iconoLugar, type Lugar } from './lugares';
 import { ALTO_TOTAL, ANCHO_TOTAL, ENTORNO, RESERVA, ROTULOS } from './entorno';
 import { ALTO, ANCHO, GENERAL, TESELA, TESELAS } from './teselas';
+import { TESELA_ENTORNO, TESELAS_ENTORNO } from './teselasEntorno';
 
 const LOGO = require('../../assets/logo.png');
 
@@ -35,6 +36,8 @@ const OCEANO = proyectar([-97.5128, 15.9636]);
 const K_MAX = 4.5;
 /** Por debajo de este acercamiento basta la imagen general. */
 const K_DETALLE = 0.6;
+/** La imagen de los alrededores tiene 2.7 unidades por píxel; de aquí en adelante se ven sus teselas nítidas. */
+const K_DETALLE_ENTORNO = 0.35;
 
 /**
  * El mapa es una imagen fija dividida en teselas que solo se mueve y escala en la capa gráfica:
@@ -42,6 +45,15 @@ const K_DETALLE = 0.6;
  * sobre la imagen general cuando se acerca la vista.
  */
 const Imagen = memo(function Imagen({ vista, marco }: { vista: Vista; marco: { ancho: number; alto: number } }) {
+  // Alrededores: caminos y ruta nítidos cuando se acerca la vista.
+  const cercanas = useMemo(() => {
+    if (vista.k < K_DETALLE_ENTORNO || !marco.ancho) return [];
+    const mx = marco.ancho / 2 / vista.k + TESELA_ENTORNO / 2, my = marco.alto / 2 / vista.k + TESELA_ENTORNO / 2;
+    return TESELAS_ENTORNO.filter(({ fila, col }) => {
+      const x = col * TESELA_ENTORNO, y = fila * TESELA_ENTORNO;
+      return x + TESELA_ENTORNO > vista.x - mx && x < vista.x + mx && y + TESELA_ENTORNO > vista.y - my && y < vista.y + my;
+    });
+  }, [vista, marco]);
   const visibles = useMemo(() => {
     if (vista.k < K_DETALLE || !marco.ancho) return [];
     const mx = marco.ancho / 2 / vista.k + TESELA / 2, my = marco.alto / 2 / vista.k + TESELA / 2;
@@ -53,6 +65,10 @@ const Imagen = memo(function Imagen({ vista, marco }: { vista: Vista; marco: { a
   return (
     <>
       <Image source={ENTORNO} style={{ position: 'absolute', left: 0, top: 0, width: ANCHO_TOTAL, height: ALTO_TOTAL }} contentFit="fill" />
+      {cercanas.map((t) => (
+        <Image key={`e${t.fila}-${t.col}`} source={t.fuente} transition={180} contentFit="fill"
+          style={{ position: 'absolute', left: t.col * TESELA_ENTORNO, top: t.fila * TESELA_ENTORNO, width: TESELA_ENTORNO, height: TESELA_ENTORNO }} />
+      ))}
       <Image source={GENERAL} style={{ position: 'absolute', left: RESERVA.x, top: RESERVA.y, width: ANCHO, height: ALTO }} contentFit="fill" />
       {visibles.map((t) => (
         <Image key={`${t.fila}-${t.col}`} source={t.fuente} transition={180} contentFit="fill"
