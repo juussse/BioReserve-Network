@@ -33,13 +33,13 @@ Hay cuatro tipos:
 - **Planta:** punto verde chico. De lejos solo dice que es un punto de interés de flora e invita a acercarse; a menos de 40 m muestra el nombre y la información.
 - **Punto de interés:** punto ámbar chico, con un dato curioso o relevante. Funciona igual que las plantas.
 - **Zona de la reserva:** cuadro más grande con símbolo (entrada, cabañas, baños, estacionamiento, recepción, vivero, agua, mirador u otra). La entrada lleva el logo. Al tocarlo dice qué es.
-- **Zona de riesgo:** no se dibuja como punto sino como una mancha roja difuminada. Los puntos a menos de 45 m se unen en una franja continua, para marcar una orilla o un borde. Se ve con cualquier filtro.
+- **Zona de riesgo:** no se dibuja como punto sino como una mancha roja difuminada. Los puntos a menos de 30 m se unen en una franja continua, para marcar una orilla o un borde. Se ve con cualquier filtro.
 
 Para marcarlos:
 
 1. En **La reserva**, abre **Marcar puntos del mapa** y toca **Marcar punto**.
 2. Párate en el lugar y espera a que la precisión baje a unos ±5 m. Elige el tipo y escribe el nombre y la información.
-3. En las zonas de riesgo, el formulario se queda abierto: camina 10 a 20 m y guarda el siguiente punto. Toca **Terminar** al acabar.
+3. En las zonas de riesgo, el formulario se queda abierto: camina 5 a 15 m y guarda el siguiente punto. Toca **Terminar** al acabar.
 4. Toca **Exportar** y guarda el archivo `.geojson`. También se abre en Google Earth.
 5. Reemplaza `src/contenido/lugares.json` con ese archivo, ejecuta `npm test` y publica una versión.
 

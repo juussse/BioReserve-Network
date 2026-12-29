@@ -15,7 +15,7 @@ const AYUDA: Record<TipoLugar, string> = {
   flora: 'Un punto verde chico. De lejos solo dice que es flora; quien se acerque a menos de 40 m ve el nombre y la información.',
   interes: 'Un punto chico con un dato curioso o relevante. De lejos solo dice que es un punto de interés; de cerca muestra la información.',
   zona: 'Un cuadro con símbolo, más grande. Al tocarlo dice qué es. La entrada lleva el logo de la reserva.',
-  riesgo: 'No se ve como punto sino como una mancha roja difuminada. Marca varios puntos seguidos, cada 10 a 20 m, para dibujar una franja continua, por ejemplo una orilla.',
+  riesgo: 'No se ve como punto sino como una mancha roja difuminada. Marca varios puntos seguidos, cada 5 a 15 m, para dibujar una franja continua, por ejemplo una orilla.',
 };
 
 export default function MarcarLugar() {

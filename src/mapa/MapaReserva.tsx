@@ -22,9 +22,9 @@ type Vista = { x: number; y: number; k: number };
 
 /** Las cabañas y los baños, al abrir el mapa. */
 const CENTRO = proyectar([-97.51006, 15.96715]);
-const K_INICIAL = 2.4;
+const K_INICIAL = 3.4;
 const OCEANO = proyectar([-97.5128, 15.9636]);
-const K_MAX = 3.5;
+const K_MAX = 4.5;
 /** Por debajo de este acercamiento basta la imagen general. */
 const K_DETALLE = 0.6;
 
@@ -88,7 +88,7 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
     k.set(withTiming(n.k, { duration: 320 }, (fin) => { 'worklet'; if (fin) asentar(); }));
   };
 
-  useImperativeHandle(mando, () => ({ centrar: (p) => mover({ ...proyectar(p), k: Math.max(1.6, k.get()) }) }));
+  useImperativeHandle(mando, () => ({ centrar: (p) => mover({ ...proyectar(p), k: Math.max(K_INICIAL, k.get()) }) }));
 
   const arrastre = usePanGesture({
     onUpdate: (e) => {
@@ -212,7 +212,7 @@ function Marcador({ lugar, x, y, k, centro, elegido, onPress }: Posicion & { lug
   const p = proyectar(lugar.punto);
   const estilo = useAnimatedStyle(() => ({ transform: [{ translateX: (p.x - x.get()) * k.get() }, { translateY: (p.y - y.get()) * k.get() }] }), [p.x, p.y]);
   const chico = lugar.tipo === 'flora' || lugar.tipo === 'interes';
-  const medio = chico ? 8 : 20;
+  const medio = chico ? 5 : 20;
   let marca: ReactNode;
   if (chico) {
     marca = <View style={[e.puntito, { backgroundColor: lugar.tipo === 'flora' ? VERDE_FLORA : AMBAR_INTERES }, elegido && e.puntitoElegido]} />;
@@ -223,7 +223,7 @@ function Marcador({ lugar, x, y, k, centro, elegido, onPress }: Posicion & { lug
   }
   return (
     <Animated.View style={[{ position: 'absolute', ...centro, zIndex: elegido ? 2 : chico ? 0 : 1 }, estilo]} pointerEvents="box-none">
-      <Pressable accessibilityRole="button" accessibilityLabel={lugar.nombre} accessibilityState={{ selected: elegido }} disabled={!onPress} onPress={onPress} hitSlop={chico ? 14 : 8} style={[e.marcador, { top: -medio }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={lugar.nombre} accessibilityState={{ selected: elegido }} disabled={!onPress} onPress={onPress} hitSlop={chico ? 18 : 8} style={[e.marcador, { top: -medio }]}>
         {marca}
         {elegido && !chico ? <Animated.Text entering={FadeIn.duration(160)} style={e.rotulo} numberOfLines={2}>{lugar.nombre}</Animated.Text> : null}
       </Pressable>
@@ -235,8 +235,8 @@ const VERDE_FLORA = '#2E9E5B';
 const AMBAR_INTERES = '#E39A2D';
 const ROJO_RIESGO = '#E2462F';
 /** Radio de cada punto de riesgo y distancia hasta la que dos puntos se unen en una franja. */
-const RIESGO_RADIO = 12 * UNIDADES_POR_METRO;
-const RIESGO_UNIR = 45 * UNIDADES_POR_METRO;
+const RIESGO_RADIO = 5 * UNIDADES_POR_METRO;
+const RIESGO_UNIR = 30 * UNIDADES_POR_METRO;
 /** Capas de la mancha, de la más ancha y tenue a la más angosta. Juntas hacen el degradado. */
 const CAPAS = [1.8, 1.62, 1.45, 1.29, 1.13, 0.98, 0.84, 0.7, 0.56, 0.42];
 
@@ -292,8 +292,8 @@ const e = StyleSheet.create({
   marcador: { position: 'absolute', left: -60, width: 120, alignItems: 'center', gap: 3 },
   cuadro: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: color.hoja, borderWidth: 2, borderColor: color.papel, boxShadow: '0px 2px 6px rgba(0,0,0,0.3)' },
   cuadroLogo: { backgroundColor: color.papel, borderColor: color.papel },
-  puntito: { width: 16, height: 16, borderRadius: 8, borderWidth: 2.5, borderColor: color.papel, boxShadow: '0px 1px 4px rgba(0,0,0,0.4)' },
-  puntitoElegido: { transform: [{ scale: 1.35 }], borderColor: color.cielo },
+  puntito: { width: 10, height: 10, borderRadius: 5, borderWidth: 1.5, borderColor: color.papel, boxShadow: '0px 1px 2px rgba(0,0,0,0.45)' },
+  puntitoElegido: { transform: [{ scale: 1.5 }], borderColor: color.cielo },
   elegido: { borderColor: color.cielo, borderWidth: 3.5, transform: [{ scale: 1.08 }] },
   rotulo: { paddingHorizontal: 4, fontSize: 13, lineHeight: 17, fontWeight: '700', textAlign: 'center', color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } },
   oceano: { fontSize: 14, letterSpacing: 3, fontWeight: '500', color: 'rgba(255,255,255,0.85)', textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 3 },
