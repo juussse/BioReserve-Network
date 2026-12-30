@@ -95,7 +95,12 @@ export const fr: Textos = {
     historial: 'Vos observations',
     borrar: 'Supprimer',
     confirmar: 'Confirmer',
-    privado: 'Vos observations et photos restent sur ce téléphone.',
+    privado: 'Vos observations, photos et lieux restent sur ce téléphone. Ils ne sortent que si vous les partagez.',
+    enReserva: 'Dans la réserve',
+    aDistancia: (d) => `À ${d} de la réserve`,
+    sinLugar: 'Sans lieu',
+    compartir: 'Partager mes observations',
+    compartirNota: 'Vous partagez un tableau avec l’espèce, la date et le lieu, sans photos ni données personnelles. Avec celles de tous, la réserve sait à quelles périodes de l’année apparaît chaque espèce.',
     falla: 'Impossible d’enregistrer. Vérifiez l’espace du téléphone.',
   },
   ficha: {

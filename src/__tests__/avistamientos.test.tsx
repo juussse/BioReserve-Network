@@ -59,3 +59,28 @@ it('recuerda la reserva elegida y los consejos vistos', () => {
   expect(interpretarBienvenida('{"reserva":"cerro-hermoso","consejos":true}')).toEqual({ reserva: 'cerro-hermoso', consejos: true });
   for (const x of [null, '{roto', '{"reserva":"otra"}']) expect(interpretarBienvenida(x)).toEqual(SIN_VER);
 });
+
+describe('lugar y tabla de avistamientos', () => {
+  const { interpretarAvistamientos, aCsv, distanciaALaReserva } = require('../especies/avistamientos');
+  it('lee el lugar y descarta puntos inválidos', () => {
+    const l = interpretarAvistamientos(JSON.stringify([
+      { id: 'a', especie: 'coati', fecha: '2026-03-10T15:00:00Z', punto: [-97.5101, 15.9671], precision: 5 },
+      { id: 'b', especie: 'loro', fecha: '2026-07-01T15:00:00Z', punto: ['x', 2] },
+    ]));
+    expect(l[0].punto).toEqual([-97.5101, 15.9671]);
+    expect(l[0].precision).toBe(5);
+    expect(l[1].punto).toBeUndefined();
+    expect(distanciaALaReserva(l[0])).toBeLessThan(50);
+    expect(distanciaALaReserva(l[1])).toBeNull();
+  });
+  it('arma la tabla con mes y semana, sin fotos', () => {
+    const csv = aCsv([
+      { id: 'b', especie: null, fecha: '2026-07-01T15:00:00Z', foto: 'f.jpg' },
+      { id: 'a', especie: 'coati', fecha: '2026-03-10T15:00:00Z', punto: [-97.5101, 15.9671], precision: 5 },
+    ], () => 'Nasua narica');
+    const filas = csv.trim().split('\n');
+    expect(filas[0]).toBe('fecha,mes,semana_del_anio,especie,nombre_cientifico,latitud,longitud,precision_m,con_foto');
+    expect(filas[1]).toBe('2026-03-10T15:00:00Z,3,10,coati,Nasua narica,15.9671,-97.5101,5,no');
+    expect(filas[2]).toBe('2026-07-01T15:00:00Z,7,26,sin_identificar,,,,,si');
+  });
+});

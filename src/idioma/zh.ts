@@ -96,7 +96,12 @@ export const zh: Textos = {
     historial: '您的观察记录',
     borrar: '删除',
     confirmar: '确认',
-    privado: '您的观察记录和照片只保存在这部手机上。',
+    privado: '你的观察记录、照片和地点都保存在这部手机上，只有你分享时才会传出。',
+    enReserva: '在保护区内',
+    aDistancia: (d) => `距保护区 ${d}`,
+    sinLugar: '无位置',
+    compartir: '分享我的观察记录',
+    compartirNota: '分享的是包含物种、日期和地点的表格，不含照片和个人信息。汇总大家的记录，保护区就能知道每个物种一年中何时出现。',
     falla: '无法保存。请检查手机存储空间。',
   },
   ficha: {

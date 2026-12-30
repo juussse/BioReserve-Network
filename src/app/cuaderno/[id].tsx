@@ -5,13 +5,14 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BotonBorrar } from '../../componentes/formulario';
 import { useMensajes } from '../../componentes/Mensajes';
 import { Boton, Tarjeta } from '../../componentes/ui';
-import { deEspecie } from '../../especies/avistamientos';
+import { type Avistamiento, deEspecie, distanciaALaReserva } from '../../especies/avistamientos';
 import { useAvistamientos } from '../../especies/AvistamientosContexto';
 import { buscarEspecie } from '../../especies/catalogo';
 import { rutaFoto } from '../../especies/fotos';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { color, letra } from '../../lib/tema';
 import { fechaLarga } from '../../lib/texto';
+import { textoDistancia } from '../../mapa/geo';
 
 /** Todas las veces que la persona vio una especie, con sus fotos. */
 export default function Historial() {
@@ -20,6 +21,11 @@ export default function Historial() {
   const { lista, quitar } = useAvistamientos();
   const { mostrar } = useMensajes();
   const suyos = deEspecie(lista, especie?.id ?? null);
+  // Dónde fue: en la reserva (menos de 1.5 km del centro) o a cuánto de ella.
+  const lugar = (a: Avistamiento) => {
+    const d = distanciaALaReserva(a);
+    return d == null ? t.fauna.sinLugar : d < 1500 ? t.fauna.enReserva : t.fauna.aDistancia(textoDistancia(d));
+  };
   const hora = (f: string) => new Date(f).toLocaleTimeString(t.local, { hour: 'numeric', minute: '2-digit' });
   return (
     <ScrollView contentContainerStyle={e.pagina}>
@@ -35,6 +41,7 @@ export default function Historial() {
             <View style={{ flex: 1 }}>
               <Text style={e.fecha}>{fechaLarga(a.fecha, t)}</Text>
               <Text style={e.nota}>{a.foto ? hora(a.fecha) : `${hora(a.fecha)} · ${t.fauna.sinFoto}`}</Text>
+              <Text style={e.nota}>{lugar(a)}</Text>
             </View>
             <BotonBorrar texto={t.fauna.borrar} confirmar={t.fauna.confirmar} onPress={() => { quitar(a.id).catch(() => mostrar(t.fauna.falla)); }} />
           </View>

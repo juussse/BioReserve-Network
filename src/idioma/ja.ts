@@ -95,7 +95,12 @@ export const ja: Textos = {
     historial: '観察の記録',
     borrar: '削除',
     confirmar: '確認',
-    privado: '観察の記録と写真は、このスマートフォンだけに保存されます。',
+    privado: '観察記録・写真・場所はこの端末に保存されます。共有しない限り外に出ません。',
+    enReserva: '保護区内',
+    aDistancia: (d) => `保護区から${d}`,
+    sinLugar: '位置情報なし',
+    compartir: '観察記録を共有',
+    compartirNota: '種・日付・場所の表を共有します（写真や個人情報は含みません）。みんなの記録から、各種がいつ現れるかが分かります。',
     falla: '保存できませんでした。スマートフォンの空き容量を確認してください。',
   },
   ficha: {

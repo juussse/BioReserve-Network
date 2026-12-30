@@ -96,7 +96,12 @@ export const yue: Textos = {
     historial: '你嘅觀察記錄',
     borrar: '刪除',
     confirmar: '確認',
-    privado: '你嘅觀察記錄同相只會留喺呢部手機。',
+    privado: '你嘅觀察記錄、相片同地點都留喺呢部電話，只有你分享先會傳出去。',
+    enReserva: '喺保護區內',
+    aDistancia: (d) => `離保護區 ${d}`,
+    sinLugar: '冇位置',
+    compartir: '分享我嘅觀察記錄',
+    compartirNota: '分享嘅係有物種、日期同地點嘅表，唔包相片同個人資料。集合大家嘅記錄，保護區就知道每個物種一年入面幾時出現。',
     falla: '儲存唔到。請檢查手機空間。',
   },
   ficha: {

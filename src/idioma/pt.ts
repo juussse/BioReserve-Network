@@ -95,7 +95,12 @@ export const pt: Textos = {
     historial: 'Seus avistamentos',
     borrar: 'Apagar',
     confirmar: 'Confirmar',
-    privado: 'Seus avistamentos e fotos ficam neste telefone.',
+    privado: 'Seus avistamentos, fotos e locais ficam neste telefone. Só saem se você os compartilhar.',
+    enReserva: 'Na reserva',
+    aDistancia: (d) => `A ${d} da reserva`,
+    sinLugar: 'Sem localização',
+    compartir: 'Compartilhar meus avistamentos',
+    compartirNota: 'Você compartilha uma tabela com espécie, data e local, sem fotos nem dados pessoais. Com os de todos, a reserva sabe em que épocas do ano aparece cada espécie.',
     falla: 'Não foi possível salvar. Verifique o espaço do telefone.',
   },
   ficha: {

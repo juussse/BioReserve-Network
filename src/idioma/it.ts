@@ -95,7 +95,12 @@ export const it: Textos = {
     historial: 'I tuoi avvistamenti',
     borrar: 'Elimina',
     confirmar: 'Conferma',
-    privado: 'I tuoi avvistamenti e le tue foto restano su questo telefono.',
+    privado: 'I tuoi avvistamenti, foto e luoghi restano su questo telefono. Escono solo se li condividi.',
+    enReserva: 'Nella riserva',
+    aDistancia: (d) => `A ${d} dalla riserva`,
+    sinLugar: 'Senza posizione',
+    compartir: 'Condividi i miei avvistamenti',
+    compartirNota: 'Condividi una tabella con specie, data e luogo, senza foto né dati personali. Con quelli di tutti, la riserva sa in quali periodi dell’anno compare ogni specie.',
     falla: 'Impossibile salvare. Controlla lo spazio del telefono.',
   },
   ficha: {

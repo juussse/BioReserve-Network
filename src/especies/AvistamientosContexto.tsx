@@ -4,6 +4,7 @@ import { createContext, type PropsWithChildren, useCallback, useContext, useEffe
 import { type Avistamiento, interpretarAvistamientos } from './avistamientos';
 import type { IdEspecie } from './catalogo';
 import { borrarFoto, guardarFoto } from './fotos';
+import { posicionParaAvistamiento } from './posicion';
 
 const CLAVE = 'avistamientos:v1';
 type Valor = {
@@ -32,9 +33,11 @@ export function AvistamientosProvider({ children }: PropsWithChildren) {
   const registrar = useCallback(async (especie: IdEspecie | null, uri?: string) => {
     await cargado.current;
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-    const foto = uri ? await guardarFoto(uri, id) : undefined;
+    const fecha = new Date().toISOString();
+    // La posición se busca al mismo tiempo que se guarda la foto; si no hay, se guarda sin lugar.
+    const [foto, lugar] = await Promise.all([uri ? guardarFoto(uri, id) : Promise.resolve(undefined), posicionParaAvistamiento()]);
     try {
-      await poner([...actual.current, { id, especie, fecha: new Date().toISOString(), ...(foto ? { foto } : {}) }]);
+      await poner([...actual.current, { id, especie, fecha, ...(foto ? { foto } : {}), ...(lugar ?? {}) }]);
     } catch (falla) {
       if (foto) borrarFoto(foto);
       throw falla;

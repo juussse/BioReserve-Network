@@ -95,7 +95,12 @@ export const en: Textos = {
     historial: 'Your sightings',
     borrar: 'Delete',
     confirmar: 'Confirm',
-    privado: 'Your sightings and photos stay on this phone.',
+    privado: 'Your sightings, photos and places stay on this phone. They only leave it if you share them.',
+    enReserva: 'At the reserve',
+    aDistancia: (d) => `${d} from the reserve`,
+    sinLugar: 'No location',
+    compartir: 'Share my sightings',
+    compartirNota: "You share a table with species, date and place, without photos or personal data. With everyone's, the reserve learns when each species appears during the year.",
     falla: 'Could not save. Check your phone storage.',
   },
   ficha: {

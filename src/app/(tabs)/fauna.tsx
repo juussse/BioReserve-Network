@@ -5,14 +5,15 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMensajes } from '../../componentes/Mensajes';
-import { entrada, Filtros, Tocable } from '../../componentes/ui';
-import { type Avistamiento, deEspecie, especiesVistas } from '../../especies/avistamientos';
+import { Boton, entrada, Filtros, Tocable } from '../../componentes/ui';
+import { aCsv, type Avistamiento, deEspecie, especiesVistas } from '../../especies/avistamientos';
 import { useAvistamientos } from '../../especies/AvistamientosContexto';
-import { type Especie, ESPECIES } from '../../especies/catalogo';
+import { buscarEspecie, type Especie, ESPECIES } from '../../especies/catalogo';
 import { FotoEspecie } from '../../especies/FotoEspecie';
 import { rutaFoto } from '../../especies/fotos';
 import { useTextos } from '../../idioma/IdiomaContexto';
 import { color, letra, radio } from '../../lib/tema';
+import { exportar } from '../../registro/exportar';
 
 type Vista = 'especies' | 'cuaderno';
 
@@ -76,6 +77,14 @@ function Cuaderno() {
         <Ionicons name="lock-closed-outline" size={18} color={color.tenue} />
         <Text style={[e.nota, { flex: 1 }]}>{t.fauna.privado}</Text>
       </View>
+      {lista.length ? (
+        <View style={{ gap: 8 }}>
+          <Boton tipo="contorno" icono="share-outline" texto={t.fauna.compartir} onPress={() => {
+            exportar(`avistamientos-${new Date().toISOString().slice(0, 10)}.csv`, aCsv(lista, (id) => buscarEspecie(id)?.cientifico), t.fauna.compartir).catch(() => mostrar(t.fauna.falla));
+          }} />
+          <Text style={e.nota}>{t.fauna.compartirNota}</Text>
+        </View>
+      ) : null}
     </>
   );
 }
