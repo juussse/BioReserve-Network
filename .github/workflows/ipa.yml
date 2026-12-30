@@ -1,0 +1,39 @@
+name: IPA de prueba (iPhone)
+# Fabrica la app de iPhone SIN FIRMA, para instalarla en un teléfono con Sideloadly o AltStore usando un
+# Apple ID normal (dura 7 días). No sirve para App Store ni TestFlight: para eso hace falta la cuenta de
+# Apple Developer y `eas build -p ios`.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ipa
+  cancel-in-progress: true
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx expo prebuild --platform ios
+      - name: Compilar sin firma
+        run: |
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          ESQUEMA=$(basename "$WS" .xcworkspace)
+          xcodebuild -workspace "$WS" -scheme "$ESQUEMA" -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -n 200
+      - name: Empaquetar .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -qr cerro-hermoso-sin-firma.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: cerro-hermoso-ipa, path: cerro-hermoso-sin-firma.ipa, retention-days: 30 }
