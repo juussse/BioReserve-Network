@@ -22,12 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      # expo-modules-jsi compila en modo Swift 6 y el Xcode de GitHub (26.3) marca como error una
-      # advertencia de concurrencia que Xcode 26.4 acepta. En modo Swift 5 queda como advertencia.
-      - name: Ajuste de compatibilidad para Xcode 26.3
-        run: |
-          sed -i '' 's/swiftLanguageModes: \[.v6\]/swiftLanguageModes: [.v5]/' node_modules/expo-modules-jsi/apple/Package.swift
-          grep -n swiftLanguageModes node_modules/expo-modules-jsi/apple/Package.swift
+      # Xcode 26.3 (el de GitHub) marca como error una línea de expo-modules-jsi que Xcode 26.4 acepta.
+      - run: python3 scripts/ios/parche-expo-modules-jsi.py
       - run: npx expo prebuild --platform ios
       - name: Compilar sin firma
         run: |
