@@ -23,6 +23,9 @@ LON0, LAT0 = -97.5102, 15.9671
 KX, KY = 111320 * math.cos(math.radians(LAT0)), 110574.0
 UTIL = (45, 1165, 0, 1600)            # parte de la foto sin el marco de la pantalla
 ORILLA_M = 8
+# Ajustes locales después de la alineación: (punto del dibujo, a dónde debe ir, alcance), en metros.
+# El primero lleva la orilla del baño de hombres al vértice que marca la ruta grabada (punto 91).
+AJUSTES = [((5.83, 12.51), (4.28, 9.07), 15.0)]
 # Baños: dos rectángulos con muros a los lados del camino central (px de la foto: x0, y0, x1, y1)
 BANOS = {'hombres': (522, 1148, 665, 1282), 'mujeres': (708, 1145, 845, 1275)}
 PARES = [((-14.4, -63.1), (140, 400)),    # esquina arriba-izquierda del lazo grande
@@ -120,6 +123,9 @@ gx, gy = np.meshgrid(np.arange(W) + ax0 + 0.5, np.arange(H) + ay0 + 0.5)
 lon = (gx / ESC + O[0]) / MUNDO * 360 - 180
 lat = np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * (gy / ESC + O[1]) / MUNDO))))
 mx, my = (lon - LON0) * KX, (LAT0 - lat) * KY
+for (qx, qy), (vx, vy), alc in AJUSTES:           # cada pixel toma lo que había antes del ajuste
+    w_ = np.exp(-((mx - vx) ** 2 + (my - vy) ** 2) / (2 * alc ** 2))
+    mx, my = mx - (vx - qx) * w_, my - (vy - qy) * w_
 px = (T[0, 0] * mx + T[0, 1] * my + T[0, 2]).astype(np.float32)
 py = (T[1, 0] * mx + T[1, 1] * my + T[1, 2]).astype(np.float32)
 lleva = lambda a: cv2.remap(a, px, py, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
