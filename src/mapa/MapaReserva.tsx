@@ -10,6 +10,7 @@ import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg'
 
 import { useTextos } from '../idioma/IdiomaContexto';
 import { color, sombra } from '../lib/tema';
+import { useAjusteMapa } from './ajusteMapa';
 import { desproyectar, proyectar, type Punto, UNIDADES_POR_METRO } from './geo';
 import { iconoLugar, type Lugar } from './lugares';
 import { ALTO_TOTAL, ANCHO_TOTAL, ENTORNO, RESERVA, ROTULOS } from './entorno';
@@ -96,6 +97,7 @@ type Props = {
 export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando, children, arriba = 14, trazos = [], moviles, onMover }: Props) {
   const t = useTextos();
   const [marco, setMarco] = useState({ ancho: 0, alto: 0 });
+  const ajuste = useAjusteMapa();
   const [vista, setVista] = useState<Vista>({ ...CENTRO, k: K_ABIERTO });
   const x = useSharedValue(CENTRO.x);
   const y = useSharedValue(CENTRO.y);
@@ -169,7 +171,10 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
       <GestureDetector gesture={gesto}>
         <View style={StyleSheet.absoluteFill} collapsable={false} accessibilityLabel={t.mapa.descripcion}>
           <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: ANCHO_TOTAL, height: ALTO_TOTAL }, estiloMapa]}>
-            <Imagen vista={vista} marco={marco} />
+            {/* El dibujo del mapa se puede mover unos metros desde Registro (ajusteMapa.ts); puntos y senderos no. */}
+            <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: ANCHO_TOTAL, height: ALTO_TOTAL, transform: [{ translateX: ajuste.este * UNIDADES_POR_METRO }, { translateY: -ajuste.norte * UNIDADES_POR_METRO }] }}>
+              <Imagen vista={vista} marco={marco} />
+            </View>
             <ZonasRiesgo lugares={lugares} />
             {trazos.map((t) => <Trazo key={t.id} puntos={t.puntos} vivo={t.vivo} publicado={t.publicado} k={vista.k} />)}
           </Animated.View>

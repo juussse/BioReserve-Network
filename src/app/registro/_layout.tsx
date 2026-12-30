@@ -9,6 +9,7 @@ export default function DisenoRegistro() {
       <Stack.Screen name="index" options={{ title: 'Puntos y senderos' }} />
       <Stack.Screen name="lugar" options={{ title: 'Marcar punto' }} />
       <Stack.Screen name="sendero" options={{ title: 'Grabar sendero', gestureEnabled: false }} />
+      <Stack.Screen name="ajustar" options={{ title: 'Ajustar el mapa' }} />
     </Stack>
   );
 }

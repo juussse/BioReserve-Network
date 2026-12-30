@@ -1,5 +1,5 @@
 """
-Uso: python3 scripts/red-senderos.py export.geojson src/contenido/senderos.json
+Uso: python3 scripts/red-senderos.py export.geojson src/contenido/senderos.json [umbral_m]
 
 Convierte una grabación con idas y vueltas en una red de senderos: lo que pasa a menos de UMBRAL
 metros de otra pasada es el mismo camino (se promedia); lo que está más lejos es un camino distinto."""
@@ -9,7 +9,7 @@ from skimage.morphology import skeletonize, remove_small_holes
 from skan import Skeleton
 from scipy.ndimage import gaussian_filter1d
 
-UMBRAL, RES, SALTO_MAX, ESPOLON, HUECO = 5.0, 0.25, 30.0, 4.0, 25.0  # metros, m/px, m, m, m²
+UMBRAL, RES, SALTO_MAX, ESPOLON, HUECO = 3.0, 0.25, 30.0, 4.0, 25.0  # metros, m/px, m, m, m²
 
 def rdp(c, tol):
     if len(c) < 3: return c
@@ -20,6 +20,8 @@ def rdp(c, tol):
     return np.vstack([rdp(c[:i + 1], tol)[:-1], rdp(c[i:], tol)])
 
 entrada, salida = sys.argv[1], sys.argv[2]
+if len(sys.argv) > 3:
+    UMBRAL = float(sys.argv[3])
 datos = json.load(open(entrada))
 lineas = [f for f in datos['features'] if f['geometry']['type'] == 'LineString']
 lat0 = np.mean([c[1] for f in lineas for c in f['geometry']['coordinates']])

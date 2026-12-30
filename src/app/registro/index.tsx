@@ -14,6 +14,7 @@ import { exportar } from '../../registro/exportar';
 import { useRegistro } from '../../registro/RegistroContexto';
 import { cambiarPrueba, reubicar } from '../../mapa/simulacion';
 import { useMensajes } from '../../componentes/Mensajes';
+import { ajusteActual, textoAjuste, useAjusteMapa } from '../../mapa/ajusteMapa';
 
 /** Herramienta interna, solo en español. No aparece en la versión para las tiendas. */
 export default function Registro() {
@@ -26,6 +27,7 @@ export default function Registro() {
     return [...m.entries()];
   }, [senderos]);
   const [error, setError] = useState('');
+  const ajuste = useAjusteMapa();
 
   const enviar = async () => {
     setError('');
@@ -33,7 +35,11 @@ export default function Registro() {
     // Una zona marcada aquí reemplaza la aproximada que trae la app (por ejemplo, las cabañas).
     const marcadas = new Set(lugares.flatMap((l) => (l.tipo === 'zona' && l.clase ? [l.clase] : [])));
     try {
-      await exportar(`${prueba ? 'prueba-' : ''}lugares-${new Date().toISOString().slice(0, 10)}.geojson`, aGeoJsonTodo([...PUBLICADOS.filter((x) => !nuevos.has(x.id) && !(x.clase && marcadas.has(x.clase))), ...lugares], senderos));
+      await exportar(`${prueba ? 'prueba-' : ''}lugares-${new Date().toISOString().slice(0, 10)}.geojson`, JSON.stringify({
+        ...JSON.parse(aGeoJsonTodo([...PUBLICADOS.filter((x) => !nuevos.has(x.id) && !(x.clase && marcadas.has(x.clase))), ...lugares], senderos)),
+        // Cuánto se movió el dibujo del mapa en la reserva (Ajustar el dibujo del mapa).
+        ajusteMapa: { este_m: ajusteActual().este, norte_m: ajusteActual().norte },
+      }, null, 1));
     } catch {
       setError('No se pudo exportar. Intenta de nuevo.');
     }
@@ -62,6 +68,7 @@ export default function Registro() {
       </View>
       <Boton icono="location" texto="Marcar punto" onPress={() => router.push('/registro/lugar')} />
       <Boton tipo="tonal" icono="walk-outline" texto="Grabar sendero" onPress={() => router.push('/registro/sendero')} />
+      <Boton tipo="contorno" icono="move-outline" texto={ajuste.este || ajuste.norte ? `Ajustar el mapa · ${textoAjuste(ajuste).toLowerCase()}` : 'Ajustar el dibujo del mapa'} onPress={() => router.push('/registro/ajustar')} />
       {grupos.length ? (
         <>
           <Text style={e.grupo} accessibilityRole="header">Senderos</Text>

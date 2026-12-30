@@ -1,0 +1,3654 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509913,
+     15.967668
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9ezf0q",
+    "nombre": "Entrada",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "entrada",
+    "precision": 6,
+    "fecha": "2026-12-30T00:46:12.170Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510439,
+     15.967316
+    ]
+   },
+   "properties": {
+    "codigo": "PI-9CFR",
+    "id": "lugar-my9f24cd",
+    "nombre": "Bebedero de aves",
+    "tipo": "interes",
+    "notas": "En este babero podras encontrar muchas aves",
+    "precision": 3,
+    "fecha": "2026-12-30T00:48:18.301Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510499,
+     15.967032
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f2uwa",
+    "nombre": "Estacionamiento",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "estacionamiento",
+    "precision": 3,
+    "fecha": "2026-12-30T00:48:52.714Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.51033,
+     15.967017
+    ]
+   },
+   "properties": {
+    "codigo": "PI-IJ4C",
+    "id": "lugar-my9f3h2j",
+    "nombre": "Vivero",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 5,
+    "fecha": "2026-12-30T00:49:21.451Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510278,
+     15.967021
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f42ap",
+    "nombre": "Estancia comunal",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "otro",
+    "precision": 3,
+    "fecha": "2026-12-30T00:49:48.961Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.51023,
+     15.967064
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f4lbv",
+    "nombre": "Lavadero y reciclaje",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "otro",
+    "precision": 3,
+    "fecha": "2026-12-30T00:50:13.627Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510242,
+     15.966852
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f5kwx",
+    "nombre": "Cabaña 1",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "cabanas",
+    "precision": 3,
+    "fecha": "2026-12-30T00:50:59.746Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510157,
+     15.966846
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f638o",
+    "nombre": "Cabañas 2",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "cabanas",
+    "precision": 4,
+    "fecha": "2026-12-30T00:51:23.496Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510108,
+     15.966973
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f7itl",
+    "nombre": "Lavabos",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "otro",
+    "precision": 3,
+    "fecha": "2026-12-30T00:52:30.345Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510132,
+     15.966991
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f8dp6",
+    "nombre": "Baños hombres",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "banos",
+    "precision": 3,
+    "fecha": "2026-12-30T00:53:10.362Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510093,
+     15.966976
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f8t6p",
+    "nombre": "Baños mujeres",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "banos",
+    "precision": 3,
+    "fecha": "2026-12-30T00:53:30.433Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509933,
+     15.966918
+    ]
+   },
+   "properties": {
+    "codigo": "PI-WJ7I",
+    "id": "lugar-my9fadjd",
+    "nombre": "Zona de biodigestores",
+    "tipo": "interes",
+    "notas": "Futura estacion de anillamiento",
+    "precision": 3,
+    "fecha": "2026-12-30T00:54:43.465Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510171,
+     15.967088
+    ]
+   },
+   "properties": {
+    "codigo": "PI-RMQS",
+    "id": "lugar-my9fbaig",
+    "nombre": "Pozo de agua",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T00:55:26.200Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510108,
+     15.967045
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9fbtbc",
+    "nombre": "Andador principal",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "otro",
+    "precision": 3,
+    "fecha": "2026-12-30T00:55:50.568Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509973,
+     15.96745
+    ]
+   },
+   "properties": {
+    "codigo": "FL-EV1Y",
+    "id": "lugar-my9fcxq2",
+    "nombre": "Simbiosis entre especies endemicas",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T00:56:42.938Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509935,
+     15.967524
+    ]
+   },
+   "properties": {
+    "codigo": "FL-ILO9",
+    "id": "lugar-my9fdiyz",
+    "nombre": "Ceiba",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T00:57:10.475Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510141,
+     15.967371
+    ]
+   },
+   "properties": {
+    "codigo": "FL-O15G",
+    "id": "lugar-my9fgxax",
+    "nombre": "Nanche silvestre",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T00:59:49.017Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510146,
+     15.967378
+    ]
+   },
+   "properties": {
+    "codigo": "FL-9RLF",
+    "id": "lugar-my9fha4j",
+    "nombre": "Macuil",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:00:05.635Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510377,
+     15.967338
+    ]
+   },
+   "properties": {
+    "codigo": "FL-7NEB",
+    "id": "lugar-my9fidnt",
+    "nombre": "Cacahuanano colosal",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:00:56.873Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510337,
+     15.967298
+    ]
+   },
+   "properties": {
+    "codigo": "FL-W4VZ",
+    "id": "lugar-my9fip64",
+    "nombre": "Tepehuaje",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:01:11.788Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510186,
+     15.967289
+    ]
+   },
+   "properties": {
+    "codigo": "FL-29CR",
+    "id": "lugar-my9fjb5g",
+    "nombre": "Árbol de brasil",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:01:40.276Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510199,
+     15.967227
+    ]
+   },
+   "properties": {
+    "codigo": "FL-OCXB",
+    "id": "lugar-my9fjtsa",
+    "nombre": "Caoba",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:02:04.426Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510404,
+     15.967239
+    ]
+   },
+   "properties": {
+    "codigo": "FL-UWI6",
+    "id": "lugar-my9fkuk1",
+    "nombre": "Palma real",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:02:52.081Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510442,
+     15.967199
+    ]
+   },
+   "properties": {
+    "codigo": "FL-KI6B",
+    "id": "lugar-my9flqb3",
+    "nombre": "Ceiba",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:03:33.231Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510416,
+     15.967182
+    ]
+   },
+   "properties": {
+    "codigo": "FL-F4LX",
+    "id": "lugar-my9fmw3g",
+    "nombre": "Higo en simbiosis ficus",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:04:27.388Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510279,
+     15.967012
+    ]
+   },
+   "properties": {
+    "codigo": "FL-DJ8J",
+    "id": "lugar-my9fofys",
+    "nombre": "Orquidea",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:05:39.796Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510275,
+     15.967017
+    ]
+   },
+   "properties": {
+    "codigo": "FL-VZIP",
+    "id": "lugar-my9fonde",
+    "nombre": "Bromeliad",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:05:49.394Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510297,
+     15.966955
+    ]
+   },
+   "properties": {
+    "codigo": "FL-2DZW",
+    "id": "lugar-my9fpyih",
+    "nombre": "Cactus de organo",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:06:50.489Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510295,
+     15.966951
+    ]
+   },
+   "properties": {
+    "codigo": "FL-RENX",
+    "id": "lugar-my9fq88i",
+    "nombre": "Arbol granadillo",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:07:03.090Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510166,
+     15.966913
+    ]
+   },
+   "properties": {
+    "codigo": "PI-O412",
+    "id": "lugar-my9fr0lq",
+    "nombre": "Ranario",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:07:39.854Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510198,
+     15.966774
+    ]
+   },
+   "properties": {
+    "codigo": "PI-VJPF",
+    "id": "lugar-my9fsb0c",
+    "nombre": "Ranario principal",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:08:39.996Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510194,
+     15.966734
+    ]
+   },
+   "properties": {
+    "codigo": "PI-CEKL",
+    "id": "lugar-my9ftdao",
+    "nombre": "Letrina de un zorro gris",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:09:29.616Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510254,
+     15.966772
+    ]
+   },
+   "properties": {
+    "codigo": "FL-O5W5",
+    "id": "lugar-my9fufda",
+    "nombre": "Cactus playero",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:10:18.958Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510373,
+     15.966689
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9fvcr4",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "Cocodrilos",
+    "precision": 3,
+    "fecha": "2026-12-30T01:11:02.224Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.51043,
+     15.966711
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9fvpan",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "Cocodrilos",
+    "precision": 3,
+    "fecha": "2026-12-30T01:11:18.479Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510459,
+     15.966732
+    ]
+   },
+   "properties": {
+    "codigo": "FL-VK2R",
+    "id": "lugar-my9fwfa7",
+    "nombre": "Árbol para chivo",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:11:52.159Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510518,
+     15.966758
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9fwphk",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:12:05.384Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510545,
+     15.966773
+    ]
+   },
+   "properties": {
+    "codigo": "PI-A4OZ",
+    "id": "lugar-my9fx1j0",
+    "nombre": "Letrina de zorro",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:12:20.988Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510632,
+     15.966808
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9fxlta",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "Cocodrilos",
+    "precision": 3,
+    "fecha": "2026-12-30T01:12:47.278Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510635,
+     15.966803
+    ]
+   },
+   "properties": {
+    "codigo": "FL-JQK5",
+    "id": "lugar-my9fxs79",
+    "nombre": "Mango criollo",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:12:55.557Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510707,
+     15.966781
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9fy1gs",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:13:07.564Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510255,
+     15.966681
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g01ip",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:14:40.945Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510232,
+     15.966638
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g0e65",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:14:57.341Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510171,
+     15.966599
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g0mah",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:15:07.865Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510149,
+     15.966597
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g0u3r",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:15:17.991Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510061,
+     15.966542
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g17z9",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:15:35.973Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510003,
+     15.966522
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g1ivu",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:15:50.106Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509961,
+     15.966469
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g1zoj",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:16:11.875Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509948,
+     15.966454
+    ]
+   },
+   "properties": {
+    "codigo": "PI-84DE",
+    "id": "lugar-my9g2ap2",
+    "nombre": "Puerta al inframundo",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:16:26.150Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509862,
+     15.966461
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g393d",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:17:10.729Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509858,
+     15.96669
+    ]
+   },
+   "properties": {
+    "codigo": "PI-RQDT",
+    "id": "lugar-my9g89kl",
+    "nombre": "Bebedero de aves",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:21:04.629Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510075,
+     15.966781
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f6l8i",
+    "nombre": "Cabañas 3",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "cabanas",
+    "precision": 4,
+    "fecha": "2026-12-30T00:51:46.818Z",
+    "ajustado": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.51003,
+     15.966837
+    ]
+   },
+   "properties": {
+    "codigo": "FL-QAUM",
+    "id": "lugar-my9gbm26",
+    "nombre": "Bromelia terrestre",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:23:40.782Z",
+    "ajustado": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510053,
+     15.966841
+    ]
+   },
+   "properties": {
+    "codigo": "FL-366J",
+    "id": "lugar-my9gckqu",
+    "nombre": "Acacia cornigera",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:24:25.734Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510047,
+     15.966861
+    ]
+   },
+   "properties": {
+    "codigo": "FL-B9IX",
+    "id": "lugar-my9gda6g",
+    "nombre": "Árbol macuil mareño",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:24:58.696Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510036,
+     15.966862
+    ]
+   },
+   "properties": {
+    "codigo": "PI-5J5I",
+    "id": "lugar-my9gdkbc",
+    "nombre": "Nido de calandria",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:25:11.832Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510133,
+     15.966943
+    ]
+   },
+   "properties": {
+    "codigo": "FL-MQYE",
+    "id": "lugar-my9gfxlf",
+    "nombre": "Holliver tree",
+    "tipo": "flora",
+    "notas": "Aquí descansa la memoria de holliver",
+    "precision": 3,
+    "fecha": "2026-12-30T01:27:02.355Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510163,
+     15.966924
+    ]
+   },
+   "properties": {
+    "codigo": "PI-73J0",
+    "id": "lugar-my9gg82f",
+    "nombre": "Valle de las orquideas",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 6,
+    "fecha": "2026-12-30T01:27:15.927Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510171,
+     15.966916
+    ]
+   },
+   "properties": {
+    "codigo": "FL-CD6H",
+    "id": "lugar-my9ggrsr",
+    "nombre": "Uva costera",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:27:41.499Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510183,
+     15.966918
+    ]
+   },
+   "properties": {
+    "codigo": "FL-UENF",
+    "id": "lugar-my9gh76o",
+    "nombre": "Granadillo",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:28:01.440Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510209,
+     15.966926
+    ]
+   },
+   "properties": {
+    "codigo": "FL-YPWY",
+    "id": "lugar-my9gho17",
+    "nombre": "Tepeguaje",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:28:23.275Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510101,
+     15.966872
+    ]
+   },
+   "properties": {
+    "codigo": "FL-TF8K",
+    "id": "lugar-my9gi9td",
+    "nombre": "Granadillo",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:28:51.505Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510101,
+     15.967053
+    ]
+   },
+   "properties": {
+    "codigo": "FL-JY6Z",
+    "id": "lugar-my9gj0vj",
+    "nombre": "Acacia naranja",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:29:26.575Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510125,
+     15.967058
+    ]
+   },
+   "properties": {
+    "codigo": "FL-VELM",
+    "id": "lugar-my9gjc99",
+    "nombre": "Granadillo",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:29:41.325Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -97.535133,
+      15.969933
+     ],
+     [
+      -97.509911,
+      15.967659
+     ],
+     [
+      -97.50992,
+      15.967629
+     ],
+     [
+      -97.509945,
+      15.967611
+     ],
+     [
+      -97.509966,
+      15.96761
+     ],
+     [
+      -97.509987,
+      15.967614
+     ],
+     [
+      -97.510009,
+      15.967621
+     ],
+     [
+      -97.510029,
+      15.967635
+     ],
+     [
+      -97.51006,
+      15.967649
+     ],
+     [
+      -97.510076,
+      15.967663
+     ],
+     [
+      -97.5101,
+      15.967678
+     ],
+     [
+      -97.510138,
+      15.96769
+     ],
+     [
+      -97.510159,
+      15.967695
+     ],
+     [
+      -97.510193,
+      15.967701
+     ],
+     [
+      -97.510218,
+      15.967702
+     ],
+     [
+      -97.510238,
+      15.967705
+     ],
+     [
+      -97.510267,
+      15.967707
+     ],
+     [
+      -97.510286,
+      15.967703
+     ],
+     [
+      -97.510305,
+      15.967696
+     ],
+     [
+      -97.51032,
+      15.967685
+     ],
+     [
+      -97.510348,
+      15.967656
+     ],
+     [
+      -97.510356,
+      15.967637
+     ],
+     [
+      -97.510362,
+      15.967615
+     ],
+     [
+      -97.510374,
+      15.967581
+     ],
+     [
+      -97.51038,
+      15.96756
+     ],
+     [
+      -97.510386,
+      15.967525
+     ],
+     [
+      -97.510401,
+      15.967498
+     ],
+     [
+      -97.510407,
+      15.967478
+     ],
+     [
+      -97.510411,
+      15.967459
+     ],
+     [
+      -97.510417,
+      15.967438
+     ],
+     [
+      -97.510421,
+      15.96742
+     ],
+     [
+      -97.510424,
+      15.9674
+     ],
+     [
+      -97.510429,
+      15.96738
+     ],
+     [
+      -97.510437,
+      15.967362
+     ],
+     [
+      -97.510448,
+      15.967332
+     ],
+     [
+      -97.510439,
+      15.967316
+     ],
+     [
+      -97.510455,
+      15.967301
+     ],
+     [
+      -97.510478,
+      15.967267
+     ],
+     [
+      -97.510488,
+      15.96724
+     ],
+     [
+      -97.510496,
+      15.967215
+     ],
+     [
+      -97.510506,
+      15.967194
+     ],
+     [
+      -97.510519,
+      15.967176
+     ],
+     [
+      -97.510543,
+      15.967143
+     ],
+     [
+      -97.510547,
+      15.967121
+     ],
+     [
+      -97.510545,
+      15.967099
+     ],
+     [
+      -97.510536,
+      15.967076
+     ],
+     [
+      -97.51052,
+      15.967058
+     ],
+     [
+      -97.510506,
+      15.967036
+     ],
+     [
+      -97.51048,
+      15.967029
+     ],
+     [
+      -97.510457,
+      15.966995
+     ],
+     [
+      -97.510427,
+      15.966979
+     ],
+     [
+      -97.5104,
+      15.96698
+     ],
+     [
+      -97.510376,
+      15.966989
+     ],
+     [
+      -97.510339,
+      15.966993
+     ],
+     [
+      -97.51033,
+      15.967017
+     ],
+     [
+      -97.510332,
+      15.967039
+     ],
+     [
+      -97.510312,
+      15.967039
+     ],
+     [
+      -97.510286,
+      15.96703
+     ],
+     [
+      -97.510274,
+      15.967061
+     ],
+     [
+      -97.510261,
+      15.967074
+     ],
+     [
+      -97.510234,
+      15.967076
+     ],
+     [
+      -97.510235,
+      15.967057
+     ],
+     [
+      -97.510262,
+      15.967041
+     ],
+     [
+      -97.510278,
+      15.967028
+     ],
+     [
+      -97.510285,
+      15.967003
+     ],
+     [
+      -97.510283,
+      15.966978
+     ],
+     [
+      -97.510269,
+      15.966959
+     ],
+     [
+      -97.510248,
+      15.96695
+     ],
+     [
+      -97.51022,
+      15.966932
+     ],
+     [
+      -97.510201,
+      15.966913
+     ],
+     [
+      -97.510194,
+      15.966891
+     ],
+     [
+      -97.51019,
+      15.966873
+     ],
+     [
+      -97.51019,
+      15.966855
+     ],
+     [
+      -97.510213,
+      15.966835
+     ],
+     [
+      -97.510239,
+      15.966846
+     ],
+     [
+      -97.510225,
+      15.966861
+     ],
+     [
+      -97.510203,
+      15.966859
+     ],
+     [
+      -97.510182,
+      15.966848
+     ],
+     [
+      -97.510157,
+      15.966846
+     ],
+     [
+      -97.510138,
+      15.966839
+     ],
+     [
+      -97.510118,
+      15.966827
+     ],
+     [
+      -97.510097,
+      15.966806
+     ],
+     [
+      -97.51012,
+      15.966848
+     ],
+     [
+      -97.510137,
+      15.96687
+     ],
+     [
+      -97.510146,
+      15.966891
+     ],
+     [
+      -97.510143,
+      15.966915
+     ],
+     [
+      -97.510135,
+      15.96694
+     ],
+     [
+      -97.510118,
+      15.966976
+     ],
+     [
+      -97.510112,
+      15.966993
+     ],
+     [
+      -97.510109,
+      15.966964
+     ],
+     [
+      -97.51013,
+      15.966981
+     ],
+     [
+      -97.510145,
+      15.967004
+     ],
+     [
+      -97.51016,
+      15.967018
+     ],
+     [
+      -97.510135,
+      15.967005
+     ],
+     [
+      -97.510118,
+      15.966989
+     ],
+     [
+      -97.510101,
+      15.96698
+     ],
+     [
+      -97.510114,
+      15.966946
+     ],
+     [
+      -97.510124,
+      15.966922
+     ],
+     [
+      -97.510119,
+      15.966897
+     ],
+     [
+      -97.510099,
+      15.966881
+     ],
+     [
+      -97.510085,
+      15.966863
+     ],
+     [
+      -97.51005,
+      15.96684
+     ],
+     [
+      -97.510021,
+      15.966834
+     ],
+     [
+      -97.510012,
+      15.966857
+     ],
+     [
+      -97.510003,
+      15.966875
+     ],
+     [
+      -97.509988,
+      15.966907
+     ],
+     [
+      -97.509961,
+      15.966918
+     ],
+     [
+      -97.509933,
+      15.966915
+     ],
+     [
+      -97.50995,
+      15.966929
+     ],
+     [
+      -97.509957,
+      15.966947
+     ],
+     [
+      -97.509971,
+      15.966986
+     ],
+     [
+      -97.509973,
+      15.967005
+     ],
+     [
+      -97.50999,
+      15.967018
+     ],
+     [
+      -97.510011,
+      15.967024
+     ],
+     [
+      -97.51003,
+      15.967033
+     ],
+     [
+      -97.510051,
+      15.967057
+     ],
+     [
+      -97.51007,
+      15.967061
+     ],
+     [
+      -97.510097,
+      15.96704
+     ],
+     [
+      -97.510124,
+      15.967049
+     ],
+     [
+      -97.510141,
+      15.967065
+     ],
+     [
+      -97.510171,
+      15.967088
+     ],
+     [
+      -97.510148,
+      15.967071
+     ],
+     [
+      -97.510131,
+      15.967052
+     ],
+     [
+      -97.510112,
+      15.967045
+     ],
+     [
+      -97.510094,
+      15.967053
+     ],
+     [
+      -97.510086,
+      15.967071
+     ],
+     [
+      -97.510077,
+      15.967097
+     ],
+     [
+      -97.510064,
+      15.967124
+     ],
+     [
+      -97.510059,
+      15.967147
+     ],
+     [
+      -97.510056,
+      15.967168
+     ],
+     [
+      -97.51005,
+      15.967187
+     ],
+     [
+      -97.51004,
+      15.967225
+     ],
+     [
+      -97.510036,
+      15.967248
+     ],
+     [
+      -97.510032,
+      15.967266
+     ],
+     [
+      -97.510026,
+      15.967284
+     ],
+     [
+      -97.510019,
+      15.967304
+     ],
+     [
+      -97.510009,
+      15.967322
+     ],
+     [
+      -97.509999,
+      15.96734
+     ],
+     [
+      -97.50999,
+      15.967358
+     ],
+     [
+      -97.509983,
+      15.967389
+     ],
+     [
+      -97.509973,
+      15.96742
+     ],
+     [
+      -97.509973,
+      15.967449
+     ],
+     [
+      -97.509975,
+      15.967472
+     ],
+     [
+      -97.509943,
+      15.967495
+     ],
+     [
+      -97.50992,
+      15.96751
+     ],
+     [
+      -97.509939,
+      15.967527
+     ],
+     [
+      -97.509964,
+      15.967504
+     ],
+     [
+      -97.50999,
+      15.967489
+     ],
+     [
+      -97.510013,
+      15.967493
+     ],
+     [
+      -97.510043,
+      15.967493
+     ],
+     [
+      -97.510061,
+      15.967513
+     ],
+     [
+      -97.510084,
+      15.967531
+     ],
+     [
+      -97.510098,
+      15.967543
+     ],
+     [
+      -97.51011,
+      15.967562
+     ],
+     [
+      -97.510127,
+      15.967579
+     ],
+     [
+      -97.51016,
+      15.96758
+     ],
+     [
+      -97.510194,
+      15.967562
+     ],
+     [
+      -97.51021,
+      15.967553
+     ],
+     [
+      -97.510241,
+      15.967542
+     ],
+     [
+      -97.510268,
+      15.967546
+     ],
+     [
+      -97.510293,
+      15.967546
+     ],
+     [
+      -97.510296,
+      15.967527
+     ],
+     [
+      -97.510299,
+      15.967507
+     ],
+     [
+      -97.510266,
+      15.967492
+     ],
+     [
+      -97.510248,
+      15.967485
+     ],
+     [
+      -97.510227,
+      15.96747
+     ],
+     [
+      -97.51021,
+      15.96746
+     ],
+     [
+      -97.51019,
+      15.967447
+     ],
+     [
+      -97.510168,
+      15.967459
+     ],
+     [
+      -97.510156,
+      15.967474
+     ],
+     [
+      -97.510128,
+      15.967465
+     ],
+     [
+      -97.510098,
+      15.96746
+     ],
+     [
+      -97.510089,
+      15.967434
+     ],
+     [
+      -97.510105,
+      15.96742
+     ],
+     [
+      -97.510113,
+      15.967402
+     ],
+     [
+      -97.510126,
+      15.967388
+     ],
+     [
+      -97.510153,
+      15.967373
+     ],
+     [
+      -97.51018,
+      15.96736
+     ],
+     [
+      -97.510212,
+      15.967368
+     ],
+     [
+      -97.510191,
+      15.96736
+     ],
+     [
+      -97.510164,
+      15.967358
+     ],
+     [
+      -97.510143,
+      15.967366
+     ],
+     [
+      -97.510139,
+      15.967386
+     ],
+     [
+      -97.510172,
+      15.967376
+     ],
+     [
+      -97.510191,
+      15.967386
+     ],
+     [
+      -97.510213,
+      15.967394
+     ],
+     [
+      -97.510244,
+      15.967399
+     ],
+     [
+      -97.510276,
+      15.967415
+     ],
+     [
+      -97.510292,
+      15.967443
+     ],
+     [
+      -97.510324,
+      15.96744
+     ],
+     [
+      -97.510337,
+      15.967425
+     ],
+     [
+      -97.510358,
+      15.9674
+     ],
+     [
+      -97.510365,
+      15.967371
+     ],
+     [
+      -97.510376,
+      15.967342
+     ],
+     [
+      -97.510373,
+      15.967318
+     ],
+     [
+      -97.510358,
+      15.967304
+     ],
+     [
+      -97.510337,
+      15.967298
+     ],
+     [
+      -97.510312,
+      15.967291
+     ],
+     [
+      -97.510292,
+      15.967294
+     ],
+     [
+      -97.510271,
+      15.967297
+     ],
+     [
+      -97.51024,
+      15.967297
+     ],
+     [
+      -97.510204,
+      15.967294
+     ],
+     [
+      -97.51019,
+      15.967271
+     ],
+     [
+      -97.510199,
+      15.967239
+     ],
+     [
+      -97.510214,
+      15.967216
+     ],
+     [
+      -97.510224,
+      15.967187
+     ],
+     [
+      -97.510232,
+      15.967167
+     ],
+     [
+      -97.510242,
+      15.967186
+     ],
+     [
+      -97.510245,
+      15.967206
+     ],
+     [
+      -97.510247,
+      15.967224
+     ],
+     [
+      -97.510277,
+      15.967237
+     ],
+     [
+      -97.510304,
+      15.967235
+     ],
+     [
+      -97.510327,
+      15.967228
+     ],
+     [
+      -97.510352,
+      15.967216
+     ],
+     [
+      -97.510369,
+      15.967197
+     ],
+     [
+      -97.510387,
+      15.967207
+     ],
+     [
+      -97.510402,
+      15.967234
+     ],
+     [
+      -97.510414,
+      15.967249
+     ],
+     [
+      -97.510434,
+      15.967239
+     ],
+     [
+      -97.510436,
+      15.967205
+     ],
+     [
+      -97.510447,
+      15.96718
+     ],
+     [
+      -97.510428,
+      15.96718
+     ],
+     [
+      -97.510444,
+      15.967158
+     ],
+     [
+      -97.510446,
+      15.967131
+     ],
+     [
+      -97.510416,
+      15.967123
+     ],
+     [
+      -97.510395,
+      15.967123
+     ],
+     [
+      -97.510365,
+      15.967135
+     ],
+     [
+      -97.510344,
+      15.96715
+     ],
+     [
+      -97.510324,
+      15.967146
+     ],
+     [
+      -97.51031,
+      15.967122
+     ],
+     [
+      -97.510306,
+      15.967099
+     ],
+     [
+      -97.510294,
+      15.967064
+     ],
+     [
+      -97.510294,
+      15.967037
+     ],
+     [
+      -97.510281,
+      15.967016
+     ],
+     [
+      -97.510287,
+      15.96698
+     ],
+     [
+      -97.510295,
+      15.966962
+     ],
+     [
+      -97.510318,
+      15.966963
+     ],
+     [
+      -97.510346,
+      15.966983
+     ],
+     [
+      -97.510368,
+      15.966995
+     ],
+     [
+      -97.510385,
+      15.967006
+     ],
+     [
+      -97.510407,
+      15.967026
+     ],
+     [
+      -97.510427,
+      15.967029
+     ],
+     [
+      -97.510445,
+      15.967037
+     ],
+     [
+      -97.510405,
+      15.967032
+     ],
+     [
+      -97.510382,
+      15.967027
+     ],
+     [
+      -97.510356,
+      15.967001
+     ],
+     [
+      -97.510335,
+      15.966981
+     ],
+     [
+      -97.510315,
+      15.966968
+     ],
+     [
+      -97.510299,
+      15.966958
+     ],
+     [
+      -97.510289,
+      15.966941
+     ],
+     [
+      -97.510287,
+      15.966923
+     ],
+     [
+      -97.510291,
+      15.96688
+     ],
+     [
+      -97.510288,
+      15.966859
+     ],
+     [
+      -97.510278,
+      15.966825
+     ],
+     [
+      -97.510243,
+      15.966821
+     ],
+     [
+      -97.510225,
+      15.966833
+     ],
+     [
+      -97.510225,
+      15.966855
+     ],
+     [
+      -97.510224,
+      15.966873
+     ],
+     [
+      -97.510194,
+      15.966901
+     ],
+     [
+      -97.510173,
+      15.966908
+     ],
+     [
+      -97.510154,
+      15.966907
+     ],
+     [
+      -97.510162,
+      15.966886
+     ],
+     [
+      -97.510176,
+      15.966859
+     ],
+     [
+      -97.510185,
+      15.966835
+     ],
+     [
+      -97.510197,
+      15.966812
+     ],
+     [
+      -97.5102,
+      15.96679
+     ],
+     [
+      -97.510182,
+      15.966777
+     ],
+     [
+      -97.510163,
+      15.966784
+     ],
+     [
+      -97.510138,
+      15.966784
+     ],
+     [
+      -97.510113,
+      15.966773
+     ],
+     [
+      -97.510092,
+      15.966753
+     ],
+     [
+      -97.510084,
+      15.966731
+     ],
+     [
+      -97.510102,
+      15.966706
+     ],
+     [
+      -97.51013,
+      15.966689
+     ],
+     [
+      -97.510164,
+      15.96669
+     ],
+     [
+      -97.510181,
+      15.966701
+     ],
+     [
+      -97.510195,
+      15.966723
+     ],
+     [
+      -97.510215,
+      15.96674
+     ],
+     [
+      -97.510241,
+      15.966735
+     ],
+     [
+      -97.510258,
+      15.966762
+     ],
+     [
+      -97.510264,
+      15.966794
+     ],
+     [
+      -97.510272,
+      15.966811
+     ],
+     [
+      -97.510287,
+      15.966824
+     ],
+     [
+      -97.510299,
+      15.966842
+     ],
+     [
+      -97.510304,
+      15.966859
+     ],
+     [
+      -97.510305,
+      15.966881
+     ],
+     [
+      -97.510299,
+      15.966902
+     ],
+     [
+      -97.510279,
+      15.966912
+     ],
+     [
+      -97.510254,
+      15.96691
+     ],
+     [
+      -97.510234,
+      15.966901
+     ],
+     [
+      -97.510221,
+      15.966878
+     ],
+     [
+      -97.510225,
+      15.966849
+     ],
+     [
+      -97.510232,
+      15.966827
+     ],
+     [
+      -97.510243,
+      15.966809
+     ],
+     [
+      -97.51025,
+      15.966776
+     ],
+     [
+      -97.51026,
+      15.966742
+     ],
+     [
+      -97.510268,
+      15.966716
+     ],
+     [
+      -97.510294,
+      15.966701
+     ],
+     [
+      -97.510273,
+      15.966695
+     ],
+     [
+      -97.510294,
+      15.966685
+     ],
+     [
+      -97.510331,
+      15.96668
+     ],
+     [
+      -97.510354,
+      15.966687
+     ],
+     [
+      -97.510384,
+      15.966689
+     ],
+     [
+      -97.510408,
+      15.966699
+     ],
+     [
+      -97.51043,
+      15.966711
+     ],
+     [
+      -97.510446,
+      15.966722
+     ],
+     [
+      -97.51047,
+      15.966725
+     ],
+     [
+      -97.510502,
+      15.96675
+     ],
+     [
+      -97.510531,
+      15.966761
+     ],
+     [
+      -97.510555,
+      15.966777
+     ],
+     [
+      -97.510588,
+      15.966811
+     ],
+     [
+      -97.510617,
+      15.966811
+     ],
+     [
+      -97.510635,
+      15.966803
+     ],
+     [
+      -97.510659,
+      15.966787
+     ],
+     [
+      -97.51069,
+      15.96678
+     ],
+     [
+      -97.510671,
+      15.96679
+     ],
+     [
+      -97.510642,
+      15.966802
+     ],
+     [
+      -97.510616,
+      15.966816
+     ],
+     [
+      -97.510596,
+      15.966828
+     ],
+     [
+      -97.510561,
+      15.966849
+     ],
+     [
+      -97.510538,
+      15.966846
+     ],
+     [
+      -97.510514,
+      15.966844
+     ],
+     [
+      -97.510497,
+      15.966836
+     ],
+     [
+      -97.510479,
+      15.966829
+     ],
+     [
+      -97.510445,
+      15.966829
+     ],
+     [
+      -97.510425,
+      15.966833
+     ],
+     [
+      -97.510404,
+      15.966837
+     ],
+     [
+      -97.510376,
+      15.966842
+     ],
+     [
+      -97.510339,
+      15.966827
+     ],
+     [
+      -97.510321,
+      15.966821
+     ],
+     [
+      -97.510304,
+      15.966794
+     ],
+     [
+      -97.510283,
+      15.96679
+     ],
+     [
+      -97.510265,
+      15.966776
+     ],
+     [
+      -97.510258,
+      15.966744
+     ],
+     [
+      -97.51026,
+      15.966724
+     ],
+     [
+      -97.510259,
+      15.966705
+     ],
+     [
+      -97.510255,
+      15.966681
+     ],
+     [
+      -97.510246,
+      15.966663
+     ],
+     [
+      -97.510232,
+      15.966638
+     ],
+     [
+      -97.510217,
+      15.966619
+     ],
+     [
+      -97.5102,
+      15.966602
+     ],
+     [
+      -97.510181,
+      15.9666
+     ],
+     [
+      -97.510153,
+      15.9666
+     ],
+     [
+      -97.510133,
+      15.966589
+     ],
+     [
+      -97.510115,
+      15.966576
+     ],
+     [
+      -97.510095,
+      15.966564
+     ],
+     [
+      -97.510069,
+      15.966555
+     ],
+     [
+      -97.510055,
+      15.966535
+     ],
+     [
+      -97.510026,
+      15.966523
+     ],
+     [
+      -97.510004,
+      15.966522
+     ],
+     [
+      -97.509993,
+      15.966505
+     ],
+     [
+      -97.509989,
+      15.966483
+     ],
+     [
+      -97.509961,
+      15.966469
+     ],
+     [
+      -97.509948,
+      15.966454
+     ],
+     [
+      -97.509934,
+      15.966441
+     ],
+     [
+      -97.509912,
+      15.966443
+     ],
+     [
+      -97.509888,
+      15.966441
+     ],
+     [
+      -97.50987,
+      15.966447
+     ],
+     [
+      -97.509846,
+      15.966455
+     ],
+     [
+      -97.509826,
+      15.966467
+     ],
+     [
+      -97.509825,
+      15.966489
+     ],
+     [
+      -97.509835,
+      15.966523
+     ],
+     [
+      -97.509855,
+      15.96654
+     ],
+     [
+      -97.50988,
+      15.966558
+     ],
+     [
+      -97.509903,
+      15.966574
+     ],
+     [
+      -97.509927,
+      15.966583
+     ],
+     [
+      -97.509951,
+      15.966588
+     ],
+     [
+      -97.509973,
+      15.96659
+     ],
+     [
+      -97.509998,
+      15.966589
+     ],
+     [
+      -97.51002,
+      15.966594
+     ],
+     [
+      -97.510038,
+      15.966602
+     ],
+     [
+      -97.510055,
+      15.966611
+     ],
+     [
+      -97.510074,
+      15.966624
+     ],
+     [
+      -97.510091,
+      15.966636
+     ],
+     [
+      -97.510109,
+      15.966652
+     ],
+     [
+      -97.510127,
+      15.966661
+     ],
+     [
+      -97.510139,
+      15.966677
+     ],
+     [
+      -97.510149,
+      15.966694
+     ],
+     [
+      -97.510137,
+      15.966719
+     ],
+     [
+      -97.51011,
+      15.966744
+     ],
+     [
+      -97.510093,
+      15.966759
+     ],
+     [
+      -97.510083,
+      15.966738
+     ],
+     [
+      -97.510098,
+      15.966712
+     ],
+     [
+      -97.510116,
+      15.966693
+     ],
+     [
+      -97.51014,
+      15.966685
+     ],
+     [
+      -97.510163,
+      15.966687
+     ],
+     [
+      -97.51018,
+      15.966704
+     ],
+     [
+      -97.510213,
+      15.966736
+     ],
+     [
+      -97.510184,
+      15.966713
+     ],
+     [
+      -97.510163,
+      15.966699
+     ],
+     [
+      -97.51014,
+      15.966695
+     ],
+     [
+      -97.51012,
+      15.966704
+     ],
+     [
+      -97.510105,
+      15.96672
+     ],
+     [
+      -97.510091,
+      15.966736
+     ],
+     [
+      -97.510072,
+      15.966743
+     ],
+     [
+      -97.510033,
+      15.966753
+     ],
+     [
+      -97.510028,
+      15.966782
+     ],
+     [
+      -97.510034,
+      15.966805
+     ],
+     [
+      -97.510062,
+      15.966796
+     ],
+     [
+      -97.51007,
+      15.966777
+     ],
+     [
+      -97.51007,
+      15.966741
+     ],
+     [
+      -97.51009,
+      15.966721
+     ],
+     [
+      -97.510108,
+      15.966715
+     ],
+     [
+      -97.510124,
+      15.966692
+     ],
+     [
+      -97.510132,
+      15.966668
+     ],
+     [
+      -97.510111,
+      15.966643
+     ],
+     [
+      -97.510087,
+      15.966636
+     ],
+     [
+      -97.510066,
+      15.966631
+     ],
+     [
+      -97.510045,
+      15.966622
+     ],
+     [
+      -97.510026,
+      15.966611
+     ],
+     [
+      -97.510009,
+      15.966603
+     ],
+     [
+      -97.509976,
+      15.966618
+     ],
+     [
+      -97.509949,
+      15.966603
+     ],
+     [
+      -97.50992,
+      15.966593
+     ],
+     [
+      -97.509899,
+      15.966569
+     ],
+     [
+      -97.509887,
+      15.966555
+     ],
+     [
+      -97.509872,
+      15.966541
+     ],
+     [
+      -97.509852,
+      15.966538
+     ],
+     [
+      -97.509835,
+      15.966554
+     ],
+     [
+      -97.509828,
+      15.966578
+     ],
+     [
+      -97.509817,
+      15.966599
+     ],
+     [
+      -97.509813,
+      15.966629
+     ],
+     [
+      -97.509825,
+      15.966664
+     ],
+     [
+      -97.509839,
+      15.966684
+     ],
+     [
+      -97.509858,
+      15.96669
+     ],
+     [
+      -97.509889,
+      15.966699
+     ],
+     [
+      -97.509911,
+      15.966701
+     ],
+     [
+      -97.509931,
+      15.966711
+     ],
+     [
+      -97.509949,
+      15.966724
+     ],
+     [
+      -97.509972,
+      15.96673
+     ],
+     [
+      -97.509992,
+      15.96673
+     ],
+     [
+      -97.510013,
+      15.966732
+     ],
+     [
+      -97.510036,
+      15.966738
+     ],
+     [
+      -97.510051,
+      15.96675
+     ],
+     [
+      -97.510012,
+      15.966753
+     ],
+     [
+      -97.509986,
+      15.966745
+     ],
+     [
+      -97.509959,
+      15.966737
+     ],
+     [
+      -97.509937,
+      15.966732
+     ],
+     [
+      -97.509918,
+      15.966728
+     ],
+     [
+      -97.509886,
+      15.966714
+     ],
+     [
+      -97.509865,
+      15.966713
+     ],
+     [
+      -97.509839,
+      15.966731
+     ],
+     [
+      -97.50981,
+      15.966732
+     ],
+     [
+      -97.509775,
+      15.966735
+     ],
+     [
+      -97.509759,
+      15.966753
+     ],
+     [
+      -97.50976,
+      15.966773
+     ],
+     [
+      -97.50976,
+      15.966803
+     ],
+     [
+      -97.509855,
+      15.966725
+     ],
+     [
+      -97.509884,
+      15.966731
+     ],
+     [
+      -97.509934,
+      15.966738
+     ],
+     [
+      -97.509956,
+      15.966735
+     ],
+     [
+      -97.509979,
+      15.966731
+     ],
+     [
+      -97.510003,
+      15.96673
+     ],
+     [
+      -97.510037,
+      15.966734
+     ],
+     [
+      -97.51004,
+      15.966772
+     ],
+     [
+      -97.510039,
+      15.96679
+     ],
+     [
+      -97.510039,
+      15.966816
+     ],
+     [
+      -97.510009,
+      15.966828
+     ],
+     [
+      -97.510009,
+      15.966808
+     ],
+     [
+      -97.510036,
+      15.966823
+     ],
+     [
+      -97.510053,
+      15.966843
+     ],
+     [
+      -97.510047,
+      15.966861
+     ],
+     [
+      -97.510051,
+      15.966839
+     ],
+     [
+      -97.510082,
+      15.966841
+     ],
+     [
+      -97.510106,
+      15.966854
+     ],
+     [
+      -97.51013,
+      15.966879
+     ],
+     [
+      -97.510142,
+      15.966902
+     ],
+     [
+      -97.510141,
+      15.966931
+     ],
+     [
+      -97.510163,
+      15.966924
+     ],
+     [
+      -97.510171,
+      15.966906
+     ],
+     [
+      -97.510192,
+      15.966922
+     ],
+     [
+      -97.510163,
+      15.96692
+     ],
+     [
+      -97.510132,
+      15.966915
+     ],
+     [
+      -97.51012,
+      15.966892
+     ],
+     [
+      -97.510109,
+      15.966873
+     ],
+     [
+      -97.510123,
+      15.966885
+     ],
+     [
+      -97.510135,
+      15.966905
+     ],
+     [
+      -97.510125,
+      15.96693
+     ],
+     [
+      -97.510111,
+      15.966957
+     ],
+     [
+      -97.510101,
+      15.966987
+     ],
+     [
+      -97.510096,
+      15.967011
+     ],
+     [
+      -97.510094,
+      15.96703
+     ],
+     [
+      -97.510094,
+      15.967049
+     ],
+     [
+      -97.51011,
+      15.967039
+     ],
+     [
+      -97.510122,
+      15.967056
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "sendero",
+    "id": "sendero-my9alu0e",
+    "nombre": "Sendero",
+    "precisiones": [
+     3,
+     3,
+     3,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     5,
+     5,
+     4,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     5,
+     6,
+     6,
+     6,
+     6,
+     5,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     3,
+     4,
+     4,
+     4,
+     3,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     3,
+     4,
+     5,
+     6,
+     7,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     3,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     3,
+     4,
+     5,
+     4,
+     3,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     3,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     3,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     3,
+     4,
+     4,
+     4,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     5,
+     6,
+     5,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     3,
+     4,
+     4,
+     3,
+     4,
+     4,
+     3,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     3,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     3,
+     3,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     4,
+     3,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     3,
+     6,
+     4,
+     3,
+     4,
+     4,
+     4,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3
+    ],
+    "fecha": "2026-12-29T22:43:39.950Z",
+    "grupo": "sendero",
+    "dispositivo": "android samsung SM-S918U",
+    "metros": 4090
+   }
+  }
+ ]
+}
