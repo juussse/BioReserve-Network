@@ -6,16 +6,18 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -97.510066,
-     15.967065
+     -97.509913,
+     15.967668
     ]
    },
    "properties": {
-    "id": "cabanas",
-    "nombre": "Cabañas",
+    "id": "lugar-my9ezf0q",
+    "nombre": "Entrada",
     "tipo": "zona",
-    "notas": "Tres cabañas con techo de teja.",
-    "clase": "cabanas"
+    "notas": "",
+    "clase": "entrada",
+    "precision": 6,
+    "fecha": "2026-12-30T00:46:12.170Z"
    }
   },
   {
@@ -23,16 +25,1185 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -97.510012,
-     15.967228
+     -97.510439,
+     15.967316
     ]
    },
    "properties": {
-    "id": "banos",
-    "nombre": "Baños y regaderas",
+    "codigo": "PI-9CFR",
+    "id": "lugar-my9f24cd",
+    "nombre": "Bebedero de aves",
+    "tipo": "interes",
+    "notas": "En este babero podras encontrar muchas aves",
+    "precision": 3,
+    "fecha": "2026-12-30T00:48:18.301Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510499,
+     15.967032
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f2uwa",
+    "nombre": "Estacionamiento",
     "tipo": "zona",
-    "notas": "Dos bloques con baños y regaderas, junto a las cabañas.",
-    "clase": "banos"
+    "notas": "",
+    "clase": "estacionamiento",
+    "precision": 3,
+    "fecha": "2026-12-30T00:48:52.714Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.51033,
+     15.967017
+    ]
+   },
+   "properties": {
+    "codigo": "PI-IJ4C",
+    "id": "lugar-my9f3h2j",
+    "nombre": "Vivero",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 5,
+    "fecha": "2026-12-30T00:49:21.451Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510278,
+     15.967021
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f42ap",
+    "nombre": "Estancia comunal",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "otro",
+    "precision": 3,
+    "fecha": "2026-12-30T00:49:48.961Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.51023,
+     15.967064
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f4lbv",
+    "nombre": "Lavadero y reciclaje",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "otro",
+    "precision": 3,
+    "fecha": "2026-12-30T00:50:13.627Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510242,
+     15.966852
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f5kwx",
+    "nombre": "Cabaña 1",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "cabanas",
+    "precision": 3,
+    "fecha": "2026-12-30T00:50:59.746Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510157,
+     15.966846
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f638o",
+    "nombre": "Cabañas 2",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "cabanas",
+    "precision": 4,
+    "fecha": "2026-12-30T00:51:23.496Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510108,
+     15.966973
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f7itl",
+    "nombre": "Lavabos",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "otro",
+    "precision": 3,
+    "fecha": "2026-12-30T00:52:30.345Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510132,
+     15.966991
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f8dp6",
+    "nombre": "Baños hombres",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "banos",
+    "precision": 3,
+    "fecha": "2026-12-30T00:53:10.362Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510093,
+     15.966976
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f8t6p",
+    "nombre": "Baños mujeres",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "banos",
+    "precision": 3,
+    "fecha": "2026-12-30T00:53:30.433Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509933,
+     15.966918
+    ]
+   },
+   "properties": {
+    "codigo": "PI-WJ7I",
+    "id": "lugar-my9fadjd",
+    "nombre": "Zona de biodigestores",
+    "tipo": "interes",
+    "notas": "Futura estacion de anillamiento",
+    "precision": 3,
+    "fecha": "2026-12-30T00:54:43.465Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510171,
+     15.967088
+    ]
+   },
+   "properties": {
+    "codigo": "PI-RMQS",
+    "id": "lugar-my9fbaig",
+    "nombre": "Pozo de agua",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T00:55:26.200Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510108,
+     15.967045
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9fbtbc",
+    "nombre": "Andador principal",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "otro",
+    "precision": 3,
+    "fecha": "2026-12-30T00:55:50.568Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509973,
+     15.96745
+    ]
+   },
+   "properties": {
+    "codigo": "FL-EV1Y",
+    "id": "lugar-my9fcxq2",
+    "nombre": "Simbiosis entre especies endemicas",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T00:56:42.938Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509935,
+     15.967524
+    ]
+   },
+   "properties": {
+    "codigo": "FL-ILO9",
+    "id": "lugar-my9fdiyz",
+    "nombre": "Ceiba",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T00:57:10.475Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510141,
+     15.967371
+    ]
+   },
+   "properties": {
+    "codigo": "FL-O15G",
+    "id": "lugar-my9fgxax",
+    "nombre": "Nanche silvestre",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T00:59:49.017Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510146,
+     15.967378
+    ]
+   },
+   "properties": {
+    "codigo": "FL-9RLF",
+    "id": "lugar-my9fha4j",
+    "nombre": "Macuil",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:00:05.635Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510377,
+     15.967338
+    ]
+   },
+   "properties": {
+    "codigo": "FL-7NEB",
+    "id": "lugar-my9fidnt",
+    "nombre": "Cacahuanano colosal",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:00:56.873Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510337,
+     15.967298
+    ]
+   },
+   "properties": {
+    "codigo": "FL-W4VZ",
+    "id": "lugar-my9fip64",
+    "nombre": "Tepehuaje",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:01:11.788Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510186,
+     15.967289
+    ]
+   },
+   "properties": {
+    "codigo": "FL-29CR",
+    "id": "lugar-my9fjb5g",
+    "nombre": "Árbol de brasil",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:01:40.276Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510199,
+     15.967227
+    ]
+   },
+   "properties": {
+    "codigo": "FL-OCXB",
+    "id": "lugar-my9fjtsa",
+    "nombre": "Caoba",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:02:04.426Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510404,
+     15.967239
+    ]
+   },
+   "properties": {
+    "codigo": "FL-UWI6",
+    "id": "lugar-my9fkuk1",
+    "nombre": "Palma real",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:02:52.081Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510442,
+     15.967199
+    ]
+   },
+   "properties": {
+    "codigo": "FL-KI6B",
+    "id": "lugar-my9flqb3",
+    "nombre": "Ceiba",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:03:33.231Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510416,
+     15.967182
+    ]
+   },
+   "properties": {
+    "codigo": "FL-F4LX",
+    "id": "lugar-my9fmw3g",
+    "nombre": "Higo en simbiosis ficus",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:04:27.388Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510279,
+     15.967012
+    ]
+   },
+   "properties": {
+    "codigo": "FL-DJ8J",
+    "id": "lugar-my9fofys",
+    "nombre": "Orquidea",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:05:39.796Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510275,
+     15.967017
+    ]
+   },
+   "properties": {
+    "codigo": "FL-VZIP",
+    "id": "lugar-my9fonde",
+    "nombre": "Bromeliad",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:05:49.394Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510297,
+     15.966955
+    ]
+   },
+   "properties": {
+    "codigo": "FL-2DZW",
+    "id": "lugar-my9fpyih",
+    "nombre": "Cactus de organo",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:06:50.489Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510295,
+     15.966951
+    ]
+   },
+   "properties": {
+    "codigo": "FL-RENX",
+    "id": "lugar-my9fq88i",
+    "nombre": "Arbol granadillo",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:07:03.090Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510166,
+     15.966913
+    ]
+   },
+   "properties": {
+    "codigo": "PI-O412",
+    "id": "lugar-my9fr0lq",
+    "nombre": "Ranario",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:07:39.854Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510198,
+     15.966774
+    ]
+   },
+   "properties": {
+    "codigo": "PI-VJPF",
+    "id": "lugar-my9fsb0c",
+    "nombre": "Ranario principal",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:08:39.996Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510194,
+     15.966734
+    ]
+   },
+   "properties": {
+    "codigo": "PI-CEKL",
+    "id": "lugar-my9ftdao",
+    "nombre": "Letrina de un zorro gris",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:09:29.616Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510254,
+     15.966772
+    ]
+   },
+   "properties": {
+    "codigo": "FL-O5W5",
+    "id": "lugar-my9fufda",
+    "nombre": "Cactus playero",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:10:18.958Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510373,
+     15.966689
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9fvcr4",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "Cocodrilos",
+    "precision": 3,
+    "fecha": "2026-12-30T01:11:02.224Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.51043,
+     15.966711
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9fvpan",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "Cocodrilos",
+    "precision": 3,
+    "fecha": "2026-12-30T01:11:18.479Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510459,
+     15.966732
+    ]
+   },
+   "properties": {
+    "codigo": "FL-VK2R",
+    "id": "lugar-my9fwfa7",
+    "nombre": "Árbol para chivo",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:11:52.159Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510518,
+     15.966758
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9fwphk",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:12:05.384Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510545,
+     15.966773
+    ]
+   },
+   "properties": {
+    "codigo": "PI-A4OZ",
+    "id": "lugar-my9fx1j0",
+    "nombre": "Letrina de zorro",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:12:20.988Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510632,
+     15.966808
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9fxlta",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "Cocodrilos",
+    "precision": 3,
+    "fecha": "2026-12-30T01:12:47.278Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510635,
+     15.966803
+    ]
+   },
+   "properties": {
+    "codigo": "FL-JQK5",
+    "id": "lugar-my9fxs79",
+    "nombre": "Mango criollo",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:12:55.557Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510707,
+     15.966781
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9fy1gs",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:13:07.564Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510255,
+     15.966681
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g01ip",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:14:40.945Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510232,
+     15.966638
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g0e65",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:14:57.341Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510171,
+     15.966599
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g0mah",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:15:07.865Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510149,
+     15.966597
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g0u3r",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:15:17.991Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510061,
+     15.966542
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g17z9",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:15:35.973Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510003,
+     15.966522
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g1ivu",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:15:50.106Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509961,
+     15.966469
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g1zoj",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:16:11.875Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509948,
+     15.966454
+    ]
+   },
+   "properties": {
+    "codigo": "PI-84DE",
+    "id": "lugar-my9g2ap2",
+    "nombre": "Puerta al inframundo",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:16:26.150Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509862,
+     15.966461
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9g393d",
+    "nombre": "Zona de riesgo",
+    "tipo": "riesgo",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:17:10.729Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.509858,
+     15.96669
+    ]
+   },
+   "properties": {
+    "codigo": "PI-RQDT",
+    "id": "lugar-my9g89kl",
+    "nombre": "Bebedero de aves",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:21:04.629Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510075,
+     15.966781
+    ]
+   },
+   "properties": {
+    "id": "lugar-my9f6l8i",
+    "nombre": "Cabañas 3",
+    "tipo": "zona",
+    "notas": "",
+    "clase": "cabanas",
+    "precision": 4,
+    "fecha": "2026-12-30T00:51:46.818Z",
+    "ajustado": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.51003,
+     15.966837
+    ]
+   },
+   "properties": {
+    "codigo": "FL-QAUM",
+    "id": "lugar-my9gbm26",
+    "nombre": "Bromelia terrestre",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:23:40.782Z",
+    "ajustado": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510053,
+     15.966841
+    ]
+   },
+   "properties": {
+    "codigo": "FL-366J",
+    "id": "lugar-my9gckqu",
+    "nombre": "Acacia cornigera",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:24:25.734Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510047,
+     15.966861
+    ]
+   },
+   "properties": {
+    "codigo": "FL-B9IX",
+    "id": "lugar-my9gda6g",
+    "nombre": "Árbol macuil mareño",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:24:58.696Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510036,
+     15.966862
+    ]
+   },
+   "properties": {
+    "codigo": "PI-5J5I",
+    "id": "lugar-my9gdkbc",
+    "nombre": "Nido de calandria",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:25:11.832Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510133,
+     15.966943
+    ]
+   },
+   "properties": {
+    "codigo": "FL-MQYE",
+    "id": "lugar-my9gfxlf",
+    "nombre": "Holliver tree",
+    "tipo": "flora",
+    "notas": "Aquí descansa la memoria de holliver",
+    "precision": 3,
+    "fecha": "2026-12-30T01:27:02.355Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510163,
+     15.966924
+    ]
+   },
+   "properties": {
+    "codigo": "PI-73J0",
+    "id": "lugar-my9gg82f",
+    "nombre": "Valle de las orquideas",
+    "tipo": "interes",
+    "notas": "",
+    "precision": 6,
+    "fecha": "2026-12-30T01:27:15.927Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510171,
+     15.966916
+    ]
+   },
+   "properties": {
+    "codigo": "FL-CD6H",
+    "id": "lugar-my9ggrsr",
+    "nombre": "Uva costera",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:27:41.499Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510183,
+     15.966918
+    ]
+   },
+   "properties": {
+    "codigo": "FL-UENF",
+    "id": "lugar-my9gh76o",
+    "nombre": "Granadillo",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:28:01.440Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510209,
+     15.966926
+    ]
+   },
+   "properties": {
+    "codigo": "FL-YPWY",
+    "id": "lugar-my9gho17",
+    "nombre": "Tepeguaje",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:28:23.275Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510101,
+     15.966872
+    ]
+   },
+   "properties": {
+    "codigo": "FL-TF8K",
+    "id": "lugar-my9gi9td",
+    "nombre": "Granadillo",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:28:51.505Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510101,
+     15.967053
+    ]
+   },
+   "properties": {
+    "codigo": "FL-JY6Z",
+    "id": "lugar-my9gj0vj",
+    "nombre": "Acacia naranja",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 4,
+    "fecha": "2026-12-30T01:29:26.575Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.510125,
+     15.967058
+    ]
+   },
+   "properties": {
+    "codigo": "FL-VELM",
+    "id": "lugar-my9gjc99",
+    "nombre": "Granadillo",
+    "tipo": "flora",
+    "notas": "",
+    "precision": 3,
+    "fecha": "2026-12-30T01:29:41.325Z"
    }
   }
  ]

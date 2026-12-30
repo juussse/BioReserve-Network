@@ -37,7 +37,7 @@ const K_INICIAL = 3.4;
  */
 const K_ABIERTO = 0.95;
 const OCEANO = proyectar([-97.5128, 15.9636]);
-const K_MAX = 4.5;
+const K_MAX = 14;
 /** Por debajo de este acercamiento basta la imagen general. */
 const K_DETALLE = 0.6;
 /** La imagen de los alrededores tiene 2.7 unidades por píxel; de aquí en adelante se ven sus teselas nítidas. */
@@ -171,7 +171,7 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
           <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: ANCHO_TOTAL, height: ALTO_TOTAL }, estiloMapa]}>
             <Imagen vista={vista} marco={marco} />
             <ZonasRiesgo lugares={lugares} />
-            {trazos.map((t) => <Trazo key={t.id} puntos={t.puntos} vivo={t.vivo} publicado={t.publicado} />)}
+            {trazos.map((t) => <Trazo key={t.id} puntos={t.puntos} vivo={t.vivo} publicado={t.publicado} k={vista.k} />)}
           </Animated.View>
           {marco.ancho ? <RutaVectorial vista={vista} marco={marco} x={x} y={y} k={k} /> : null}
           {marco.ancho ? (
@@ -183,6 +183,11 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
               <Fijo p={ROTULOS.cruce} x={x} y={y} k={k} centro={centro} etiqueta={t.mapa.cruce}>
                 <View style={e.cruce} /><Text style={[e.rotulo, e.rotuloAncho, e.rotuloCruce]}>{t.mapa.cruce}</Text>
               </Fijo>
+              {lugares.filter((l) => l.tipo !== 'riesgo' || moviles?.has(l.id)).map((l) => (
+                <Marcador key={l.id} lugar={l} x={x} y={y} k={k} centro={centro} elegido={l.id === elegido} onPress={onElegir ? () => onElegir(l.id) : undefined}
+                  onMover={onMover && moviles?.has(l.id) ? (punto) => onMover(l.id, punto) : undefined} />
+              ))}
+              {/* El punto azul va al final para que quede encima de todo; no recibe toques. */}
               {aqui ? (
                 <FijoSuave p={aqui} x={x} y={y} k={k} centro={centro} etiqueta={t.mapa.aqui}>
                   <Margen radio={margen} k={k} />
@@ -190,10 +195,6 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
                   <View style={e.punto} />
                 </FijoSuave>
               ) : null}
-              {lugares.filter((l) => l.tipo !== 'riesgo' || moviles?.has(l.id)).map((l) => (
-                <Marcador key={l.id} lugar={l} x={x} y={y} k={k} centro={centro} elegido={l.id === elegido} onPress={onElegir ? () => onElegir(l.id) : undefined}
-                  onMover={onMover && moviles?.has(l.id) ? (punto) => onMover(l.id, punto) : undefined} />
-              ))}
             </>
           ) : null}
         </View>
@@ -370,7 +371,12 @@ function Marcador({ lugar, x, y, k, centro, elegido, onPress, onMover }: Posicio
  * Sendero sin suavizar: la línea y cada punto grabado, para revisar dónde brincó el GPS.
  * Se dibuja en las unidades del mapa, así que engrosa al acercar.
  */
-function Trazo({ puntos, vivo, publicado }: { puntos: Punto[]; vivo?: boolean; publicado?: boolean }) {
+/**
+ * `k`: acercamiento ya asentado. Arriba de K_INICIAL el grosor se mantiene igual en pantalla (si no,
+ * al acercar mucho las líneas se vuelven franjas).
+ */
+function Trazo({ puntos, vivo, publicado, k }: { puntos: Punto[]; vivo?: boolean; publicado?: boolean; k: number }) {
+  const f = Math.min(1, K_INICIAL / k);
   const d = useMemo(() => {
     if (!puntos.length) return null;
     const ps = puntos.map(proyectar);
@@ -387,11 +393,11 @@ function Trazo({ puntos, vivo, publicado }: { puntos: Punto[]; vivo?: boolean; p
       <Svg width={d.w} height={d.h}>
         {publicado ? (
           // Sendero publicado (ya suavizado): línea punteada clara, sin puntos.
-          <Path d={d.linea} stroke="#FFF8E1" strokeOpacity={0.95} strokeWidth={1.1} strokeDasharray="2.2 1.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <Path d={d.linea} stroke="#FFF8E1" strokeOpacity={0.95} strokeWidth={1.1 * f} strokeDasharray={`${2.2 * f} ${1.6 * f}`} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         ) : null}
-        {publicado ? null : <Path d={d.linea} stroke={vivo ? '#FFD54A' : '#FFF3C4'} strokeWidth={0.7} strokeLinejoin="round" strokeLinecap="round" fill="none" />}
-        {publicado ? null : d.rel.map((p, i) => <Circle key={i} cx={p.x} cy={p.y} r={0.75} fill="#FFFFFF" stroke="#3A2E00" strokeWidth={0.25} />)}
-        {vivo ? <Circle cx={ultimo.x} cy={ultimo.y} r={1.4} fill="#E2462F" stroke="#FFFFFF" strokeWidth={0.4} /> : null}
+        {publicado ? null : <Path d={d.linea} stroke={vivo ? '#FFD54A' : '#FFF3C4'} strokeWidth={0.7 * f} strokeLinejoin="round" strokeLinecap="round" fill="none" />}
+        {publicado ? null : d.rel.map((p, i) => <Circle key={i} cx={p.x} cy={p.y} r={0.75 * f} fill="#FFFFFF" stroke="#3A2E00" strokeWidth={0.25 * f} />)}
+        {vivo ? <Circle cx={ultimo.x} cy={ultimo.y} r={1.4 * f} fill="#E2462F" stroke="#FFFFFF" strokeWidth={0.4 * f} /> : null}
       </Svg>
     </View>
   );

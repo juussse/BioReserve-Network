@@ -177,3 +177,9 @@ npx eas-cli@latest submit --platform all
 ## Cómo llegar sin internet
 
 El mapa incluye los alrededores, desde el crucero de El Zapotalito en la carretera federal 200 hasta la costa (`src/mapa/entorno.ts`, imagen `assets/mapa/entorno.jpg`: Sentinel-2 cloudless 2020 de EOX con los caminos de OpenStreetMap). La ruta de llegada está marcada en amarillo dentro de la imagen. Alrededor hay un margen que se difumina, y las orillas de la imagen de la reserva se funden con la satelital. Todo eso lo genera `python3 scripts/mapa-entorno.py` (después de `mapa-realista.py`), que imprime los valores para `geo.ts` y `entorno.ts`. Si la persona está dentro de esa zona, ve su punto azul y el aviso "Sigue la línea amarilla". Nada del mapa, las fotos de fauna ni la cámara necesita internet; solo el blog (y, una sola vez, el modelo de traducción).
+
+## Red de senderos desde una grabación con idas y vueltas
+
+`python3 scripts/red-senderos.py export.geojson src/contenido/senderos.json`
+
+Quita los saltos imposibles del GPS (más de 30 m entre dos lecturas seguidas), junta las pasadas que quedan a menos de 5 m (`UMBRAL`) en un solo camino y deja separadas las que están más lejos. El resultado son tramos entre cruces, que la app dibuja punteados.
