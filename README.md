@@ -183,3 +183,9 @@ El mapa incluye los alrededores, desde el crucero de El Zapotalito en la carrete
 `python3 scripts/red-senderos.py export.geojson src/contenido/senderos.json`
 
 Quita los saltos imposibles del GPS (más de 30 m entre dos lecturas seguidas), junta las pasadas que quedan a menos de 5 m (`UMBRAL`) en un solo camino y deja separadas las que están más lejos. El resultado son tramos entre cruces, que la app dibuja punteados.
+
+## Zona de las cabañas a partir de la foto del dron
+
+`python3 scripts/reserva-dron.py` y luego `python3 scripts/mapa-entorno.py`
+
+La foto (`scripts/datos/dron/foto.jpg`) no se pega: se alinea con los senderos y puntos grabados con GPS (pares de puntos en `PARES`, error de 1 a 3 m) y de ella se sacan vegetación, caminos, techos y patios, que se dibujan con el estilo del mapa. Las teselas originales de `mapa-realista.py` quedan en `scripts/datos/entorno/reserva-original/`.

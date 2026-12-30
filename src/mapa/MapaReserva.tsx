@@ -13,7 +13,6 @@ import { color, sombra } from '../lib/tema';
 import { desproyectar, proyectar, type Punto, UNIDADES_POR_METRO } from './geo';
 import { iconoLugar, type Lugar } from './lugares';
 import { ALTO_TOTAL, ANCHO_TOTAL, ENTORNO, RESERVA, ROTULOS } from './entorno';
-import { FOTO_DRON } from './fotoDron';
 import { ALTO, ANCHO, GENERAL, TESELA, TESELAS } from './teselas';
 import { TESELA_ENTORNO, TESELAS_ENTORNO } from './teselasEntorno';
 
@@ -171,7 +170,6 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
         <View style={StyleSheet.absoluteFill} collapsable={false} accessibilityLabel={t.mapa.descripcion}>
           <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: ANCHO_TOTAL, height: ALTO_TOTAL }, estiloMapa]}>
             <Imagen vista={vista} marco={marco} />
-            <Image source={FOTO_DRON.fuente} contentFit="fill" style={{ position: 'absolute', left: FOTO_DRON.x, top: FOTO_DRON.y, width: FOTO_DRON.ancho, height: FOTO_DRON.alto }} />
             <ZonasRiesgo lugares={lugares} />
             {trazos.map((t) => <Trazo key={t.id} puntos={t.puntos} vivo={t.vivo} publicado={t.publicado} k={vista.k} />)}
           </Animated.View>
