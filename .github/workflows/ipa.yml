@@ -30,7 +30,8 @@ jobs:
           xcodebuild -workspace "$WS" -scheme "$ESQUEMA" -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1 \
-            || { grep -n -iE "error|fatal|failed" build.log | head -80; grep -n -A60 "ExpoModulesJSI xcframework" build.log | tail -120; exit 1; }
+            || { echo "::group::Errores"; grep -n -E "(^|[[:space:]])(error|fatal error):" build.log | cut -c1-400 | head -60; echo "::endgroup::"; \
+                 echo "::group::ExpoModulesJSI"; grep -n -A40 "Building framework slice" build.log | cut -c1-400 | head -120; echo "::endgroup::"; exit 1; }
           tail -n 5 build.log
       - name: Empaquetar .ipa
         run: |
