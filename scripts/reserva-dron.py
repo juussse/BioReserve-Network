@@ -23,7 +23,8 @@ LON0, LAT0 = -97.5102, 15.9671
 KX, KY = 111320 * math.cos(math.radians(LAT0)), 110574.0
 UTIL = (45, 1165, 0, 1600)            # parte de la foto sin el marco de la pantalla
 ORILLA_M = 8
-ZONA_OBRAS = (480, 1130, 870, 1300)   # px de la foto donde están los patios con muros
+# Baños: dos rectángulos con muros a los lados del camino central (px de la foto: x0, y0, x1, y1)
+BANOS = {'hombres': (522, 1148, 665, 1282), 'mujeres': (708, 1145, 845, 1275)}
 PARES = [((-14.4, -63.1), (140, 400)),    # esquina arriba-izquierda del lazo grande
          ((-35.6, 4.4), (105, 1215)),     # esquina abajo-izquierda del lazo
          ((-3.1, 26.9), (510, 1370)),     # cruce junto a la cabaña 1
@@ -73,19 +74,30 @@ def techos(m):
 
 
 techo = techos((r > g + 30) & (r > b + 45) & (L > 90))
-# construcciones: muros claros, solo dentro de ZONA_OBRAS (los dos patios junto a las cabañas)
-zona = np.zeros_like(L)
-zx0, zy0, zx1, zy1 = ZONA_OBRAS
-zona[zy0:zy1, zx0:zx1] = 1
-obra = limpiar((L > 165) & (croma < 16) & (techo == 0) & (zona > 0), 2, 30)
-obra = cv2.morphologyEx(cv2.dilate(obra, np.ones((3, 3), np.uint8)), cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
-obra = (cv2.GaussianBlur(obra, (0, 0), 2) > 0.5).astype(np.float32)
+# cada techo como rectángulo a cuatro aguas: cada caída con su propia luz (sol del noroeste)
+techoLuz = np.ones_like(L)
+n_, et_, st_, cen_ = cv2.connectedComponentsWithStats(techo.astype(np.uint8), 8)
+techo = np.zeros_like(L)
+for i in range(1, n_):
+    x, y, w_, h_ = st_[i, :4]
+    x0_, y0_, x1_, y1_ = x + 3, y + 3, x + w_ - 3, y + h_ - 3
+    cx_, cy_ = (x0_ + x1_) / 2, (y0_ + y1_) / 2
+    cv2.rectangle(techo, (x0_, y0_), (x1_, y1_), 1.0, -1)
+    lado = min(x1_ - x0_, y1_ - y0_) / 2
+    c1, c2 = (cx_ - (x1_ - x0_) / 2 + lado, cy_), (cx_ + (x1_ - x0_) / 2 - lado, cy_)
+    for pts, v in (([(x0_, y0_), (x1_, y0_), c2, c1], 1.1), ([(x1_, y0_), (x1_, y1_), c2], 0.92),
+                   ([(x0_, y1_), (x1_, y1_), c2, c1], 0.8), ([(x0_, y0_), (x0_, y1_), c1], 1.02)):
+        cv2.fillPoly(techoLuz, [np.int32(pts)], v)
+    cv2.line(techoLuz, (int(c1[0]), int(c1[1])), (int(c2[0]), int(c2[1])), 0.75, 3)
+obra = np.zeros_like(L)
+for x0_, y0_, x1_, y1_ in BANOS.values():
+    obra[y0_:y1_, x0_:x1_] = 1
 # caminos: campo suave que sigue lo claro de la foto (tierra pisada), sin cortarlo en manchas
 dif = L - cv2.GaussianBlur(L, (0, 0), 30)
 camino = np.clip((dif - 5) / 12, 0, 1) * np.clip((r - g + 4) / 10, 0, 1) * (1 - techo) * (1 - obra)
 camino = cv2.GaussianBlur(camino, (0, 0), 3)
 camino = np.clip((camino - 0.47) / 0.2, 0, 1)
-camino = camino * limpiar(camino > 0.5, 3, 500)
+camino = camino * limpiar(camino > 0.5, 3, 1500)
 veg = ((g > r + 2) & (g > b)).astype(np.float32)
 veg = limpiar(cv2.GaussianBlur(veg, (0, 0), 3) > 0.5, 3, 120) * (1 - camino) * (1 - techo) * (1 - obra)
 color = cv2.GaussianBlur(foto, (0, 0), 2.2)
@@ -112,6 +124,7 @@ px = (T[0, 0] * mx + T[0, 1] * my + T[0, 2]).astype(np.float32)
 py = (T[1, 0] * mx + T[1, 1] * my + T[1, 2]).astype(np.float32)
 lleva = lambda a: cv2.remap(a, px, py, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 cVeg, cCam, cTecho, cObra = (np.clip(lleva(m), 0, 1) for m in (veg, camino, techo, obra))
+cTLuz = lleva(techoLuz)
 cCol, cL = lleva(color), lleva(L)
 dist = np.minimum.reduce([px - X0, X1 - px, py - Y0, Y1 - py]) / s_foto
 alfa = np.clip(dist / ORILLA_M, 0, 1)
@@ -147,20 +160,32 @@ luzV = np.clip(0.74 + 0.36 * altura + 1.5 * relieve - 0.22 * np.clip(sombra, 0, 
 copa = np.clip(altura * 1.6, 0, 1)[..., None]
 
 luzT = (0.9 + 0.12 * ruido(3 * ESC, 4) + 0.08 * ruido(18 * ESC, 5))[..., None]
-fotoMed = cCol.reshape(-1, 3).mean(0)
-out = (tono((128, 124, 84)) * 0.75 + (cCol - fotoMed + tono((128, 124, 84))) * 0.25) * luzT      # tierra con matorral
+# base: el mapa original de esa zona (mismo tono que el resto); solo se le quitan sus árboles inventados
+base = np.zeros((H, W, 3), np.float32)
+for n in os.listdir(ORIG):
+    if n[0].isdigit():
+        f_, c_ = map(int, n[:-4].split('-'))
+        t_ = cv2.imread(os.path.join(ORIG, n)).astype(np.float32)
+        tx_, ty_ = c_ * TES * ESC, f_ * TES * ESC
+        x0_, y0_ = max(ax0, tx_), max(ay0, ty_)
+        x1_, y1_ = min(ax1, tx_ + t_.shape[1]), min(ay1, ty_ + t_.shape[0])
+        if x0_ < x1_ and y0_ < y1_:
+            base[y0_ - ay0:y1_ - ay0, x0_ - ax0:x1_ - ax0] = t_[y0_ - ty_:y1_ - ty_, x0_ - tx_:x1_ - tx_]
+tierra = cv2.GaussianBlur(base, (0, 0), 6 * ESC)            # tono del terreno sin las copas
+out = (tierra * 0.8 + tono((150, 140, 96)) * 0.2) * luzT
 out = out * (1 - 0.25 * np.clip(sombra, 0, 1)[..., None])
-out = out * (1 - copa) + tono((46, 82, 44)) * luzV * copa                                       # copas
+out = out * (1 - copa) + (tono((46, 82, 44)) * 0.85 + tierra * 0.15) * luzV * copa                                       # copas
 borde = np.clip(cv2.GaussianBlur(cv2.dilate(cCam, np.ones((3, 3), np.uint8)), (0, 0), 1.2)[..., None] - mC, 0, 1)
-out = out * (1 - borde * 0.6) + tono((150, 128, 92)) * borde * 0.6                              # orilla del camino
-out = out * (1 - mC) + tono((188, 168, 128)) * (0.95 + 0.05 * ruido(ESC, 6))[..., None] * mC   # caminos
-luz = np.clip((cL - 140) / 120 + 1, 0.75, 1.2)[..., None]
-out = out * (1 - 0.35 * np.clip(np.roll(np.roll(mO, 2, 0), 2, 1) - mO, 0, 1)) 
-muro = np.clip(mO - cv2.erode(mO, np.ones((5, 5), np.uint8))[..., None], 0, 1)
-out = out * (1 - mO) + tono((170, 166, 156)) * luz * mO 
-out = out * (1 - muro) + tono((236, 232, 222)) * muro                                         # construcciones
-out = out * (1 - mTe) + tono((190, 98, 60)) * luz * mTe                                         # techos de teja
-out = cv2.addWeighted(out, 1.3, cv2.GaussianBlur(out, (0, 0), 2.0), -0.3, 0)
+out = out * (1 - borde * 0.35) + tono((150, 128, 92)) * borde * 0.35                              # orilla del camino
+out = out * (1 - 0.7 * mC) + tono((190, 172, 132)) * (0.95 + 0.05 * ruido(ESC, 6))[..., None] * 0.7 * mC   # caminos
+luz = np.clip((cL - 140) / 160 + 1, 0.85, 1.12)[..., None]
+sombraO = np.clip(np.roll(np.roll(mO, 2 * ESC, 0), 2 * ESC, 1) - mO, 0, 1)
+out = out * (1 - 0.3 * sombraO)                                                                  # sombra de los muros
+out = out * (1 - mO) + tono((176, 168, 150)) * mO                                                # piso de los baños
+muro = np.clip(mO - cv2.erode(mO, np.ones((2 * ESC, 2 * ESC), np.uint8))[..., None], 0, 1)
+out = out * (1 - muro) + tono((214, 208, 194)) * muro                                            # muros
+out = out * (1 - 0.3 * np.clip(np.roll(np.roll(mTe, 2 * ESC, 0), 2 * ESC, 1) - mTe, 0, 1))
+out = out * (1 - mTe) + tono((182, 104, 70)) * cTLuz[..., None] * mTe                                         # techos de teja
 
 # ---- a las teselas
 for n in os.listdir(ORIG):

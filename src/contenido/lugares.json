@@ -120,8 +120,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -97.510242,
-     15.966852
+     -97.5102331,
+     15.9668403
     ]
    },
    "properties": {
@@ -131,7 +131,8 @@
     "notas": "",
     "clase": "cabanas",
     "precision": 3,
-    "fecha": "2026-12-30T00:50:59.746Z"
+    "fecha": "2026-12-30T00:50:59.746Z",
+    "ajustado": true
    }
   },
   {
@@ -139,8 +140,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -97.510157,
-     15.966846
+     -97.5101395,
+     15.9668295
     ]
    },
    "properties": {
@@ -150,7 +151,8 @@
     "notas": "",
     "clase": "cabanas",
     "precision": 4,
-    "fecha": "2026-12-30T00:51:23.496Z"
+    "fecha": "2026-12-30T00:51:23.496Z",
+    "ajustado": true
    }
   },
   {
@@ -177,8 +179,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -97.510132,
-     15.966991
+     -97.5101711,
+     15.9669724
     ]
    },
    "properties": {
@@ -188,7 +190,8 @@
     "notas": "",
     "clase": "banos",
     "precision": 3,
-    "fecha": "2026-12-30T00:53:10.362Z"
+    "fecha": "2026-12-30T00:53:10.362Z",
+    "ajustado": true
    }
   },
   {
@@ -196,8 +199,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -97.510093,
-     15.966976
+     -97.5100349,
+     15.9669418
     ]
    },
    "properties": {
@@ -207,7 +210,8 @@
     "notas": "",
     "clase": "banos",
     "precision": 3,
-    "fecha": "2026-12-30T00:53:30.433Z"
+    "fecha": "2026-12-30T00:53:30.433Z",
+    "ajustado": true
    }
   },
   {
@@ -962,8 +966,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -97.510075,
-     15.966781
+     -97.510059,
+     15.9668009
     ]
    },
    "properties": {

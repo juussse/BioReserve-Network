@@ -409,8 +409,12 @@ const ROJO_RIESGO = '#E2462F';
 /** Radio de cada punto de riesgo y distancia hasta la que dos puntos se unen en una franja. */
 const RIESGO_RADIO = 5 * UNIDADES_POR_METRO;
 const RIESGO_UNIR = 30 * UNIDADES_POR_METRO;
-/** Capas de la mancha, de la más ancha y tenue a la más angosta. Juntas hacen el degradado. */
-const CAPAS = [1.8, 1.62, 1.45, 1.29, 1.13, 0.98, 0.84, 0.7, 0.56, 0.42];
+/**
+ * Capas de la mancha, de la más ancha a la más angosta. Muchas capas tenues y separadas por poco hacen
+ * una orilla muy suave (el rojo se desvanece poco a poco hasta 2.6 veces el radio).
+ */
+const CAPAS = Array.from({ length: 16 }, (_, i) => 2.6 - (i / 15) * 2.35);
+const OPACIDAD_CAPA = 0.06;
 
 /**
  * Zonas de riesgo: cada punto es un círculo y los puntos cercanos se unen con trazos de punta
@@ -435,7 +439,7 @@ function ZonasRiesgo({ lugares }: { lugares: Lugar[] }) {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: x0, top: y0, width: w, height: h }}>
       {CAPAS.map((f) => (
-        <View key={f} needsOffscreenAlphaCompositing style={[StyleSheet.absoluteFill, { opacity: 0.09 }]}>
+        <View key={f} needsOffscreenAlphaCompositing style={[StyleSheet.absoluteFill, { opacity: OPACIDAD_CAPA }]}>
           <Svg width={w} height={h}>
             {d ? <Path d={d} stroke={ROJO_RIESGO} strokeWidth={RIESGO_RADIO * f * 2} strokeLinecap="round" strokeLinejoin="round" fill="none" /> : null}
             {ps.map((p, i) => <Circle key={i} cx={p.x} cy={p.y} r={RIESGO_RADIO * f} fill={ROJO_RIESGO} />)}
