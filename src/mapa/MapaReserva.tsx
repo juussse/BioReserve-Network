@@ -13,6 +13,7 @@ import { color, sombra } from '../lib/tema';
 import { desproyectar, proyectar, type Punto, UNIDADES_POR_METRO } from './geo';
 import { iconoLugar, type Lugar } from './lugares';
 import { ALTO_TOTAL, ANCHO_TOTAL, ENTORNO, RESERVA, ROTULOS } from './entorno';
+import { FOTO_DRON } from './fotoDron';
 import { ALTO, ANCHO, GENERAL, TESELA, TESELAS } from './teselas';
 import { TESELA_ENTORNO, TESELAS_ENTORNO } from './teselasEntorno';
 
@@ -170,6 +171,7 @@ export function MapaReserva({ lugares = [], ubicacion, elegido, onElegir, mando,
         <View style={StyleSheet.absoluteFill} collapsable={false} accessibilityLabel={t.mapa.descripcion}>
           <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: ANCHO_TOTAL, height: ALTO_TOTAL }, estiloMapa]}>
             <Imagen vista={vista} marco={marco} />
+            <Image source={FOTO_DRON.fuente} contentFit="fill" style={{ position: 'absolute', left: FOTO_DRON.x, top: FOTO_DRON.y, width: FOTO_DRON.ancho, height: FOTO_DRON.alto }} />
             <ZonasRiesgo lugares={lugares} />
             {trazos.map((t) => <Trazo key={t.id} puntos={t.puntos} vivo={t.vivo} publicado={t.publicado} k={vista.k} />)}
           </Animated.View>
@@ -336,7 +338,7 @@ function Marcador({ lugar, x, y, k, centro, elegido, onPress, onMover }: Posicio
   const estilo = useAnimatedStyle(() => ({ transform: [{ translateX: (p.x + dx.get() - x.get()) * k.get() }, { translateY: (p.y + dy.get() - y.get()) * k.get() }] }), [p.x, p.y]);
   const levantado = useAnimatedStyle(() => ({ transform: [{ translateY: -10 * alzado.get() }, { scale: 1 + 0.3 * alzado.get() }], opacity: 1 - 0.1 * alzado.get() }));
   const chico = lugar.tipo === 'flora' || lugar.tipo === 'interes' || lugar.tipo === 'riesgo';
-  const medio = chico ? 5 : 20;
+  const medio = chico ? 4 : 15;
   // Crece con un pequeño rebote al elegirlo y vuelve suave al soltarlo.
   const quieto = useReducedMotion();
   const tam = useSharedValue(1);
@@ -349,15 +351,15 @@ function Marcador({ lugar, x, y, k, centro, elegido, onPress, onMover }: Posicio
   if (chico) {
     marca = <Animated.View style={[e.puntito, { backgroundColor: lugar.tipo === 'flora' ? VERDE_FLORA : lugar.tipo === 'riesgo' ? ROJO_RIESGO : AMBAR_INTERES }, elegido && e.puntitoElegido, crece]} />;
   } else if (lugar.clase === 'entrada') {
-    marca = <Animated.View style={[e.cuadro, e.cuadroLogo, elegido && e.elegido, crece]}><Image source={LOGO} style={{ width: 32, height: 32 }} contentFit="contain" /></Animated.View>;
+    marca = <Animated.View style={[e.cuadro, e.cuadroLogo, elegido && e.elegido, crece]}><Image source={LOGO} style={{ width: 24, height: 24 }} contentFit="contain" /></Animated.View>;
   } else {
-    marca = <Animated.View style={[e.cuadro, elegido && e.elegido, crece]}><Ionicons name={iconoLugar(lugar)} size={21} color={color.papel} /></Animated.View>;
+    marca = <Animated.View style={[e.cuadro, elegido && e.elegido, crece]}><Ionicons name={iconoLugar(lugar)} size={16} color={color.papel} /></Animated.View>;
   }
   return (
     <Animated.View style={[{ position: 'absolute', ...centro, zIndex: elegido ? 2 : chico ? 0 : 1 }, estilo]} pointerEvents="box-none">
       <GestureDetector gesture={tomar}>
         <Animated.View style={[e.marcador, { top: -medio }, levantado]} collapsable={false}>
-          <Pressable accessibilityRole="button" accessibilityLabel={lugar.nombre} accessibilityHint={onMover ? 'Mantén presionado para arrastrarlo' : undefined} accessibilityState={{ selected: elegido }} disabled={!onPress} onPress={onPress} hitSlop={chico ? 18 : 8} style={{ alignItems: 'center' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={lugar.nombre} accessibilityHint={onMover ? 'Mantén presionado para arrastrarlo' : undefined} accessibilityState={{ selected: elegido }} disabled={!onPress} onPress={onPress} hitSlop={chico ? 18 : 12} style={{ alignItems: 'center' }}>
             {marca}
             {elegido && !chico ? <Animated.Text entering={FadeIn.duration(160)} style={e.rotulo} numberOfLines={2}>{lugar.nombre}</Animated.Text> : null}
           </Pressable>
@@ -462,9 +464,9 @@ const e = StyleSheet.create({
   margen: { position: 'absolute', backgroundColor: 'rgba(28,110,190,0.2)' },
   punto: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#1C6EBE', borderWidth: 3, borderColor: '#FFFFFF', boxShadow: '0px 1px 4px rgba(0,0,0,0.35)' },
   marcador: { position: 'absolute', left: -60, width: 120, alignItems: 'center', gap: 3 },
-  cuadro: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: color.hoja, borderWidth: 2, borderColor: color.papel, boxShadow: '0px 2px 6px rgba(0,0,0,0.3)' },
+  cuadro: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: color.hoja, borderWidth: 2, borderColor: color.papel, boxShadow: '0px 2px 6px rgba(0,0,0,0.3)' },
   cuadroLogo: { backgroundColor: color.papel, borderColor: color.papel },
-  puntito: { width: 10, height: 10, borderRadius: 5, borderWidth: 1.5, borderColor: color.papel, boxShadow: '0px 1px 2px rgba(0,0,0,0.45)' },
+  puntito: { width: 8, height: 8, borderRadius: 4, borderWidth: 1.2, borderColor: color.papel, boxShadow: '0px 1px 2px rgba(0,0,0,0.45)' },
   puntitoElegido: { borderColor: color.cielo },
   elegido: { borderColor: color.cielo, borderWidth: 3 },
   rotulo: { paddingHorizontal: 4, fontSize: 13, lineHeight: 17, fontWeight: '700', textAlign: 'center', color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } },
